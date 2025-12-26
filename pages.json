@@ -1,0 +1,120 @@
+{
+	"pages": [
+		{
+			"path": "pages/index/index",
+			"style": {
+				"navigationBarTitleText": "首页"
+			}
+		},
+		{
+			"path": "pages/activity/activity",
+			"style": {
+				"navigationBarTitleText": "活动"
+			}
+		},
+		{
+			"path": "pages/profile/profile",
+			"style": {
+				"navigationBarTitleText": "个人",
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/product-detail/product-detail",
+			"style": {
+				"navigationBarTitleText": "产品详情",
+				"enablePullDownRefresh": false,
+				"backgroundColor": "#F3F4F8"
+			}
+		},
+		{
+			"path": "pages/activity-detail/activity-detail",
+			"style": {
+				"navigationBarTitleText": "活动详情",
+				"navigationStyle": "custom",
+				"enablePullDownRefresh": false,
+				"backgroundColor": "#F3F4F8"
+			}
+		},
+		{
+			"path": "pages/event-review/index",
+			"style": {
+				"navigationBarTitleText": "活动回顾",
+				"navigationStyle": "custom",
+				"enablePullDownRefresh": false,
+				"backgroundColor": "#F6F3FF"
+			}
+		},
+		{
+			"path": "pages/course-detail/course-detail",
+			"style": {
+				"navigationBarTitleText": "课程详情",
+				"enablePullDownRefresh": false,
+				"backgroundColor": "#F3F4F8"
+			}
+		},
+		{
+			"path": "pages/user-profile/user-profile",
+			"style": {
+				"navigationBarTitleText": "个人主页",
+				"navigationStyle": "custom",
+				"enablePullDownRefresh": false,
+				"backgroundColor": "#F3F4F8"
+			}
+		},
+		{
+			"path": "pages/xlab-party/index",
+			"style": {
+				"navigationBarTitleText": "X-Lab 派对",
+				"navigationStyle": "custom",
+				"enablePullDownRefresh": false,
+				"backgroundColor": "#f8fafc"
+			}
+		},
+		{
+			"path": "pages/night-party/index",
+			"style": {
+				"navigationBarTitleText": "夜店派对",
+				"navigationStyle": "custom",
+				"enablePullDownRefresh": false,
+				"backgroundColor": "#050505"
+			}
+		},
+		{
+			"path": "pages/party-flow/index",
+			"style": {
+				"navigationBarTitleText": "Party Flow",
+				"navigationStyle": "custom",
+				"enablePullDownRefresh": false,
+				"backgroundColor": "#f8fafc"
+			}
+		}
+	],
+	"globalStyle": {
+		"navigationBarTextStyle": "black",
+		"navigationBarTitleText": "中关村创坛",
+		"navigationBarBackgroundColor": "#F8F8F8",
+		"backgroundColor": "#F3F4F8"
+	},
+	"tabBar": {
+		"color": "#999999",
+		"selectedColor": "#6C5DD3",
+		"backgroundColor": "#FFFFFF",
+		"borderStyle": "black",
+		"list": [
+			{
+				"pagePath": "pages/index/index",
+				"text": "首页"
+			},
+			{
+				"pagePath": "pages/activity/activity",
+				"text": "活动"
+			},
+			{
+				"pagePath": "pages/profile/profile",
+				"text": "个人"
+			}
+		]
+	},
+	"uniIdRouter": {}
+}

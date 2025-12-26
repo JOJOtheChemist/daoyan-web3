@@ -1,0 +1,98 @@
+<template>
+	<view class="card">
+		<view class="sec-header">
+			<view class="sec-title">你将获得什么</view>
+		</view>
+		<view class="value-grid">
+			<view class="value-item" v-for="(item, idx) in items" :key="idx">
+				<view class="vi-icon">✓</view>
+				<view class="vi-text" v-html="item"></view>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script>
+export default {
+	name: 'ValueGrid',
+	props: {
+		items: {
+			type: Array,
+			default: () => [
+				'掌握整套 VI 设计<br>底层逻辑',
+				'学习用设计提升<br>产品转化率',
+				'50+ 套大厂内部<br>设计规范模板',
+				'加入高阶社群<br>对接商业单'
+			]
+		}
+	}
+}
+</script>
+
+<style scoped>
+.card {
+	background: #FFFFFF;
+	border-radius: 48rpx;
+	padding: 40rpx;
+	margin-bottom: 32rpx;
+	box-shadow: 0 8rpx 40rpx rgba(0, 0, 0, 0.02);
+}
+
+.sec-header {
+	margin-bottom: 32rpx;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.sec-title {
+	font-size: 34rpx;
+	font-weight: 800;
+	display: flex;
+	align-items: center;
+	gap: 16rpx;
+}
+
+.sec-title::before {
+	content: '';
+	width: 8rpx;
+	height: 32rpx;
+	background: #C4F82B;
+	border-radius: 8rpx;
+}
+
+.value-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 20rpx;
+}
+
+.value-item {
+	background: #F9FAFB;
+	border-radius: 32rpx;
+	padding: 24rpx;
+	display: flex;
+	align-items: flex-start;
+	gap: 16rpx;
+}
+
+.vi-icon {
+	width: 40rpx;
+	height: 40rpx;
+	background: #C4F82B;
+	color: #111827;
+	border-radius: 50%;
+	text-align: center;
+	line-height: 40rpx;
+	font-size: 26rpx;
+	font-weight: 900;
+	flex-shrink: 0;
+}
+
+.vi-text {
+	font-size: 24rpx;
+	color: #374151;
+	line-height: 1.5;
+	font-weight: 500;
+}
+</style>

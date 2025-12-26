@@ -1,0 +1,169 @@
+<template>
+  <view class="request-list">
+    <view class="req-card" v-for="(req, index) in requestList" :key="index">
+      <view class="req-header">
+        <view class="req-user">
+          <image :src="req.avatar" class="req-avatar" mode="aspectFill"></image>
+          <view>
+            <view class="req-name">{{ req.name }}</view>
+            <view class="req-role">{{ req.role }}</view>
+          </view>
+        </view>
+        <view class="req-time">{{ req.time }}</view>
+      </view>
+      
+      <view class="req-content">
+        <view class="req-icon">{{ req.icon }}</view>
+        <view class="req-text">
+          <text class="req-text-title">{{ req.title }}</text>
+          <text class="req-text-desc">{{ req.desc }}</text>
+        </view>
+      </view>
+
+      <view class="req-actions">
+        <button class="btn-act btn-ignore" @click="handleIgnore(index)">{{ req.rejectText }}</button>
+        <button class="btn-act btn-approve" @click="handleApprove(index)">{{ req.approveText }}</button>
+      </view>
+    </view>
+  </view>
+</template>
+
+<script>
+export default {
+  name: 'RequestList',
+  props: {
+    requestList: {
+      type: Array,
+      default: () => []
+    }
+  },
+  methods: {
+    handleIgnore(index) {
+      this.$emit('ignore', index)
+    },
+    handleApprove(index) {
+      this.$emit('approve', index)
+    }
+  }
+}
+</script>
+
+<style scoped>
+.request-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.req-card {
+  background: #fff;
+  border-radius: 40rpx;
+  padding: 32rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.02);
+}
+
+.req-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.req-user {
+  display: flex;
+  gap: 20rpx;
+  align-items: center;
+}
+
+.req-avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  border: 2rpx solid #F3F4F6;
+}
+
+.req-name {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #1F2937;
+}
+
+.req-role {
+  font-size: 22rpx;
+  color: #6B7280;
+}
+
+.req-time {
+  font-size: 20rpx;
+  color: #9CA3AF;
+}
+
+.req-content {
+  background: #F9FAFB;
+  border-radius: 24rpx;
+  padding: 24rpx;
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.req-icon {
+  width: 64rpx;
+  height: 64rpx;
+  background: #E5E7EB;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  flex-shrink: 0;
+}
+
+.req-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.req-text-title {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #1F2937;
+}
+
+.req-text-desc {
+  display: block;
+  font-size: 22rpx;
+  color: #6B7280;
+}
+
+.req-actions {
+  display: flex;
+  gap: 20rpx;
+}
+
+.btn-act {
+  flex: 1;
+  padding: 20rpx 0;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+  font-weight: 700;
+  border: none;
+  background: transparent;
+}
+
+.btn-approve {
+  background: #1F2937;
+  color: #C4F82B;
+}
+
+.btn-ignore {
+  background: #fff;
+  color: #9CA3AF;
+  border: 2rpx solid #E5E7EB;
+}
+</style>
