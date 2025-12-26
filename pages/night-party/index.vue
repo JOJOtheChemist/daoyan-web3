@@ -1,7 +1,6 @@
 <template>
 	<view class="night-party-container">
         <!-- Force Rebuild -->
-		<NightFloatPoints />
 		
 		<view class="main-content">
             <!-- 1. Hero / Header Area -->
@@ -9,6 +8,7 @@
 		
             <!-- 1.1 Now Selling (Overlap) -->
             <NightNowSellingSection />
+            <NightComments />
 
             <view class="content-wrapper">
                 <!-- 2. Past Guests (Scrolling) -->
@@ -23,7 +23,7 @@
             </view>
 		</view>
 		
-		<NightBottomBar />
+		<NightBottomBar :activeTab="0" />
 	</view>
 </template>
 
@@ -31,6 +31,7 @@
 	import NightFloatPoints from '@/components/night/NightFloatPoints.vue'
 	import NightGridHero from '@/components/night/NightGridHero.vue'
 	import NightNowSellingSection from '@/components/night/NightNowSellingSection.vue'
+	import NightComments from '@/components/night/NightComments.vue'
 	import NightPastGuests from '@/components/night/NightPastGuests.vue'
 
 	import NightEcosystem from '@/components/night/NightEcosystem.vue'
@@ -46,6 +47,7 @@
 			NightFloatPoints,
 			NightGridHero,
             NightNowSellingSection,
+            NightComments,
             NightPastGuests,
 
 			NightEcosystem,
@@ -60,6 +62,9 @@
 			return {
 				
 			}
+		},
+		onShow() {
+			uni.hideTabBar()
 		}
 	}
 </script>

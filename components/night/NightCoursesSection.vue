@@ -8,7 +8,7 @@
 		<scroll-view class="course-scroll" scroll-x="true" enable-flex="true" show-scrollbar="false">
 			<view class="course-grid">
 				<!-- Row 1, Item 1 -->
-				<view class="course-item">
+				<view class="course-item" @click="goToCourseDetail">
 					<view class="course-thumb mj-grad"></view>
 					<view class="course-info">
 						<view class="c-title">Midjourney 商业级海报实战</view>
@@ -21,7 +21,7 @@
 				</view>
 
 				<!-- Row 2, Item 1 -->
-				<view class="course-item">
+				<view class="course-item" @click="goToCourseDetail">
 					<view class="course-thumb agent-grad"></view>
 					<view class="course-info">
 						<view class="c-title">AI Agent 智能体开发入门</view>
@@ -34,7 +34,7 @@
 				</view>
 
 				<!-- Row 1, Item 2 -->
-				<view class="course-item">
+				<view class="course-item" @click="goToCourseDetail">
 					<view class="course-thumb flux-grad"></view>
 					<view class="course-info">
 						<view class="c-title">Flux.1 极致写实人像大课</view>
@@ -47,7 +47,7 @@
 				</view>
 
 				<!-- Row 2, Item 2 -->
-				<view class="course-item">
+				<view class="course-item" @click="goToCourseDetail">
 					<view class="course-thumb video-grad"></view>
 					<view class="course-info">
 						<view class="c-title">Luma/Kling 视频创作营</view>
@@ -67,7 +67,14 @@
 
 <script>
 	export default {
-		name: 'NightCoursesSection'
+		name: 'NightCoursesSection',
+		methods: {
+			goToCourseDetail() {
+				uni.navigateTo({
+					url: '/pages/course-detail/course-detail'
+				})
+			}
+		}
 	}
 </script>
 

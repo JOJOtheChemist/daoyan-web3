@@ -2,14 +2,14 @@
 	<view class="now-selling-section">
 		<view class="section-header">
 			<view class="title-row">
-				<text class="title">正在热卖</text>
+				<text class="title">热门派对</text>
 				<view class="pulse-dot"></view>
 			</view>
 		</view>
 		
 		<scroll-view class="activities-scroll" scroll-x="true" enable-flex="true" show-scrollbar="false">
 			<!-- Activity 1 -->
-			<view class="activity-card">
+			<view class="activity-card" @click="goToActivityDetail">
 				<view class="activity-img-wrap">
 					<image src="/static/party-images/海报横版1.jpg" class="activity-img" mode="aspectFill"></image>
 					<view class="status-badge">热卖中</view>
@@ -27,7 +27,7 @@
 			</view>
 
 			<!-- Activity 2 -->
-			<view class="activity-card">
+			<view class="activity-card" @click="goToActivityDetail">
 				<view class="activity-img-wrap">
 					<image src="/static/party-images/文字少2.png" class="activity-img" mode="aspectFill"></image>
 					<view class="status-badge bg-lime">免费</view>
@@ -45,7 +45,7 @@
 			</view>
 
 			<!-- Activity 3 -->
-			<view class="activity-card">
+			<view class="activity-card" @click="goToEventReview">
 				<view class="activity-img-wrap">
 					<image src="/static/party-images/jimeng-2025-12-19-1865-为独角兽添加圣诞服饰：红色条纹围巾、圣诞帽，背景改为温馨的圣诞场景，有圣诞树、彩....png" class="activity-img" mode="aspectFill"></image>
 					<view class="status-badge">快闪</view>
@@ -74,8 +74,17 @@
 	 */
 	export default {
 		name: 'NightNowSellingSection',
-		data() {
-			return {}
+		methods: {
+			goToActivityDetail() {
+				uni.navigateTo({
+					url: '/pages/activity-detail/activity-detail'
+				})
+			},
+			goToEventReview() {
+				uni.navigateTo({
+					url: '/pages/event-review/index'
+				})
+			}
 		}
 	}
 </script>
@@ -88,7 +97,7 @@
 		/* Critical: Overlap hero image. Reduced to -80px to clear the Hero Text (bottom: 90px) */
 		margin-top: -80px; 
 		/* Critical: Push content below down */
-        padding-bottom: 24px;
+        padding-bottom: 12px;
 		padding-left: 16px;
 	}
 

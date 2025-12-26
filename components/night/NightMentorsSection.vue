@@ -6,7 +6,7 @@
 		
 		<scroll-view class="mentors-scroll" scroll-x="true" enable-flex="true" show-scrollbar="false">
 			<!-- Mentor 1 -->
-			<view class="mentor-card">
+			<view class="mentor-card" @click="goToUserProfile">
 				<view class="mentor-header">
 					<image src="https://i.pravatar.cc/150?u=10" class="mentor-avatar" mode="aspectFill"></image>
 					<view class="mentor-meta">
@@ -20,7 +20,7 @@
 			</view>
 			
 			<!-- Mentor 2 -->
-			<view class="mentor-card">
+			<view class="mentor-card" @click="goToUserProfile">
 				<view class="mentor-header">
 					<image src="https://i.pravatar.cc/150?u=20" class="mentor-avatar" mode="aspectFill"></image>
 					<view class="mentor-meta">
@@ -52,8 +52,12 @@
 <script>
 	export default {
 		name: 'NightMentorsSection',
-		data() {
-			return {}
+		methods: {
+			goToUserProfile() {
+				uni.navigateTo({
+					url: '/pages/user-profile/user-profile'
+				})
+			}
 		}
 	}
 </script>

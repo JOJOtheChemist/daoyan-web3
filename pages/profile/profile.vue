@@ -74,6 +74,7 @@
         <ReviewList :reviewList="reviewList" />
       </view>
     </view>
+    <NightBottomBar :activeTab="3" />
   </view>
 </template>
 
@@ -90,6 +91,7 @@ import WishList from '@/components/profile/WishList.vue'
 import LearningCard from '@/components/profile/LearningCard.vue'
 import RequestList from '@/components/profile/RequestList.vue'
 import ReviewList from '@/components/profile/ReviewList.vue'
+import NightBottomBar from '@/components/night/NightBottomBar.vue'
 
 export default {
   components: {
@@ -104,7 +106,8 @@ export default {
     WishList,
     LearningCard,
     RequestList,
-    ReviewList
+    ReviewList,
+    NightBottomBar
   },
   data() {
     return {
@@ -276,6 +279,9 @@ export default {
       ]
     }
   },
+  onShow() {
+    uni.hideTabBar()
+  },
   methods: {
     handleTabChange(index) {
       this.currentTab = index
@@ -384,7 +390,7 @@ page {
 .page {
   min-height: 100vh;
   background: #F3F4F8;
-  padding-bottom: 120rpx;
+  padding-bottom: 240rpx;
 }
 
 .container {

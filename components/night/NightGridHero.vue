@@ -6,7 +6,6 @@
 			<image src="/static/party-images/jimeng-2025-12-19-1865-为独角兽添加圣诞服饰：红色条纹围巾、圣诞帽，背景改为温馨的圣诞场景，有圣诞树、彩....png" class="card-bg" mode="aspectFill"></image>
 			<view class="overlay-gradient"></view>
 
-			<view class="overlay-gradient"></view>
 
 			<view class="card-content">
 				<view class="text-content">
@@ -18,8 +17,11 @@
 					<view class="card-subtitle">产品曝光 · 深度链接 · 资源置换</view>
 				</view>
 				
-				<view class="hero-btn" @click="goToDetail">
-					了解更多 <text class="arrow">-></text>
+				<view class="more-link" @click="goToDetail">
+					<text>更多</text>
+					<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+						<polyline points="9 18 15 12 9 6"></polyline>
+					</svg>
 				</view>
 			</view>
 		</view>
@@ -37,6 +39,12 @@
 					icon: 'none'
 				})
 				// uni.navigateTo({ url: '/pages/night-party/detail' })
+			},
+			handleShare() {
+				uni.showToast({
+					title: '分享功能开发中...',
+					icon: 'none'
+				})
 			}
 		}
 	}
@@ -81,62 +89,6 @@
 		background: linear-gradient(to top, #050505, transparent, transparent);
 	}
 
-	.tag-top-right {
-		position: absolute;
-		top: 16px;
-		right: 16px;
-		background: rgba(204, 255, 0, 0.9);
-		backdrop-filter: blur(4px);
-		color: #050505;
-		padding: 6px 12px;
-		border-radius: 999px;
-		font-size: 12px;
-		font-weight: 700;
-		box-shadow: 0 0 10px rgba(204, 255, 0, 0.5);
-        z-index: 10;
-	}
-
-	.tag-top-left {
-		position: absolute;
-		top: 16px;
-		left: 16px;
-		background: rgba(30, 30, 30, 0.6);
-		backdrop-filter: blur(12px);
-		border: 1px solid rgba(255, 255, 255, 0.08);
-		padding: 6px 12px;
-		border-radius: 999px;
-		display: flex;
-		align-items: center;
-		gap: 6px;
-        z-index: 10;
-	}
-
-	.dot-purple {
-		width: 8px;
-		height: 8px;
-		border-radius: 50%;
-		background-color: #B547FF;
-	}
-    
-    .tag-top-left text {
-        font-size: 10px;
-        font-weight: 500;
-        color: white;
-    }
-    
-    .pulse-dot {
-    	width: 8px;
-    	height: 8px;
-    	background-color: #ef4444; /* Red pulse */
-    	border-radius: 50%;
-    	animation: pulse 2s infinite;
-    }
-    
-    @keyframes pulse {
-    	0%, 100% { opacity: 1; }
-    	50% { opacity: 0.5; }
-    }
-
 	.card-content {
 		position: absolute;
 		bottom: 90px;
@@ -170,13 +122,40 @@
 		font-weight: 500;
 	}
 
+	.title-row {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-end;
+		margin-bottom: 4px;
+	}
+
 	.card-title {
 		font-size: 24px;
 		font-weight: 900;
 		line-height: 1.1;
-		margin-bottom: 4px;
 		color: white;
 	}
+
+	.more-link {
+		font-size: 11px;
+		color: #CCFF00;
+		font-weight: 700;
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		background: rgba(204, 255, 0, 0.08);
+		border: 1px solid rgba(204, 255, 0, 0.2);
+		padding: 3px 10px;
+		border-radius: 999px;
+		transition: all 0.2s ease;
+		margin-bottom: 1px; /* Visual baseline tweak */
+	}
+
+	.more-link:active {
+		transform: scale(0.95);
+		background: rgba(204, 255, 0, 0.2);
+	}
+
 
 	.card-subtitle {
 		font-size: 12px;
@@ -184,23 +163,6 @@
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
-		margin-bottom: 0; /* Align with bottom of button */
-	}
-	
-	.hero-btn {
-		background: rgba(255, 255, 255, 0.1);
-		backdrop-filter: blur(10px);
-		border: 1px solid rgba(255, 255, 255, 0.1);
-		color: #ffffff;
-		padding: 6px 16px;
-		border-radius: 999px;
-		font-size: 12px;
-		font-weight: 500;
-		display: flex;
-		align-items: center;
-		gap: 4px;
-		flex-shrink: 0;
-		margin-bottom: 2px; /* Slight visual adjustment */
 	}
 	
 	.arrow {

@@ -9,13 +9,21 @@
         <text class="placeholder-text">活动列表开发中...</text>
       </view>
     </view>
+    <NightBottomBar :activeTab="1" />
   </view>
 </template>
 
 <script>
+import NightBottomBar from '@/components/night/NightBottomBar.vue'
 export default {
+  components: {
+    NightBottomBar
+  },
   data() {
     return {}
+  },
+  onShow() {
+    uni.hideTabBar()
   },
   methods: {}
 }
@@ -25,6 +33,8 @@ export default {
 .page {
   min-height: 100vh;
   background: #F3F4F8;
+  padding-bottom: 240rpx;
+  box-sizing: border-box;
 }
 
 .container {

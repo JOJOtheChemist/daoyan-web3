@@ -7,7 +7,7 @@
 		<scroll-view class="guests-scroll" scroll-x="true" enable-flex="true" show-scrollbar="false">
 			<!-- Force Update Images -->
 			<!-- Guest 1 -->
-			<view class="guest-card">
+			<view class="guest-card" @click="goToUserProfile">
 				<image src="/static/party-images/jimeng-2025-12-19-1865-为独角兽添加圣诞服饰：红色条纹围巾、圣诞帽，背景改为温馨的圣诞场景，有圣诞树、彩....png" class="guest-img" mode="aspectFill"></image>
 				<view class="gradient-overlay"></view>
 				<view class="guest-info">
@@ -17,7 +17,7 @@
 			</view>
 
 			<!-- Guest 2 -->
-			<view class="guest-card">
+			<view class="guest-card" @click="goToUserProfile">
 				<image src="/static/party-images/jimeng-2025-12-19-1865-为独角兽添加圣诞服饰：红色条纹围巾、圣诞帽，背景改为温馨的圣诞场景，有圣诞树、彩....png" class="guest-img" mode="aspectFill"></image>
 				<view class="gradient-overlay"></view>
 				<view class="guest-info">
@@ -27,7 +27,7 @@
 			</view>
 
 			<!-- Guest 3 -->
-			<view class="guest-card">
+			<view class="guest-card" @click="goToUserProfile">
 				<image src="/static/party-images/jimeng-2025-12-19-1865-为独角兽添加圣诞服饰：红色条纹围巾、圣诞帽，背景改为温馨的圣诞场景，有圣诞树、彩....png" class="guest-img" mode="aspectFill"></image>
 				<view class="gradient-overlay"></view>
 				<view class="guest-info">
@@ -37,7 +37,7 @@
 			</view>
             
             <!-- Guest 4 -->
-            <view class="guest-card">
+            <view class="guest-card" @click="goToUserProfile">
             	<image src="/static/party-images/jimeng-2025-12-19-1865-为独角兽添加圣诞服饰：红色条纹围巾、圣诞帽，背景改为温馨的圣诞场景，有圣诞树、彩....png" class="guest-img" mode="aspectFill"></image>
             	<view class="gradient-overlay"></view>
             	<view class="guest-info">
@@ -53,7 +53,14 @@
 
 <script>
 	export default {
-		name: 'NightPastGuests'
+		name: 'NightPastGuests',
+		methods: {
+			goToUserProfile() {
+				uni.navigateTo({
+					url: '/pages/user-profile/user-profile'
+				})
+			}
+		}
 	}
 </script>
 

@@ -6,7 +6,7 @@
 		</view>
 		
 		<scroll-view class="product-scroll" scroll-x="true" enable-flex="true" show-scrollbar="false">
-			<view class="product-card">
+			<view class="product-card" @click="goToProductDetail">
 				<view class="prod-img-box">
 					<view class="prod-placeholder">AI</view>
 				</view>
@@ -20,7 +20,7 @@
 				</view>
 			</view>
 			
-			<view class="product-card">
+			<view class="product-card" @click="goToProductDetail">
 				<view class="prod-img-box neon-border">
 					<view class="prod-placeholder highlight">HW</view>
 				</view>
@@ -35,7 +35,7 @@
 			</view>
 
 			<!-- Placeholder for more items -->
-			<view class="product-card">
+			<view class="product-card" @click="goToProductDetail">
 				<view class="prod-img-box">
 					<view class="prod-placeholder">APP</view>
 				</view>
@@ -56,7 +56,14 @@
 
 <script>
 	export default {
-		name: 'NightProductsSection'
+		name: 'NightProductsSection',
+		methods: {
+			goToProductDetail() {
+				uni.navigateTo({
+					url: '/pages/product-detail/product-detail'
+				})
+			}
+		}
 	}
 </script>
 

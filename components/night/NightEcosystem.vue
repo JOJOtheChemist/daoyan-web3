@@ -10,7 +10,7 @@
 				<view class="marquee-content">
 					<!-- Repeat content to ensure smooth loop -->
 					<view class="marquee-group">
-						<view class="avatar-item" v-for="i in 8" :key="'a-'+i">
+						<view class="avatar-item" v-for="i in 8" :key="'a-'+i" @click="goToUserProfile">
 							<view class="avatar-ring">
 								<image src="/static/party-images/jimeng-2025-12-19-1865-为独角兽添加圣诞服饰：红色条纹围巾、圣诞帽，背景改为温馨的圣诞场景，有圣诞树、彩....png" class="avatar-img" mode="aspectFill"></image>
 							</view>
@@ -18,7 +18,7 @@
 						</view>
 					</view>
 					<view class="marquee-group">
-						<view class="avatar-item" v-for="i in 8" :key="'b-'+i">
+						<view class="avatar-item" v-for="i in 8" :key="'b-'+i" @click="goToUserProfile">
 							<view class="avatar-ring">
 								<image src="/static/party-images/jimeng-2025-12-19-1865-为独角兽添加圣诞服饰：红色条纹围巾、圣诞帽，背景改为温馨的圣诞场景，有圣诞树、彩....png" class="avatar-img" mode="aspectFill"></image>
 							</view>
@@ -53,7 +53,14 @@
 
 <script>
 	export default {
-		name: 'NightEcosystem'
+		name: 'NightEcosystem',
+		methods: {
+			goToUserProfile() {
+				uni.navigateTo({
+					url: '/pages/user-profile/user-profile'
+				})
+			}
+		}
 	}
 </script>
 

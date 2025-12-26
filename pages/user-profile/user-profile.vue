@@ -1,5 +1,12 @@
 <template>
   <view class="page">
+    <!-- Back Button -->
+    <view class="back-btn" @click="handleBack">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+    </view>
     <view class="container">
       <!-- 用户信息卡片区域 -->
       <view class="header-card">
@@ -231,6 +238,9 @@ export default {
     }
   },
   methods: {
+    handleBack() {
+      uni.navigateBack()
+    },
     handleQrClick() {
       uni.showToast({ title: '邀请关注', icon: 'none' })
     },
@@ -293,11 +303,15 @@ export default {
     },
     
     handleJoinActivity(ticket) {
-      uni.showToast({ title: `申请一同参加 ${ticket.title}`, icon: 'success' })
+      uni.switchTab({
+        url: '/pages/activity/activity'
+      })
     },
     
     handleReviewClick(index) {
-      uni.showToast({ title: '查看活动回顾', icon: 'none' })
+      uni.navigateTo({
+        url: '/pages/event-review/index'
+      })
     },
     
     handlePhotosClick(index) {
@@ -324,6 +338,19 @@ page {
   min-height: 100vh;
   background: #F3F4F8;
   padding-bottom: 200rpx;
+  position: relative;
+}
+
+.back-btn {
+  position: fixed;
+  top: 60rpx;
+  left: 40rpx;
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
 }
 
 .container {

@@ -1,9 +1,20 @@
 {
 	"pages": [
 		{
+			"path": "pages/night-party/index",
+			"style": {
+				"navigationBarTitleText": "夜店派对",
+				"navigationStyle": "custom",
+				"enablePullDownRefresh": false,
+				"backgroundColor": "#050505"
+			}
+		},
+		{
 			"path": "pages/index/index",
 			"style": {
-				"navigationBarTitleText": "首页"
+				"navigationBarTitleText": "广场",
+				"backgroundColor": "#050505",
+				"navigationStyle": "custom"
 			}
 		},
 		{
@@ -61,33 +72,6 @@
 				"enablePullDownRefresh": false,
 				"backgroundColor": "#F3F4F8"
 			}
-		},
-		{
-			"path": "pages/xlab-party/index",
-			"style": {
-				"navigationBarTitleText": "X-Lab 派对",
-				"navigationStyle": "custom",
-				"enablePullDownRefresh": false,
-				"backgroundColor": "#f8fafc"
-			}
-		},
-		{
-			"path": "pages/night-party/index",
-			"style": {
-				"navigationBarTitleText": "夜店派对",
-				"navigationStyle": "custom",
-				"enablePullDownRefresh": false,
-				"backgroundColor": "#050505"
-			}
-		},
-		{
-			"path": "pages/party-flow/index",
-			"style": {
-				"navigationBarTitleText": "Party Flow",
-				"navigationStyle": "custom",
-				"enablePullDownRefresh": false,
-				"backgroundColor": "#f8fafc"
-			}
 		}
 	],
 	"globalStyle": {
@@ -103,8 +87,12 @@
 		"borderStyle": "black",
 		"list": [
 			{
-				"pagePath": "pages/index/index",
+				"pagePath": "pages/night-party/index",
 				"text": "首页"
+			},
+			{
+				"pagePath": "pages/index/index",
+				"text": "广场"
 			},
 			{
 				"pagePath": "pages/activity/activity",
