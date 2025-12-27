@@ -74,6 +74,18 @@
 			}
 		}
 	],
+	"easycom": {
+		"autoscan": true,
+		"custom": {
+			"^night-(.*)": "@/components/night/$1.vue",
+			"^course-detail-(.*)": "@/components/course-detail/$1.vue",
+			"^event-detail-(.*)": "@/components/event-detail/$1.vue",
+			"^event-review-(.*)": "@/components/event-review/$1.vue",
+			"^product-detail-(.*)": "@/components/product-detail/$1.vue",
+			"^profile-(.*)": "@/components/profile/$1.vue",
+			"^user-profile-(.*)": "@/components/user-profile/$1.vue"
+		}
+	},
 	"globalStyle": {
 		"navigationBarTextStyle": "black",
 		"navigationBarTitleText": "中关村创坛",

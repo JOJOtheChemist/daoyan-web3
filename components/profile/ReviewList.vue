@@ -38,10 +38,10 @@ export default {
 }
 
 .my-review-card {
-  background: #fff;
+  background: #121212;
   border-radius: 40rpx;
   padding: 32rpx;
-  border: 2rpx solid #F3F4F6;
+  border: 2rpx solid rgba(255, 255, 255, 0.05);
 }
 
 .mr-top {
@@ -57,14 +57,14 @@ export default {
   gap: 12rpx;
   font-size: 24rpx;
   font-weight: 700;
-  color: #6B7280;
+  color: #9CA3AF;
 }
 
 .mr-icon {
   width: 32rpx;
   height: 32rpx;
   border-radius: 8rpx;
-  background: #ddd;
+  background: #1E1E1E;
 }
 
 .mr-stars {
@@ -75,16 +75,16 @@ export default {
 
 .mr-text {
   font-size: 26rpx;
-  color: #1F2937;
+  color: #D1D5DB;
   line-height: 1.5;
   margin-bottom: 20rpx;
 }
 
 .mr-footer {
-  border-top: 2rpx dashed #F3F4F6;
+  border-top: 2rpx dashed rgba(255, 255, 255, 0.05);
   padding-top: 20rpx;
   font-size: 22rpx;
-  color: #9CA3AF;
+  color: #6B7280;
   display: flex;
   justify-content: space-between;
 }

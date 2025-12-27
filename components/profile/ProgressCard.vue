@@ -55,13 +55,14 @@ export default {
 
 <style scoped>
 .progress-card {
-  background: #1F2937;
+  background: #121212;
   color: #fff;
   border-radius: 40rpx;
   padding: 32rpx 40rpx;
   margin-bottom: 48rpx;
   position: relative;
   overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .pc-head {

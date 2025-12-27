@@ -53,10 +53,18 @@
         "appid": "wx4647bd28e7411dfa",
         "setting": {
             "urlCheck": false,
-            "ignoreDevUnusedFiles": false,
-            "checkSiteMap": false
+            "ignoreDevUnusedFiles": true,
+            "checkSiteMap": false,
+            "es6": true,
+            "minified": true,
+            "postcss": true,
+            "minifyWXSS": true,
+            "lazyCodeLoading": "requiredComponents"
         },
-        "usingComponents": true
+        "usingComponents": true,
+        "optimization": {
+            "subPackages": true
+        }
     },
     "mp-alipay": {
         "usingComponents": true

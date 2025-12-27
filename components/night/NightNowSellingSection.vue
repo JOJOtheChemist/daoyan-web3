@@ -10,8 +10,7 @@
 		<scroll-view class="activities-scroll" scroll-x="true" enable-flex="true" show-scrollbar="false">
 			<!-- Activity 1 -->
 			<view class="activity-card" @click="goToActivityDetail">
-				<view class="activity-img-wrap">
-					<image src="/static/party-images/海报横版1.jpg" class="activity-img" mode="aspectFill"></image>
+				<view class="activity-img-wrap activity-bg-1">
 					<view class="status-badge">热卖中</view>
 				</view>
 				<view class="activity-info">
@@ -28,8 +27,7 @@
 
 			<!-- Activity 2 -->
 			<view class="activity-card" @click="goToActivityDetail">
-				<view class="activity-img-wrap">
-					<image src="/static/party-images/文字少2.png" class="activity-img" mode="aspectFill"></image>
+				<view class="activity-img-wrap activity-bg-2">
 					<view class="status-badge bg-lime">免费</view>
 				</view>
 				<view class="activity-info">
@@ -46,8 +44,7 @@
 
 			<!-- Activity 3 -->
 			<view class="activity-card" @click="goToEventReview">
-				<view class="activity-img-wrap">
-					<image src="/static/party-images/jimeng-2025-12-19-1865-为独角兽添加圣诞服饰：红色条纹围巾、圣诞帽，背景改为温馨的圣诞场景，有圣诞树、彩....png" class="activity-img" mode="aspectFill"></image>
+				<view class="activity-img-wrap activity-bg-3">
 					<view class="status-badge">快闪</view>
 				</view>
 				<view class="activity-info">
@@ -164,9 +161,16 @@
 		overflow: hidden;
 	}
 
-	.activity-img {
-		width: 100%;
-		height: 100%;
+	.activity-bg-1 {
+		background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+	}
+	
+	.activity-bg-2 {
+		background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+	}
+	
+	.activity-bg-3 {
+		background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
 	}
 
 	.status-badge {

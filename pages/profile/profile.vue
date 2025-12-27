@@ -384,12 +384,12 @@ export default {
 
 <style scoped>
 page {
-  background: #F3F4F8;
+  background: #050505;
 }
 
 .page {
   min-height: 100vh;
-  background: #F3F4F8;
+  background: #050505;
   padding-bottom: 240rpx;
 }
 
@@ -400,19 +400,20 @@ page {
 }
 
 .header-card {
-  background: #fff;
+  background: #121212;
   border-radius: 48rpx;
   padding: 0;
   margin-top: 120rpx;
   margin-bottom: 40rpx;
-  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.03);
+  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.3);
   overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .section-title {
   font-size: 28rpx;
   font-weight: 800;
-  color: #9CA3AF;
+  color: rgba(241, 241, 241, 0.7);
   margin-bottom: 24rpx;
   display: flex;
   justify-content: space-between;
@@ -420,7 +421,7 @@ page {
 
 .view-all {
   font-size: 24rpx;
-  color: #6C5DD3;
+  color: #CCFF00;
   font-weight: 600;
 }
 
@@ -447,7 +448,7 @@ page {
   top: 0;
   bottom: 32rpx;
   width: 60rpx;
-  background: linear-gradient(to right, rgba(243, 244, 248, 1), rgba(243, 244, 248, 0));
+  background: linear-gradient(to right, rgba(5, 5, 5, 1), rgba(5, 5, 5, 0));
   pointer-events: none;
   z-index: 1;
 }
@@ -458,7 +459,7 @@ page {
   top: 0;
   bottom: 32rpx;
   width: 60rpx;
-  background: linear-gradient(to left, rgba(243, 244, 248, 1), rgba(243, 244, 248, 0));
+  background: linear-gradient(to left, rgba(5, 5, 5, 1), rgba(5, 5, 5, 0));
   pointer-events: none;
   z-index: 1;
 }

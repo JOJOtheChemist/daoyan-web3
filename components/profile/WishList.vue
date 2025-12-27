@@ -53,14 +53,14 @@ export default {
 .wish-item {
   width: 200rpx;
   flex-shrink: 0;
-  background: #fff;
+  background: #121212;
   border-radius: 24rpx;
   padding: 24rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  border: 2rpx solid #E5E7EB;
+  border: 2rpx solid rgba(255, 255, 255, 0.1);
 }
 
 .wish-shadow-left {
@@ -69,7 +69,7 @@ export default {
   top: 0;
   bottom: 20rpx;
   width: 60rpx;
-  background: linear-gradient(to right, rgba(243, 244, 248, 1), rgba(243, 244, 248, 0));
+  background: linear-gradient(to right, rgba(5, 5, 5, 1), rgba(5, 5, 5, 0));
   pointer-events: none;
   z-index: 1;
 }
@@ -80,7 +80,7 @@ export default {
   top: 0;
   bottom: 20rpx;
   width: 60rpx;
-  background: linear-gradient(to left, rgba(243, 244, 248, 1), rgba(243, 244, 248, 0));
+  background: linear-gradient(to left, rgba(5, 5, 5, 1), rgba(5, 5, 5, 0));
   pointer-events: none;
   z-index: 1;
 }
@@ -88,7 +88,7 @@ export default {
 .w-icon {
   width: 72rpx;
   height: 72rpx;
-  background: #F3F4F6;
+  background: #1E1E1E;
   border-radius: 20rpx;
   margin-bottom: 16rpx;
   display: flex;
@@ -101,6 +101,7 @@ export default {
   font-size: 22rpx;
   font-weight: 700;
   margin-bottom: 4rpx;
+  color: #F1F1F1;
 }
 
 .w-cat {

@@ -38,14 +38,16 @@ export default {
 
 <style scoped>
 .learning-card {
-  background: #fff;
+  background: #121212;
   border-radius: 40rpx;
   padding: 32rpx;
   display: flex;
   align-items: center;
   gap: 24rpx;
-  border-left: 8rpx solid #C4F82B;
-  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.03);
+  border-left: 8rpx solid #CCFF00;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-left: 8rpx solid #CCFF00;
 }
 
 .lc-info {
@@ -59,26 +61,28 @@ export default {
   display: flex;
   align-items: center;
   gap: 8rpx;
+  color: #F1F1F1;
 }
 
 .lc-tag {
   font-size: 20rpx;
-  background: #E0C3FC;
-  color: #6C5DD3;
+  background: rgba(204, 255, 0, 0.15);
+  color: #CCFF00;
   padding: 2rpx 8rpx;
   border-radius: 6rpx;
+  border: 1px solid rgba(204, 255, 0, 0.3);
 }
 
 .lc-bar-bg {
   height: 8rpx;
-  background: #F3F4F6;
+  background: rgba(255, 255, 255, 0.1);
   border-radius: 4rpx;
   width: 100%;
 }
 
 .lc-bar-fill {
   height: 100%;
-  background: #6C5DD3;
+  background: #CCFF00;
   border-radius: 4rpx;
   transition: width 0.3s;
 }
@@ -86,6 +90,6 @@ export default {
 .lc-pct {
   font-size: 28rpx;
   font-weight: 800;
-  color: #6C5DD3;
+  color: #CCFF00;
 }
 </style>

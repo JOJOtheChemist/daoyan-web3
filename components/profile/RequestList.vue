@@ -56,13 +56,14 @@ export default {
 }
 
 .req-card {
-  background: #fff;
+  background: #121212;
   border-radius: 40rpx;
   padding: 32rpx;
   display: flex;
   flex-direction: column;
   gap: 24rpx;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.02);
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .req-header {
@@ -81,27 +82,27 @@ export default {
   width: 80rpx;
   height: 80rpx;
   border-radius: 50%;
-  border: 2rpx solid #F3F4F6;
+  border: 2rpx solid rgba(255, 255, 255, 0.1);
 }
 
 .req-name {
   font-size: 28rpx;
   font-weight: 700;
-  color: #1F2937;
+  color: #F1F1F1;
 }
 
 .req-role {
   font-size: 22rpx;
-  color: #6B7280;
+  color: #9CA3AF;
 }
 
 .req-time {
   font-size: 20rpx;
-  color: #9CA3AF;
+  color: #6B7280;
 }
 
 .req-content {
-  background: #F9FAFB;
+  background: #1E1E1E;
   border-radius: 24rpx;
   padding: 24rpx;
   display: flex;
@@ -112,7 +113,7 @@ export default {
 .req-icon {
   width: 64rpx;
   height: 64rpx;
-  background: #E5E7EB;
+  background: #2A2A2A;
   border-radius: 16rpx;
   display: flex;
   align-items: center;
@@ -132,13 +133,13 @@ export default {
   display: block;
   font-size: 26rpx;
   font-weight: 700;
-  color: #1F2937;
+  color: #F1F1F1;
 }
 
 .req-text-desc {
   display: block;
   font-size: 22rpx;
-  color: #6B7280;
+  color: #9CA3AF;
 }
 
 .req-actions {
@@ -158,12 +159,12 @@ export default {
 
 .btn-approve {
   background: #1F2937;
-  color: #C4F82B;
+  color: #CCFF00;
 }
 
 .btn-ignore {
-  background: #fff;
+  background: #1E1E1E;
   color: #9CA3AF;
-  border: 2rpx solid #E5E7EB;
+  border: 2rpx solid rgba(255, 255, 255, 0.1);
 }
 </style>

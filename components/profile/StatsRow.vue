@@ -37,8 +37,8 @@ export default {
 .stats-row {
   display: flex;
   padding: 32rpx 40rpx;
-  border-top: 2rpx dashed #F3F4F6;
-  border-bottom: 2rpx dashed #F3F4F6;
+  border-top: 2rpx dashed rgba(255, 255, 255, 0.05);
+  border-bottom: 2rpx dashed rgba(255, 255, 255, 0.05);
   margin: 0;
 }
 
@@ -59,13 +59,13 @@ export default {
   top: 10%;
   height: 80%;
   width: 2rpx;
-  background: #F3F4F6;
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .stat-num {
   font-size: 36rpx;
   font-weight: 800;
-  color: #1F2937;
+  color: #F1F1F1;
   line-height: 1.2;
 }
 
@@ -79,27 +79,27 @@ export default {
 .stats-card {
   margin: 8rpx 40rpx 32rpx 40rpx;
   padding: 32rpx 20rpx;
-  background: #fff;
+  background: #1E1E1E;
   border-radius: 32rpx;
-  border: none;
-  box-shadow: 0 8rpx 24rpx rgba(0,0,0,0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 0 8rpx 24rpx rgba(0,0,0,0.3);
   gap: 24rpx;
 }
 
 /* 高亮样式 */
 .stat-highlight {
-  background: #F3E8FF;
+  background: rgba(204, 255, 0, 0.1);
   border-radius: 24rpx;
   padding: 16rpx 8rpx;
   margin: -16rpx -8rpx;
 }
 
 .stat-highlight .stat-num {
-  color: #6C5DD3;
+  color: #CCFF00;
 }
 
 .stat-highlight .stat-lbl {
-  color: #6C5DD3;
+  color: #CCFF00;
   opacity: 0.8;
 }
 </style>

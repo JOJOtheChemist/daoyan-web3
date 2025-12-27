@@ -3,7 +3,7 @@
 		<!-- Layout Update: Removed static cards, added scroll view -->
 		<!-- Main Large Card -->
 		<view class="large-card icon-card">
-			<image src="/static/party-images/jimeng-2025-12-19-1865-为独角兽添加圣诞服饰：红色条纹围巾、圣诞帽，背景改为温馨的圣诞场景，有圣诞树、彩....png" class="card-bg" mode="aspectFill"></image>
+			<view class="card-bg"></view>
 			<view class="overlay-gradient"></view>
 
 
@@ -74,10 +74,7 @@
 		left: 0;
 		width: 100%;
 		height: 100%;
-		opacity: 0.8;
-        transform: scale(1.1);
-        transform-origin: center center;
-        object-position: 25% center;
+		background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
 	}
 
 	.overlay-gradient {

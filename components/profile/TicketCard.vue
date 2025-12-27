@@ -37,13 +37,14 @@ export default {
 .ticket-card {
   width: 480rpx;
   flex-shrink: 0;
-  background: #fff;
+  background: #121212;
   border-radius: 32rpx;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 8rpx 30rpx rgba(0, 0, 0, 0.03);
+  box-shadow: 0 8rpx 30rpx rgba(0, 0, 0, 0.5);
   position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .ticket-card::after {
@@ -53,7 +54,7 @@ export default {
   left: -12rpx;
   width: 24rpx;
   height: 24rpx;
-  background: #F3F4F8;
+  background: #050505;
   border-radius: 50%;
 }
 
@@ -64,12 +65,12 @@ export default {
   right: -12rpx;
   width: 24rpx;
   height: 24rpx;
-  background: #F3F4F8;
+  background: #050505;
   border-radius: 50%;
 }
 
 .ticket-split {
-  border-bottom: 4rpx dashed #F3F4F6;
+  border-bottom: 4rpx dashed rgba(255, 255, 255, 0.1);
   margin-top: 24rpx;
   margin-bottom: 24rpx;
 }
@@ -93,6 +94,7 @@ export default {
   font-size: 30rpx;
   font-weight: 800;
   margin-bottom: 8rpx;
+  color: #F1F1F1;
 }
 
 .t-time {
@@ -104,7 +106,7 @@ export default {
 
 .t-loc {
   font-size: 22rpx;
-  color: #6B7280;
+  color: #9CA3AF;
   display: flex;
   align-items: center;
   gap: 8rpx;
@@ -119,7 +121,7 @@ export default {
 
 .t-id {
   font-size: 20rpx;
-  color: #9CA3AF;
+  color: #6B7280;
   font-family: monospace;
 }
 
@@ -131,7 +133,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #C4F82B;
+  color: #CCFF00;
   font-size: 32rpx;
 }
 </style>

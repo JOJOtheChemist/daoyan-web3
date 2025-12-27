@@ -7,38 +7,34 @@
 		<scroll-view class="guests-scroll" scroll-x="true" enable-flex="true" show-scrollbar="false">
 			<!-- Force Update Images -->
 			<!-- Guest 1 -->
-			<view class="guest-card" @click="goToUserProfile">
-				<image src="/static/party-images/jimeng-2025-12-19-1865-为独角兽添加圣诞服饰：红色条纹围巾、圣诞帽，背景改为温馨的圣诞场景，有圣诞树、彩....png" class="guest-img" mode="aspectFill"></image>
-				<view class="gradient-overlay"></view>
-				<view class="guest-info">
-					<text class="guest-category text-neon">Visual Art</text>
-					<text class="guest-name">Anna.Z</text>
-				</view>
+		<view class="guest-card guest-bg-1" @click="goToUserProfile">
+			<view class="gradient-overlay"></view>
+			<view class="guest-info">
+				<text class="guest-category text-neon">Visual Art</text>
+				<text class="guest-name">Anna.Z</text>
 			</view>
+		</view>
 
-			<!-- Guest 2 -->
-			<view class="guest-card" @click="goToUserProfile">
-				<image src="/static/party-images/jimeng-2025-12-19-1865-为独角兽添加圣诞服饰：红色条纹围巾、圣诞帽，背景改为温馨的圣诞场景，有圣诞树、彩....png" class="guest-img" mode="aspectFill"></image>
-				<view class="gradient-overlay"></view>
-				<view class="guest-info">
-					<text class="guest-category text-cyan">Web3</text>
-					<text class="guest-name">David.L</text>
-				</view>
+		<!-- Guest 2 -->
+		<view class="guest-card guest-bg-2" @click="goToUserProfile">
+			<view class="gradient-overlay"></view>
+			<view class="guest-info">
+				<text class="guest-category text-cyan">Web3</text>
+				<text class="guest-name">David.L</text>
 			</view>
+		</view>
 
-			<!-- Guest 3 -->
-			<view class="guest-card" @click="goToUserProfile">
-				<image src="/static/party-images/jimeng-2025-12-19-1865-为独角兽添加圣诞服饰：红色条纹围巾、圣诞帽，背景改为温馨的圣诞场景，有圣诞树、彩....png" class="guest-img" mode="aspectFill"></image>
-				<view class="gradient-overlay"></view>
-				<view class="guest-info">
-					<text class="guest-category text-hot">Music</text>
-					<text class="guest-name">DJ Ray</text>
-				</view>
+		<!-- Guest 3 -->
+		<view class="guest-card guest-bg-3" @click="goToUserProfile">
+			<view class="gradient-overlay"></view>
+			<view class="guest-info">
+				<text class="guest-category text-hot">Music</text>
+				<text class="guest-name">DJ Ray</text>
 			</view>
+		</view>
             
             <!-- Guest 4 -->
-            <view class="guest-card" @click="goToUserProfile">
-            	<image src="/static/party-images/jimeng-2025-12-19-1865-为独角兽添加圣诞服饰：红色条纹围巾、圣诞帽，背景改为温馨的圣诞场景，有圣诞树、彩....png" class="guest-img" mode="aspectFill"></image>
+            <view class="guest-card guest-bg-4" @click="goToUserProfile">
             	<view class="gradient-overlay"></view>
             	<view class="guest-info">
             		<text class="guest-category text-neon">Design</text>
@@ -107,10 +103,20 @@
 		background-color: #1c1c1e;
 	}
 
-	.guest-img {
-		width: 100%;
-		height: 100%;
-        /* Full color as requested */
+	.guest-bg-1 {
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	}
+	
+	.guest-bg-2 {
+		background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+	}
+	
+	.guest-bg-3 {
+		background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+	}
+	
+	.guest-bg-4 {
+		background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
 	}
 
 	.gradient-overlay {

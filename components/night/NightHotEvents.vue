@@ -11,8 +11,7 @@
 		<scroll-view class="events-scroll" scroll-x="true" enable-flex="true">
 			<!-- Event 1 -->
 			<view class="event-card border-purple">
-				<view class="card-image-wrap">
-					<image src="/static/party-images/海报横版1.jpg" class="card-img" mode="aspectFill"></image>
+			<view class="card-image-wrap event-bg-1">
 					<view class="badge-top">单场票</view>
 				</view>
 				<view class="card-body">
@@ -33,8 +32,7 @@
 
 			<!-- Event 2 -->
 			<view class="event-card border-lime">
-				<view class="card-image-wrap">
-					<image src="/static/party-images/文字少2.png" class="card-img grayscale" mode="aspectFill"></image>
+				<view class="card-image-wrap event-bg-2">
 					<view class="badge-top bg-lime">免费</view>
 				</view>
 				<view class="card-body">
@@ -148,12 +146,13 @@
 		overflow: hidden;
 	}
 
-	.card-img {
-		width: 100%;
-		height: 100%;
+	.event-bg-1 {
+		background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
 	}
 	
-	.grayscale { filter: grayscale(100%); }
+	.event-bg-2 {
+		background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+	}
 
 	.badge-top {
 		position: absolute;

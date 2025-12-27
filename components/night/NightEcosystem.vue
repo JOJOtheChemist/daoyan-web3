@@ -12,7 +12,7 @@
 					<view class="marquee-group">
 						<view class="avatar-item" v-for="i in 8" :key="'a-'+i" @click="goToUserProfile">
 							<view class="avatar-ring">
-								<image src="/static/party-images/jimeng-2025-12-19-1865-为独角兽添加圣诞服饰：红色条纹围巾、圣诞帽，背景改为温馨的圣诞场景，有圣诞树、彩....png" class="avatar-img" mode="aspectFill"></image>
+								<view class="avatar-circle avatar-color-1"></view>
 							</view>
 							<text class="role">Designer</text>
 						</view>
@@ -20,7 +20,7 @@
 					<view class="marquee-group">
 						<view class="avatar-item" v-for="i in 8" :key="'b-'+i" @click="goToUserProfile">
 							<view class="avatar-ring">
-								<image src="/static/party-images/jimeng-2025-12-19-1865-为独角兽添加圣诞服饰：红色条纹围巾、圣诞帽，背景改为温馨的圣诞场景，有圣诞树、彩....png" class="avatar-img" mode="aspectFill"></image>
+								<view class="avatar-circle avatar-color-2"></view>
 							</view>
 							<text class="role">Founder</text>
 						</view>
@@ -130,12 +130,19 @@
 		background: linear-gradient(to top right, #CCFF00, #B547FF);
 	}
 
-	.avatar-img {
+	.avatar-circle {
 		width: 100%;
 		height: 100%;
 		border-radius: 50%;
 		border: 2px solid #121212;
-		background-color: #ddd;
+	}
+	
+	.avatar-color-1 {
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	}
+	
+	.avatar-color-2 {
+		background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
 	}
 
 	.role {

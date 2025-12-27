@@ -75,7 +75,7 @@ export default {
   top: 0;
   bottom: 12rpx;
   width: 60rpx;
-  background: linear-gradient(to right, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0));
+  background: linear-gradient(to right, rgba(18, 18, 18, 1), rgba(18, 18, 18, 0));
   pointer-events: none;
   z-index: 1;
 }
@@ -86,7 +86,7 @@ export default {
   top: 0;
   bottom: 12rpx;
   width: 60rpx;
-  background: linear-gradient(to left, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0));
+  background: linear-gradient(to left, rgba(18, 18, 18, 1), rgba(18, 18, 18, 0));
   pointer-events: none;
   z-index: 1;
 }
@@ -95,21 +95,21 @@ export default {
   display: inline-flex;
   align-items: center;
   gap: 12rpx;
-  background: #fff;
-  border: 2rpx solid #E5E7EB;
+  background: #1E1E1E;
+  border: 2rpx solid rgba(255, 255, 255, 0.1);
   padding: 20rpx 32rpx;
   border-radius: 198rpx;
   font-size: 24rpx;
   font-weight: 600;
-  color: #1F2937;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.02);
+  color: #F1F1F1;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.3);
   transition: all 0.2s;
 }
 
 .cp-wechat {
   border-color: #07C160;
   color: #07C160;
-  background: rgba(7, 193, 96, 0.05);
+  background: rgba(7, 193, 96, 0.15);
 }
 
 .cp-lock-icon {
@@ -119,11 +119,11 @@ export default {
 
 /* 透明背景模式的阴影 */
 .shadow-transparent.shadow-left {
-  background: linear-gradient(to right, rgba(243, 244, 248, 1), rgba(243, 244, 248, 0));
+  background: linear-gradient(to right, rgba(5, 5, 5, 1), rgba(5, 5, 5, 0));
 }
 
 .shadow-transparent.shadow-right {
-  background: linear-gradient(to left, rgba(243, 244, 248, 1), rgba(243, 244, 248, 0));
+  background: linear-gradient(to left, rgba(5, 5, 5, 1), rgba(5, 5, 5, 0));
 }
 
 /* 左侧对齐模式 */

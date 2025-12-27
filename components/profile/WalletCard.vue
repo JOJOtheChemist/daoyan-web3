@@ -59,7 +59,7 @@ export default {
 
 <style scoped>
 .wallet-card {
-  background: #1F2937;
+  background: #121212;
   border-radius: 0 0 48rpx 48rpx;
   padding: 32rpx 40rpx;
   color: #fff;

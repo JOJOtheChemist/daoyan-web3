@@ -59,7 +59,7 @@ export default {
   left: 0;
   right: 0;
   height: 40rpx;
-  background: linear-gradient(to bottom, #F3F4F8, transparent);
+  background: linear-gradient(to bottom, #050505, transparent);
   pointer-events: none;
   z-index: 1;
 }
@@ -71,7 +71,7 @@ export default {
   left: 0;
   right: 0;
   height: 40rpx;
-  background: linear-gradient(to top, #F3F4F8, transparent);
+  background: linear-gradient(to top, #050505, transparent);
   pointer-events: none;
   z-index: 1;
 }
@@ -105,7 +105,7 @@ export default {
 .h-day {
   font-size: 36rpx;
   font-weight: 800;
-  color: #1F2937;
+  color: #F1F1F1;
 }
 
 .h-month {
@@ -117,11 +117,12 @@ export default {
 
 .h-content {
   flex: 1;
-  background: #fff;
+  background: #121212;
   border-radius: 32rpx;
   padding: 28rpx;
   position: relative;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.02);
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .h-tag {
@@ -130,7 +131,7 @@ export default {
   right: 28rpx;
   font-size: 20rpx;
   color: #9CA3AF;
-  border: 2rpx solid #E5E7EB;
+  border: 2rpx solid rgba(255, 255, 255, 0.1);
   padding: 2rpx 8rpx;
   border-radius: 8rpx;
 }
@@ -140,11 +141,12 @@ export default {
   font-weight: 700;
   margin-bottom: 8rpx;
   padding-right: 80rpx;
+  color: #F1F1F1;
 }
 
 .h-loc {
   font-size: 22rpx;
-  color: #6B7280;
+  color: #9CA3AF;
   margin-bottom: 20rpx;
 }
 
@@ -167,16 +169,18 @@ export default {
 
 .act-review {
   background: #1F2937;
-  color: #C4F82B;
+  color: #CCFF00;
 }
 
 .act-photo {
-  background: #F3F4F6;
-  color: #4B5563;
+  background: #1E1E1E;
+  color: #9CA3AF;
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .act-done {
   background: transparent;
-  color: #9CA3AF;
+  color: #6B7280;
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 </style>

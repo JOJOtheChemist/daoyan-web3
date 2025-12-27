@@ -56,7 +56,7 @@ export default {
 
 <style scoped>
 .profile-card {
-  background: #fff;
+  background: #121212;
   border-radius: 48rpx 48rpx 0 0;
   padding: 48rpx 40rpx 16rpx 40rpx;
   margin-bottom: 0;
@@ -81,21 +81,21 @@ export default {
   width: 120rpx;
   height: 120rpx;
   border-radius: 50%;
-  border: 4rpx solid #fff;
-  box-shadow: 0 8rpx 30rpx rgba(0, 0, 0, 0.1);
+  border: 4rpx solid rgba(204, 255, 0, 0.3);
+  box-shadow: 0 8rpx 30rpx rgba(0, 0, 0, 0.5);
 }
 
 .pro-badge {
   position: absolute;
   bottom: 0;
   right: -6rpx;
-  background: linear-gradient(135deg, #1F2937 0%, #000 100%);
-  color: #C4F82B;
+  background: linear-gradient(135deg, #CCFF00 0%, #A3CC00 100%);
+  color: #050505;
   font-size: 18rpx;
   font-weight: 800;
   padding: 3rpx 12rpx;
   border-radius: 198rpx;
-  border: 3rpx solid #fff;
+  border: 3rpx solid #121212;
 }
 
 .v-info {
@@ -106,7 +106,7 @@ export default {
 .v-name {
   font-size: 38rpx;
   font-weight: 800;
-  color: #1F2937;
+  color: #F1F1F1;
   margin-bottom: 8rpx;
   display: flex;
   align-items: center;
@@ -115,17 +115,18 @@ export default {
 }
 
 .v-badge {
-  background: #E0E7FF;
-  color: #4F46E5;
+  background: rgba(204, 255, 0, 0.15);
+  color: #CCFF00;
   font-size: 20rpx;
   padding: 4rpx 12rpx;
   border-radius: 8rpx;
   font-weight: 700;
+  border: 1px solid rgba(204, 255, 0, 0.3);
 }
 
 .v-bio {
   font-size: 24rpx;
-  color: #6B7280;
+  color: #9CA3AF;
   line-height: 1.5;
   margin-bottom: 0;
 }
@@ -140,10 +141,11 @@ export default {
 
 .v-tag {
   font-size: 20rpx;
-  background: #F3F4F6;
-  color: #4B5563;
+  background: #1E1E1E;
+  color: #D1D5DB;
   padding: 4rpx 16rpx;
   border-radius: 12rpx;
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .qr-btn {
@@ -159,17 +161,18 @@ export default {
 .qr-icon-box {
   width: 100rpx;
   height: 100rpx;
-  background: #F3F4F6;
+  background: #1E1E1E;
   border-radius: 20rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: all 0.2s;
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .qr-icon {
   font-size: 48rpx;
-  color: rgba(31, 41, 55, 0.45);
+  color: #CCFF00;
 }
 
 .qr-text {
