@@ -6,7 +6,7 @@
           <text class="h-day">{{ item.day }}</text>
           <text class="h-month">{{ item.month }}</text>
         </view>
-        <view class="h-content">
+        <view class="h-content" :class="'color-' + (index % 4 + 1)">
           <view class="h-tag">{{ item.tag }}</view>
           <view class="h-title">{{ item.title }}</view>
           <view class="h-loc">{{ item.location }}</view>
@@ -123,17 +123,41 @@ export default {
   position: relative;
   box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.5);
   border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all 0.3s ease;
+  overflow: hidden;
 }
+
+/* Color Accents */
+.h-content::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 6rpx;
+  height: 100%;
+  opacity: 0.8;
+}
+
+.color-1::before { background: #CCFF00; box-shadow: 4rpx 0 12rpx rgba(204, 255, 0, 0.3); }
+.color-2::before { background: #FF2E93; box-shadow: 4rpx 0 12rpx rgba(255, 46, 147, 0.3); }
+.color-3::before { background: #00F0FF; box-shadow: 4rpx 0 12rpx rgba(0, 240, 255, 0.3); }
+.color-4::before { background: #B547FF; box-shadow: 4rpx 0 12rpx rgba(181, 71, 255, 0.3); }
+
+.color-1 .h-tag { color: #CCFF00; border-color: rgba(204, 255, 0, 0.3); background: rgba(204, 255, 0, 0.05); }
+.color-2 .h-tag { color: #FF2E93; border-color: rgba(255, 46, 147, 0.3); background: rgba(255, 46, 147, 0.05); }
+.color-3 .h-tag { color: #00F0FF; border-color: rgba(0, 240, 255, 0.3); background: rgba(0, 240, 255, 0.05); }
+.color-4 .h-tag { color: #B547FF; border-color: rgba(181, 71, 255, 0.3); background: rgba(181, 71, 255, 0.05); }
 
 .h-tag {
   position: absolute;
   top: 28rpx;
   right: 28rpx;
-  font-size: 20rpx;
-  color: #9CA3AF;
-  border: 2rpx solid rgba(255, 255, 255, 0.1);
-  padding: 2rpx 8rpx;
+  font-size: 18rpx;
+  font-weight: 700;
+  padding: 4rpx 12rpx;
   border-radius: 8rpx;
+  text-transform: uppercase;
+  letter-spacing: 1rpx;
 }
 
 .h-title {
@@ -147,7 +171,7 @@ export default {
 .h-loc {
   font-size: 22rpx;
   color: #9CA3AF;
-  margin-bottom: 20rpx;
+  margin-bottom: 24rpx;
 }
 
 .h-actions {
@@ -159,28 +183,38 @@ export default {
 .btn-act {
   flex: 1;
   font-size: 22rpx;
-  padding: 12rpx 20rpx;
+  padding: 14rpx 20rpx;
   border-radius: 12rpx;
   font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: all 0.2s ease;
 }
 
 .act-review {
-  background: #1F2937;
+  background: rgba(204, 255, 0, 0.1);
   color: #CCFF00;
+  border: 1px solid rgba(204, 255, 0, 0.2);
+}
+
+.act-review:active {
+  background: rgba(204, 255, 0, 0.2);
 }
 
 .act-photo {
-  background: #1E1E1E;
-  color: #9CA3AF;
+  background: rgba(255, 255, 255, 0.05);
+  color: #F1F1F1;
   border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.act-photo:active {
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .act-done {
   background: transparent;
-  color: #6B7280;
+  color: #4B5563;
   border: 1px solid rgba(255, 255, 255, 0.05);
 }
 </style>

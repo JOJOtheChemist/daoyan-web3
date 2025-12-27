@@ -1,5 +1,12 @@
 <template>
   <view class="page">
+    <!-- Background Accents -->
+    <view class="bg-accents">
+      <view class="accent-dot dot-1"></view>
+      <view class="accent-dot dot-2"></view>
+      <view class="accent-dot dot-3"></view>
+    </view>
+    
     <view class="container">
       <!-- 用户信息卡片区域 -->
       <view class="header-card">
@@ -391,6 +398,49 @@ page {
   min-height: 100vh;
   background: #050505;
   padding-bottom: 240rpx;
+  position: relative;
+  overflow: hidden;
+}
+
+.bg-accents {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.accent-dot {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.3;
+}
+
+.dot-1 {
+  width: 400rpx;
+  height: 400rpx;
+  background: #CCFF00; /* Neon Lime */
+  top: -100rpx;
+  right: -100rpx;
+}
+
+.dot-2 {
+  width: 500rpx;
+  height: 500rpx;
+  background: #FF2E93; /* Hot Pink */
+  top: 40%;
+  left: -200rpx;
+}
+
+.dot-3 {
+  width: 350rpx;
+  height: 350rpx;
+  background: #00F0FF; /* Cyan */
+  bottom: 10%;
+  right: -50rpx;
 }
 
 .container {
