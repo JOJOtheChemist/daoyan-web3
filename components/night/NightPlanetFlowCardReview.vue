@@ -1,0 +1,125 @@
+<template>
+	<view class="review-card" @click="handleClick">
+		<!-- Header for cards without image -->
+		<view class="user-header-wrap" v-if="!item.topImage">
+			<night-item-user 
+				:avatar="item.userAvatar" 
+				:name="item.userName" 
+			/>
+		</view>
+		
+		<!-- Optional Top Image -->
+		<image v-if="item.topImage" :src="item.topImage" mode="widthFix" class="top-img"></image>
+		
+		<!-- Main Content -->
+		<view class="content-box">
+			<view class="quote-row" v-if="!item.topImage">
+				<text class="quote-mark">“</text>
+				<text class="review-text">{{ item.content }}</text>
+			</view>
+			<text v-else class="review-text-simple">{{ item.content }}</text>
+		</view>
+		
+		<!-- Footer (Now always visible for all card types) -->
+		<night-item-footer 
+			:user-avatar="item.userAvatar"
+			:user-name="item.userName"
+			:time="item.time"
+			:likes="item.likes"
+			@like="handleLike"
+		/>
+		
+		<!-- Linked Event Reference -->
+		<night-item-linked-event 
+			v-if="item.linkedEvent"
+			:thumb="item.linkedEvent.thumb"
+			:name="item.linkedEvent.name"
+			:date="item.linkedEvent.date"
+		/>
+	</view>
+</template>
+
+<script>
+import NightItemUser from '@/components/night/items/NightItemUser.vue';
+import NightItemFooter from '@/components/night/items/NightItemFooter.vue';
+import NightItemLinkedEvent from '@/components/night/items/NightItemLinkedEvent.vue';
+
+export default {
+	name: 'NightPlanetFlowCardReview',
+	components: {
+		NightItemUser,
+		NightItemFooter,
+		NightItemLinkedEvent
+	},
+	props: {
+		item: {
+			type: Object,
+			required: true
+		},
+		isLarge: {
+			type: Boolean,
+			default: false
+		}
+	},
+	methods: {
+		handleClick() {
+			uni.navigateTo({
+				url: '/pages/planet-detail/index?id=' + this.item.id
+			})
+		},
+		handleLike(e) {
+			console.log('Card Liked:', this.item.id, e);
+			// In a real app, we'd sync this with our data store or parent
+		}
+	}
+}
+</script>
+
+<style scoped>
+.review-card {
+	background: #121212;
+	border-radius: 20px;
+	overflow: hidden;
+	margin-bottom: 12px;
+	border: 1px solid rgba(255, 255, 255, 0.05);
+	break-inside: avoid;
+}
+
+.user-header-wrap {
+	padding: 10px 12px 0;
+}
+
+.top-img {
+	width: 100%;
+	display: block;
+}
+
+.content-box {
+	padding: 10px 12px;
+}
+
+.quote-row {
+	display: flex;
+	gap: 4px;
+}
+
+.quote-mark {
+	color: #334155;
+	font-size: 20px;
+	line-height: 1;
+	font-family: serif;
+}
+
+.review-text {
+	font-size: 13px;
+	font-weight: 600;
+	color: #E2E8F0;
+	line-height: 1.5;
+}
+
+.review-text-simple {
+	font-size: 12px;
+	color: #CBD5E1;
+	line-height: 1.5;
+}
+</style>

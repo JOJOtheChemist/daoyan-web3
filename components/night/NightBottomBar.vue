@@ -141,8 +141,8 @@
     }
     
 	.nav-text {
-		font-size: 10px;
-		font-weight: 600;
+		font-size: 12px;
+		font-weight: 700;
 	}
 
     .nav-item.active {

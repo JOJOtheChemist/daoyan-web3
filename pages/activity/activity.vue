@@ -1,26 +1,8 @@
 <template>
   <view class="page">
+    <night-activity-header :active-tag.sync="activeTag" :tags="tags" />
+    
     <view class="container">
-      <!-- 1. Header & Search/Filter Section -->
-      <view class="section-header">
-        <view class="title-row">
-          <text class="title">精彩活动</text>
-          <view class="pulse-dot"></view>
-        </view>
-        <view class="filter-container">
-          <scroll-view class="filter-scroll" scroll-x="true" show-scrollbar="false">
-            <view 
-              v-for="(tag, index) in tags" 
-              :key="index" 
-              :class="['filter-tag', activeTag === index ? 'active' : '']"
-              @click="activeTag = index"
-            >
-              {{ tag }}
-            </view>
-          </scroll-view>
-        </view>
-      </view>
-      
       <!-- 2. Vertical Activity List -->
       <view class="activity-list">
         <!-- Activity Card 1 -->
@@ -82,7 +64,7 @@
           </view>
         </view>
 
-        <!-- Activity Card 4 (More content to demonstrate vertical list) -->
+        <!-- Activity Card 4 -->
         <view class="activity-card" @click="goToActivityDetail">
           <view class="activity-img-wrap activity-bg-4">
             <view class="status-badge">招募中</view>
@@ -114,10 +96,12 @@
 </template>
 
 <script>
+import NightActivityHeader from '@/components/night/NightActivityHeader.vue'
 import NightBottomBar from '@/components/night/NightBottomBar.vue'
 
 export default {
   components: {
+    NightActivityHeader,
     NightBottomBar
   },
   data() {
@@ -155,71 +139,7 @@ export default {
 }
 
 .container {
-  padding: 0 32rpx;
-}
-
-/* Header & Filter Section */
-.section-header {
-  padding-top: 120rpx; /* Leave space for status bar */
-  padding-bottom: 40rpx;
-  background: linear-gradient(to bottom, #050505, transparent);
-  position: sticky;
-  top: 0;
-  z-index: 100;
-}
-
-.title-row {
-  display: flex;
-  align-items: center;
-  gap: 16rpx;
-  margin-bottom: 32rpx;
-}
-
-.title {
-  font-size: 48rpx;
-  font-weight: 800;
-  color: #FFFFFF;
-}
-
-.pulse-dot {
-  width: 12rpx;
-  height: 12rpx;
-  background-color: #ef4444;
-  border-radius: 50%;
-  animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.5; transform: scale(1.2); }
-}
-
-.filter-container {
-  margin: 0 -32rpx;
-}
-
-.filter-scroll {
-  white-space: nowrap;
-  padding: 0 32rpx;
-}
-
-.filter-tag {
-  display: inline-block;
-  padding: 12rpx 32rpx;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 999rpx;
-  font-size: 26rpx;
-  color: #9CA3AF;
-  margin-right: 20rpx;
-  transition: all 0.3s;
-}
-
-.filter-tag.active {
-  background: #FFFFFF;
-  color: #050505;
-  border-color: #FFFFFF;
-  font-weight: 700;
+  padding: 32rpx;
 }
 
 /* Activity List & Cards */

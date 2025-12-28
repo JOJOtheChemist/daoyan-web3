@@ -20,7 +20,9 @@
 		{
 			"path": "pages/activity/activity",
 			"style": {
-				"navigationBarTitleText": "活动"
+				"navigationBarTitleText": "活动",
+				"navigationStyle": "custom",
+				"backgroundColor": "#050505"
 			}
 		},
 		{
@@ -71,6 +73,14 @@
 				"navigationStyle": "custom",
 				"enablePullDownRefresh": false,
 				"backgroundColor": "#F3F4F8"
+			}
+		},
+		{
+			"path": "pages/planet-detail/index",
+			"style": {
+				"navigationBarTitleText": "详情",
+				"navigationStyle": "custom",
+				"backgroundColor": "#050505"
 			}
 		}
 	],
