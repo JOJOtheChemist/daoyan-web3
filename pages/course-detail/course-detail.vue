@@ -1,23 +1,42 @@
 <template>
-	<view class="container">
-		<course-hero 
-			:title="course.title"
-			:subtitle="course.subtitle"
-			:category="course.category"
-			:coverImage="course.cover"
-			@play="onPlayPreview"
-		/>
+	<view class="page">
+		<!-- Background Accents -->
+		<view class="bg-accents">
+			<view class="accent-dot dot-0"></view>
+			<view class="accent-dot dot-1"></view>
+			<view class="accent-dot dot-2"></view>
+			<view class="accent-dot dot-3"></view>
+		</view>
+		<view class="custom-header" :style="{ paddingTop: statusBarHeight + 'px' }">
+			<view class="header-inner">
+				<view class="back-btn-pill" @click="goBack">
+					<view class="back-arrow"></view>
+				</view>
+			</view>
+		</view>
 
-		<instructor-card :instructor="course.instructor" @follow="onFollow" />
+		<scroll-view class="container" scroll-y="true" enhanced :show-scrollbar="false">
+			<view :style="{ height: statusBarHeight + 44 + 'px' }"></view>
+			<course-hero 
+				:title="course.title"
+				:subtitle="course.subtitle"
+				:category="course.category"
+				:coverImage="course.cover"
+				@play="onPlayPreview"
+			/>
 
-		<squad-card @join="onJoinSquad" />
+			<instructor-card :instructor="course.instructor" @follow="onFollow" />
 
-		<value-grid :items="course.values" />
+			<squad-card @join="onJoinSquad" />
 
-		<outline-list :summary="course.outlineSummary" :chapters="course.chapters" />
+			<value-grid :items="course.values" />
 
-		<file-list :files="course.files" />
+			<outline-list :summary="course.outlineSummary" :chapters="course.chapters" />
 
+			<file-list :files="course.files" />
+
+			<view style="height: 100rpx;"></view>
+		</scroll-view>
 		<bottom-dock :price="course.price" :originalPrice="course.originalPrice" @buy="onBuy" />
 	</view>
 </template>
@@ -34,7 +53,9 @@ import BottomDock from '@/components/course-detail/BottomDock.vue'
 export default {
 	components: { CourseHero, InstructorCard, SquadCard, ValueGrid, OutlineList, FileList, BottomDock },
 	data() {
+		const sys = uni.getSystemInfoSync();
 		return {
+			statusBarHeight: sys.statusBarHeight,
 			course: {
 				title: '未来品牌视觉增长实战课：从0到1打造超级符号',
 				subtitle: '',
@@ -81,11 +102,129 @@ export default {
 		},
 		onBuy() {
 			uni.showModal({ title: '报名', content: '确认报名该课程？', success: (res)=>{ if(res.confirm){ uni.showToast({ title: '报名成功' }) } } })
+		},
+		goBack() {
+			uni.navigateBack();
 		}
 	}
 }
 </script>
 
-<style>
-.container { max-width: 960rpx; margin: 0 auto; padding: 40rpx; position: relative; padding-bottom: 280rpx; background: #F3F4F8; min-height: 100vh; }
+<style scoped>
+.page {
+	min-height: 100vh;
+	background: #050505;
+	position: relative;
+	overflow: hidden;
+}
+
+.bg-accents {
+	position: fixed; /* Fixed so it's visible behind header */
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	z-index: 0;
+}
+
+.accent-dot {
+	position: absolute;
+	border-radius: 50%;
+	filter: blur(80px);
+	opacity: 0.3;
+}
+
+.dot-0 {
+	width: 600rpx;
+	height: 600rpx;
+	background: #6C5DD3; /* Purple Glow */
+	top: -100rpx;
+	left: -200rpx;
+	opacity: 0.25;
+}
+
+.dot-1 {
+	width: 500rpx;
+	height: 500rpx;
+	background: #CCFF00; /* Neon Lime */
+	top: -50rpx;
+	right: -100rpx;
+	opacity: 0.2;
+}
+
+.dot-2 {
+	width: 600rpx;
+	height: 600rpx;
+	background: #FF2E93; /* Hot Pink */
+	top: 35%;
+	left: -250rpx;
+	opacity: 0.25;
+}
+
+.dot-3 {
+	width: 450rpx;
+	height: 450rpx;
+	background: #00F0FF; /* Cyan */
+	bottom: 5%;
+	right: -100rpx;
+	opacity: 0.2;
+}
+
+/* Custom Header */
+.custom-header {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	z-index: 1000;
+	background: transparent; /* No background for seamless look */
+}
+
+.header-inner {
+	height: 44px;
+	display: flex;
+	align-items: center;
+	padding: 0 40rpx;
+}
+
+.back-btn-pill {
+	width: 80rpx;
+	height: 80rpx;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin-left: -20rpx;
+	
+	/* Glassmorphism Button Style matching EventHero */
+	background: rgba(255, 255, 255, 0.05);
+	backdrop-filter: blur(20px);
+	border-radius: 50%;
+	border: 1px solid rgba(255, 255, 255, 0.1);
+	transition: all 0.2s ease;
+}
+
+.back-btn-pill:active {
+	background: rgba(204, 255, 0, 0.2);
+	transform: scale(0.9);
+}
+
+.back-arrow {
+	width: 20rpx;
+	height: 20rpx;
+	border-top: 5rpx solid #CCFF00;
+	border-left: 5rpx solid #CCFF00;
+	transform: rotate(-45deg);
+}
+
+.container { 
+	width: 100%;
+	max-width: 750rpx; 
+	margin: 0 auto; 
+	padding: 40rpx; 
+	position: relative; 
+	padding-bottom: 280rpx; 
+	z-index: 1;
+	height: 100vh;
+}
 </style>

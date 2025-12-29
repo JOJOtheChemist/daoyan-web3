@@ -1,5 +1,11 @@
 <template>
 	<view class="page-root">
+		<view class="fixed-bg">
+			<view class="bg-orb bg-orb-1"></view>
+			<view class="bg-orb bg-orb-2"></view>
+			<view class="bg-orb bg-orb-3"></view>
+		</view>
+		
 		<view class="content">
 			<night-planet-flow />
 		</view>
@@ -8,8 +14,8 @@
 </template>
 
 <script>
-import NightPlanetFlow from '@/components/night/NightPlanetFlow.vue'
-import NightBottomBar from '@/components/night/NightBottomBar.vue'
+import NightPlanetFlow from '@/components/night/night-planet-flow.vue'
+import NightBottomBar from '@/components/night/night-bottom-bar.vue'
 
 export default {
 	components: {
@@ -33,18 +39,78 @@ export default {
 }
 </script>
 
+<style>
+	page {
+		background-color: #050505;
+	}
+</style>
+
 <style scoped>
 	.page-root {
-		background-color: #050505;
 		min-height: 100vh;
+		position: relative;
+	}
+
+	.fixed-bg {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		z-index: 1;
+		pointer-events: none;
+		overflow: hidden;
+	}
+
+	.bg-orb {
+		position: absolute;
+		width: 800rpx;
+		height: 800rpx;
+		border-radius: 50%;
+		filter: blur(120rpx);
+		opacity: 0.45;
+	}
+
+	.bg-orb-1 {
+		background: #CCFF00;
+		top: 15%;
+		right: -300rpx;
+		animation: float 18s infinite ease-in-out;
+	}
+
+	.bg-orb-2 {
+		background: #3A41C6;
+		bottom: 10%;
+		left: -300rpx;
+		opacity: 0.4;
+		width: 900rpx;
+		height: 900rpx;
+		animation: float 22s infinite ease-in-out reverse;
+	}
+
+	.bg-orb-3 {
+		background: #CCFF00;
+		bottom: -200rpx;
+		right: -200rpx;
+		opacity: 0.35;
+		width: 750rpx;
+		height: 750rpx;
+		animation: float 25s infinite ease-in-out;
+	}
+
+	@keyframes float {
+		0%, 100% { transform: translate(0, 0); }
+		50% { transform: translate(80rpx, -100rpx); }
 	}
 
 	.content {
 		display: flex;
 		flex-direction: column;
 		min-height: 100vh;
-		background-color: #050505; /* Black theme */
+		background-color: transparent; 
 		padding-bottom: 240rpx; /* Space for bottom bar */
 		box-sizing: border-box;
+		position: relative;
+		z-index: 5;
 	}
 </style>

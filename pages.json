@@ -12,7 +12,7 @@
 		{
 			"path": "pages/index/index",
 			"style": {
-				"navigationBarTitleText": "广场",
+				"navigationBarTitleText": "星球",
 				"backgroundColor": "#050505",
 				"navigationStyle": "custom"
 			}
@@ -35,9 +35,12 @@
 		{
 			"path": "pages/product-detail/product-detail",
 			"style": {
-				"navigationBarTitleText": "产品详情",
+				"navigationBarTitleText": "",
+				"navigationStyle": "custom",
+				"navigationBarTextStyle": "white",
 				"enablePullDownRefresh": false,
-				"backgroundColor": "#F3F4F8"
+				"backgroundColor": "#050505",
+				"backgroundColorTop": "#050505"
 			}
 		},
 		{
@@ -61,9 +64,12 @@
 		{
 			"path": "pages/course-detail/course-detail",
 			"style": {
-				"navigationBarTitleText": "课程详情",
+				"navigationBarTitleText": "",
+				"navigationStyle": "custom",
+				"navigationBarTextStyle": "white",
 				"enablePullDownRefresh": false,
-				"backgroundColor": "#F3F4F8"
+				"backgroundColor": "#050505",
+				"backgroundColorTop": "#050505"
 			}
 		},
 		{
@@ -82,19 +88,35 @@
 				"navigationStyle": "custom",
 				"backgroundColor": "#050505"
 			}
+		},
+		{
+			"path": "pages/co-creation/index",
+			"style": {
+				"navigationBarTitleText": "共创合作",
+				"navigationStyle": "custom",
+				"backgroundColor": "#050505"
+			}
+		},
+		{
+			"path": "pages/city-partner/index",
+			"style": {
+				"navigationBarTitleText": "城市主理人申请",
+				"navigationStyle": "custom",
+				"backgroundColor": "#050505"
+			}
+		},
+		{
+			"path": "pages/debug/db-seed",
+			"style": {
+				"navigationBarTitleText": "数据库初始化",
+				"navigationStyle": "custom",
+				"backgroundColor": "#050505"
+			}
 		}
 	],
 	"easycom": {
 		"autoscan": true,
-		"custom": {
-			"^night-(.*)": "@/components/night/$1.vue",
-			"^course-detail-(.*)": "@/components/course-detail/$1.vue",
-			"^event-detail-(.*)": "@/components/event-detail/$1.vue",
-			"^event-review-(.*)": "@/components/event-review/$1.vue",
-			"^product-detail-(.*)": "@/components/product-detail/$1.vue",
-			"^profile-(.*)": "@/components/profile/$1.vue",
-			"^user-profile-(.*)": "@/components/user-profile/$1.vue"
-		}
+		"custom": {}
 	},
 	"globalStyle": {
 		"navigationBarTextStyle": "black",
@@ -114,7 +136,7 @@
 			},
 			{
 				"pagePath": "pages/index/index",
-				"text": "广场"
+				"text": "星球"
 			},
 			{
 				"pagePath": "pages/activity/activity",

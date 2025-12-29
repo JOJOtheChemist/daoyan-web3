@@ -56,15 +56,15 @@ export default {
   right: 40rpx;
   max-width: 880rpx;
   margin: 0 auto;
-  background: rgba(255,255,255,0.95);
+  background: rgba(18, 18, 18, 0.8);
   backdrop-filter: blur(12px);
   padding: 16rpx;
   border-radius: 99rpx;
-  box-shadow: 0 20rpx 80rpx rgba(0,0,0,0.1);
+  box-shadow: 0 20rpx 80rpx rgba(0,0,0,0.5);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border: 1px solid rgba(255,255,255,0.8);
+  border: 1px solid rgba(255,255,255,0.1);
   z-index: 100;
 }
 
@@ -78,22 +78,22 @@ export default {
   width: 80rpx;
   height: 80rpx;
   border-radius: 50%;
-  background: #F3F4F6;
+  background: rgba(255, 255, 255, 0.05);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 36rpx;
-  color: #4B5563;
+  color: #F1F1F1;
   transition: all 0.2s;
 }
 
 .icon-box.active {
-  background: #fee2e2;
+  background: rgba(239, 68, 68, 0.2);
 }
 
 .main-cta {
-  background: #1F2937;
-  color: #C4F82B;
+  background: #CCFF00;
+  color: #121212;
   padding: 24rpx 48rpx;
   border-radius: 99rpx;
   font-weight: 700;
@@ -101,6 +101,7 @@ export default {
   display: flex;
   align-items: center;
   gap: 12rpx;
+  box-shadow: 0 8rpx 20rpx rgba(204, 255, 0, 0.2);
 }
 
 .arrow {

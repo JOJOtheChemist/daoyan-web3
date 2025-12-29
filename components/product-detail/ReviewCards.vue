@@ -104,26 +104,26 @@ export default {
 .sec-dot {
   width: 12rpx;
   height: 36rpx;
-  background: #C4F82B;
+  background: #CCFF00;
   border-radius: 8rpx;
 }
 
 .sec-title {
   font-size: 36rpx;
   font-weight: 800;
-  color: #1F2937;
+  color: #F1F1F1;
 }
 
 .review-header-box {
-  background: #FFFFFF;
+  background: #121212;
   border-radius: 40rpx;
   padding: 32rpx 40rpx;
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 32rpx;
-  box-shadow: 0 8rpx 40rpx rgba(0,0,0,0.03);
-  border: 1px solid rgba(0,0,0,0.02);
+  box-shadow: 0 20rpx 60rpx rgba(0,0,0,0.3);
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .score-area {
@@ -134,25 +134,25 @@ export default {
 .score-big {
   font-size: 56rpx;
   font-weight: 800;
-  color: #1F2937;
+  color: #F1F1F1;
   line-height: 1;
 }
 
 .score-sub {
   font-size: 22rpx;
-  color: #6B7280;
+  color: rgba(241, 241, 241, 0.5);
   display: inline;
 }
 
 .review-count {
   font-size: 20rpx;
-  color: #9CA3AF;
+  color: rgba(241, 241, 241, 0.4);
   margin-top: 8rpx;
 }
 
 .btn-write-flash {
-  background: #1F2937;
-  color: #C4F82B;
+  background: #CCFF00;
+  color: #121212;
   padding: 20rpx 40rpx;
   border-radius: 99rpx;
   font-size: 26rpx;
@@ -160,7 +160,7 @@ export default {
   display: flex;
   align-items: center;
   gap: 12rpx;
-  box-shadow: 0 8rpx 24rpx rgba(31, 41, 55, 0.3);
+  box-shadow: 0 8rpx 24rpx rgba(204, 255, 0, 0.2);
 }
 
 .write-icon {
@@ -186,10 +186,10 @@ export default {
 .review-card {
   min-width: 560rpx;
   max-width: 560rpx;
-  background: #FFFFFF;
+  background: #1E1E1E;
   border-radius: 40rpx;
   padding: 40rpx;
-  border: 1px solid #F3F4F6;
+  border: 1px solid rgba(255, 255, 255, 0.05);
   position: relative;
   display: inline-block;
   vertical-align: top;
@@ -201,7 +201,7 @@ export default {
   top: 20rpx;
   right: 32rpx;
   font-size: 120rpx;
-  color: #F3F4F6;
+  color: rgba(255, 255, 255, 0.03);
   font-family: serif;
   line-height: 1;
   pointer-events: none;
@@ -218,18 +218,18 @@ export default {
   width: 72rpx;
   height: 72rpx;
   border-radius: 50%;
-  border: 2px solid #F3F4F6;
+  border: 2px solid rgba(255, 255, 255, 0.1);
 }
 
 .rc-username {
   font-weight: 700;
   font-size: 24rpx;
-  color: #1F2937;
+  color: #F1F1F1;
 }
 
 .rc-stars {
   display: block;
-  color: #F59E0B;
+  color: #CCFF00;
   font-size: 24rpx;
   letter-spacing: 2rpx;
   margin-bottom: 24rpx;
@@ -239,7 +239,7 @@ export default {
   display: block;
   font-size: 26rpx;
   line-height: 1.5;
-  color: #4B5563;
+  color: rgba(241, 241, 241, 0.8);
   min-height: 80rpx;
 }
 </style>

@@ -1,0 +1,94 @@
+{
+    "bsonType": "object",
+    "required": [
+        "contact_name",
+        "contact_info",
+        "description_raw"
+    ],
+    "permission": {
+        "read": "doc.user_id == auth.uid",
+        "create": true,
+        "update": false,
+        "delete": false
+    },
+    "properties": {
+        "_id": {
+            "description": "申请ID"
+        },
+        "user_id": {
+            "bsonType": "string",
+            "title": "提交用户ID",
+            "label": "用户ID",
+            "foreignKey": "uni-id-users._id"
+        },
+        "contact_name": {
+            "bsonType": "string",
+            "title": "联系人姓名",
+            "label": "姓名"
+        },
+        "contact_info": {
+            "bsonType": "string",
+            "title": "联系方式",
+            "description": "手机号/微信号/邮箱",
+            "label": "联系方式"
+        },
+        "description_raw": {
+            "bsonType": "string",
+            "title": "原始想法描述",
+            "label": "想法描述"
+        },
+        "description_ai": {
+            "bsonType": "string",
+            "title": "AI优化后的描述",
+            "label": "AI描述"
+        },
+        "resources": {
+            "bsonType": "string",
+            "title": "拥有的资源",
+            "label": "资源"
+        },
+        "time_range": {
+            "bsonType": "string",
+            "title": "期望合作时间",
+            "label": "合作时间"
+        },
+        "images": {
+            "bsonType": "array",
+            "title": "图片附件",
+            "label": "图片",
+            "items": {
+                "bsonType": "string"
+            }
+        },
+        "status": {
+            "bsonType": "int",
+            "title": "审核状态",
+            "description": "0=待审核, 1=已通过, 2=已拒绝",
+            "label": "状态",
+            "enum": [
+                0,
+                1,
+                2
+            ],
+            "defaultValue": 0
+        },
+        "created_at": {
+            "bsonType": "timestamp",
+            "title": "创建时间",
+            "forceDefaultValue": {
+                "$env": "now"
+            }
+        },
+        "reviewed_at": {
+            "bsonType": "timestamp",
+            "title": "审核时间",
+            "label": "审核时间"
+        },
+        "reviewer_id": {
+            "bsonType": "string",
+            "title": "审核人ID",
+            "label": "审核人",
+            "foreignKey": "uni-id-users._id"
+        }
+    }
+}

@@ -34,11 +34,12 @@ export default {
 	bottom: 0; 
 	left: 0; 
 	right: 0; 
-	background: #FFFFFF; 
-	border-top: 2rpx solid #F3F4F6; 
+	background: rgba(18, 18, 18, 0.9); 
+	backdrop-filter: blur(16px);
+	border-top: 1px solid rgba(255, 255, 255, 0.1); 
 	padding: 24rpx 40rpx 60rpx; 
 	z-index: 100; 
-	box-shadow: 0 -20rpx 60rpx rgba(0,0,0,0.03);
+	box-shadow: 0 -20rpx 60rpx rgba(0,0,0,0.4);
 }
 
 .service-row { 
@@ -49,8 +50,8 @@ export default {
 	flex-wrap: wrap;
 }
 
-.srv-tag { font-size: 20rpx; color: #6B7280; display: flex; align-items: center; gap: 12rpx; }
-.srv-check { width: 32rpx; height: 32rpx; background: #C4F82B; color: #111827; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 22rpx; font-weight: 900; flex-shrink: 0; }
+.srv-tag { font-size: 20rpx; color: rgba(241, 241, 241, 0.5); display: flex; align-items: center; gap: 12rpx; }
+.srv-check { width: 32rpx; height: 32rpx; background: #CCFF00; color: #121212; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 22rpx; font-weight: 900; flex-shrink: 0; }
 
 .buy-row { 
 	display: flex; 
@@ -67,7 +68,7 @@ export default {
 .price-now { 
 	font-size: 48rpx; 
 	font-weight: 800; 
-	color: #EF4444; 
+	color: #FF2E93; 
 	line-height: 1; 
 }
 
@@ -78,20 +79,20 @@ export default {
 .price-old { 
 	font-size: 22rpx; 
 	text-decoration: line-through; 
-	color: #9CA3AF; 
+	color: rgba(241, 241, 241, 0.4); 
 	margin-top: 8rpx; 
 }
 
 .btn-buy { 
 	flex: 1;
-	background: #1F2937; 
-	color: #C4F82B; 
+	background: #CCFF00; 
+	color: #121212; 
 	border: none; 
 	padding: 14rpx 32rpx; 
 	border-radius: 32rpx; 
 	font-size: 32rpx; 
 	font-weight: 700; 
-	box-shadow: 0 8rpx 20rpx rgba(31, 41, 55, 0.2); 
+	box-shadow: 0 8rpx 24rpx rgba(204, 255, 0, 0.2); 
 	display: flex; 
 	align-items: center; 
 	justify-content: center; 

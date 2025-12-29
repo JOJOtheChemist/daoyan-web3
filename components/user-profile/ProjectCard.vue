@@ -59,11 +59,12 @@ export default {
 
 <style scoped>
 .project-card {
-  background: #fff;
+  background: rgba(18, 18, 18, 0.6);
+  backdrop-filter: blur(12px);
   border-radius: 40rpx;
   overflow: hidden;
-  box-shadow: 0 8rpx 40rpx rgba(0, 0, 0, 0.04);
-  border: 2rpx solid rgba(0, 0, 0, 0.02);
+  box-shadow: 0 8rpx 30rpx rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .pj-body {
@@ -75,7 +76,7 @@ export default {
   position: absolute;
   top: 40rpx;
   right: 40rpx;
-  color: #E5E7EB;
+  color: rgba(255, 255, 255, 0.15);
   font-size: 32rpx;
 }
 
@@ -83,7 +84,7 @@ export default {
   display: flex;
   align-items: center;
   gap: 24rpx;
-  margin-bottom: 20rpx;
+  margin-bottom: 24rpx;
 }
 
 .pj-icon {
@@ -94,6 +95,8 @@ export default {
   align-items: center;
   justify-content: center;
   font-size: 40rpx;
+  box-shadow: 0 8rpx 20rpx rgba(0,0,0,0.1);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .pj-title-wrap {
@@ -106,44 +109,46 @@ export default {
 .pj-name {
   font-size: 32rpx;
   font-weight: 800;
-  color: #1F2937;
+  color: #fff;
+  letter-spacing: 1rpx;
 }
 
 .pj-role {
   font-size: 20rpx;
-  color: #6B7280;
-  background: #F3F4F6;
+  color: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.1);
   padding: 4rpx 12rpx;
   border-radius: 8rpx;
 }
 
 .pj-desc {
   font-size: 24rpx;
-  color: #6B7280;
-  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.5);
+  line-height: 1.6;
 }
 
 .pj-actions {
-  background: #F9FAFB;
+  background: rgba(255, 255, 255, 0.02);
   padding: 24rpx 40rpx;
-  border-top: 2rpx solid #F3F4F6;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
   display: flex;
   gap: 20rpx;
 }
 
 .pj-btn {
   flex: 1;
-  padding: 10rpx 0;
+  padding: 14rpx 0;
   border-radius: 12rpx;
   font-size: 22rpx;
   font-weight: 700;
-  border: 2rpx solid #E5E7EB;
-  background: #fff;
-  color: #1F2937;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.7);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8rpx;
+  transition: all 0.2s;
 }
 
 .pj-btn::after {
@@ -151,13 +156,18 @@ export default {
 }
 
 .btn-bp {
-  border-color: #1F2937;
-  color: #1F2937;
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #fff;
 }
 
 .btn-roadshow {
-  border-color: transparent;
-  background: #F3E8FF;
-  color: #6C5DD3;
+  border-color: rgba(108, 93, 211, 0.4);
+  background: rgba(108, 93, 211, 0.15);
+  color: #A78BFA;
+}
+
+.pj-btn:active {
+  transform: scale(0.98);
+  opacity: 0.8;
 }
 </style>

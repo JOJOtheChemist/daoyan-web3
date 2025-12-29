@@ -1,16 +1,16 @@
 <template>
   <view class="contact-wrapper">
-    <scroll-view :class="['contact-scroll', alignLeft ? 'align-left' : '']" scroll-x enhanced :show-scrollbar="false">
-      <view v-if="showWechat" class="contact-pill cp-wechat" @click="handleContactClick(0, '微信 ID')">
+    <scroll-view :class="['contact-scroll', alignLeft ? 'align-left' : '', noXPadding ? 'no-x-padding' : '']" scroll-x enhanced :show-scrollbar="false">
+      <view v-if="showWechat" :class="['contact-pill', transparentBg ? 'glass-pill' : '', 'cp-wechat']" @click="handleContactClick(0, '微信 ID')">
         <text>💬</text> 微信 <text class="cp-lock-icon">🔒</text>
       </view>
       
-      <view class="contact-pill" v-for="(contact, index) in contacts" :key="index" @click="handleContactClick(showWechat ? index + 1 : index, contact.label)">
+      <view :class="['contact-pill', transparentBg ? 'glass-pill' : '']" v-for="(contact, index) in contacts" :key="index" @click="handleContactClick(showWechat ? index + 1 : index, contact.label)">
         <text>{{ contact.icon }}</text> {{ contact.label }}
       </view>
     </scroll-view>
-    <view v-if="!alignLeft" :class="['shadow-left', transparentBg ? 'shadow-transparent' : '']" ></view>
-    <view :class="['shadow-right', transparentBg ? 'shadow-transparent' : '']"></view>
+    <view v-if="!alignLeft && !transparentBg" class="shadow-left"></view>
+    <view v-if="!transparentBg" class="shadow-right"></view>
   </view>
 </template>
 
@@ -41,6 +41,10 @@ export default {
     alignLeft: {
       type: Boolean,
       default: false
+    },
+    noXPadding: {
+      type: Boolean,
+      default: false
     }
   },
   methods: {
@@ -62,7 +66,13 @@ export default {
   gap: 20rpx;
   overflow-x: auto;
   white-space: nowrap;
+  white-space: nowrap;
   padding: 0 40rpx 12rpx 40rpx;
+}
+
+.contact-scroll.no-x-padding {
+  padding-left: 0;
+  padding-right: 0;
 }
 
 .contact-scroll::-webkit-scrollbar {
@@ -107,9 +117,20 @@ export default {
 }
 
 .cp-wechat {
-  border-color: #07C160;
+  border-color: rgba(7, 193, 96, 0.3);
   color: #07C160;
   background: rgba(7, 193, 96, 0.15);
+}
+
+.glass-pill {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+.glass-pill.cp-wechat {
+  background: rgba(7, 193, 96, 0.1);
+  border-color: rgba(7, 193, 96, 0.2);
 }
 
 .cp-lock-icon {
@@ -117,14 +138,6 @@ export default {
   margin-left: 4rpx;
 }
 
-/* 透明背景模式的阴影 */
-.shadow-transparent.shadow-left {
-  background: linear-gradient(to right, rgba(5, 5, 5, 1), rgba(5, 5, 5, 0));
-}
-
-.shadow-transparent.shadow-right {
-  background: linear-gradient(to left, rgba(5, 5, 5, 1), rgba(5, 5, 5, 0));
-}
 
 /* 左侧对齐模式 */
 .contact-scroll.align-left {

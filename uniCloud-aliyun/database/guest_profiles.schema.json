@@ -1,0 +1,64 @@
+{
+    "bsonType": "object",
+    "required": [
+        "name",
+        "type"
+    ],
+    "permission": {
+        "read": true,
+        "create": true,
+        "update": true,
+        "delete": true
+    },
+    "properties": {
+        "_id": {
+            "description": "嘉宾ID"
+        },
+        "name": {
+            "bsonType": "string",
+            "title": "姓名",
+            "label": "姓名"
+        },
+        "title": {
+            "bsonType": "string",
+            "title": "头衔",
+            "description": "如 'AI艺术家'",
+            "label": "头衔"
+        },
+        "bio": {
+            "bsonType": "string",
+            "title": "个人简介",
+            "label": "简介"
+        },
+        "avatar": {
+            "bsonType": "string",
+            "title": "头像URL",
+            "label": "头像"
+        },
+        "type": {
+            "bsonType": "string",
+            "title": "类型",
+            "label": "类型",
+            "enum": [
+                "guest",
+                "mentor",
+                "core_team",
+                "partner",
+                "expert"
+            ]
+        },
+        "order": {
+            "bsonType": "int",
+            "title": "排序权重",
+            "label": "排序",
+            "defaultValue": 0
+        },
+        "created_at": {
+            "bsonType": "timestamp",
+            "title": "创建时间",
+            "forceDefaultValue": {
+                "$env": "now"
+            }
+        }
+    }
+}

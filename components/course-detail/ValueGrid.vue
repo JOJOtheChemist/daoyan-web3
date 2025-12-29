@@ -31,11 +31,12 @@ export default {
 
 <style scoped>
 .card {
-	background: #FFFFFF;
+	background: #121212;
 	border-radius: 48rpx;
 	padding: 40rpx;
 	margin-bottom: 32rpx;
-	box-shadow: 0 8rpx 40rpx rgba(0, 0, 0, 0.02);
+	box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.3);
+	border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .sec-header {
@@ -51,13 +52,14 @@ export default {
 	display: flex;
 	align-items: center;
 	gap: 16rpx;
+	color: #F1F1F1;
 }
 
 .sec-title::before {
 	content: '';
 	width: 8rpx;
 	height: 32rpx;
-	background: #C4F82B;
+	background: #CCFF00;
 	border-radius: 8rpx;
 }
 
@@ -68,19 +70,20 @@ export default {
 }
 
 .value-item {
-	background: #F9FAFB;
+	background: rgba(255, 255, 255, 0.03);
 	border-radius: 32rpx;
 	padding: 24rpx;
 	display: flex;
 	align-items: flex-start;
 	gap: 16rpx;
+	border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .vi-icon {
 	width: 40rpx;
 	height: 40rpx;
-	background: #C4F82B;
-	color: #111827;
+	background: #CCFF00;
+	color: #121212;
 	border-radius: 50%;
 	text-align: center;
 	line-height: 40rpx;
@@ -91,7 +94,7 @@ export default {
 
 .vi-text {
 	font-size: 24rpx;
-	color: #374151;
+	color: rgba(241, 241, 241, 0.8);
 	line-height: 1.5;
 	font-weight: 500;
 }

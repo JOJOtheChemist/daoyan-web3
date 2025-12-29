@@ -2,6 +2,7 @@
   <view class="page">
     <!-- Background Accents -->
     <view class="bg-accents">
+      <view class="accent-dot dot-0"></view>
       <view class="accent-dot dot-1"></view>
       <view class="accent-dot dot-2"></view>
       <view class="accent-dot dot-3"></view>
@@ -37,8 +38,6 @@
               />
             </view>
           </scroll-view>
-          <view class="ticket-shadow-left"></view>
-          <view class="ticket-shadow-right"></view>
         </view>
 
         <ProgressCard :progress="progressData" />
@@ -98,7 +97,8 @@ import WishList from '@/components/profile/WishList.vue'
 import LearningCard from '@/components/profile/LearningCard.vue'
 import RequestList from '@/components/profile/RequestList.vue'
 import ReviewList from '@/components/profile/ReviewList.vue'
-import NightBottomBar from '@/components/night/NightBottomBar.vue'
+import NightBottomBar from '@/components/night/night-bottom-bar.vue'
+import { updatePartners } from '@/utils/db-seed.js'
 
 export default {
   components: {
@@ -134,7 +134,8 @@ export default {
         { icon: '📱', label: '小红书' },
         { icon: '🎵', label: '抖音' },
         { icon: '👾', label: 'GitHub' },
-        { icon: '💼', label: 'LinkedIn' }
+        { icon: '💼', label: 'LinkedIn' },
+        { icon: '🔄', label: '更新Logo' }
       ],
       stats: [
         { value: '12', label: '参与活动' },
@@ -309,6 +310,16 @@ export default {
           title: '请求已发送',
           icon: 'success'
         })
+      } else if (label === '更新Logo') {
+        uni.showLoading({ title: '更新中...' })
+        updatePartners().then(res => {
+          uni.hideLoading()
+          if (res.success) {
+            uni.showToast({ title: 'Logo更新成功', icon: 'success' })
+          } else {
+            uni.showToast({ title: '更新失败', icon: 'none' })
+          }
+        })
       } else {
         uni.showToast({
           title: `点击了 ${label}`,
@@ -419,32 +430,45 @@ page {
   opacity: 0.3;
 }
 
-.dot-1 {
-  width: 400rpx;
-  height: 400rpx;
-  background: #CCFF00; /* Neon Lime */
+.dot-0 {
+  width: 600rpx;
+  height: 600rpx;
+  background: #6C5DD3; /* Purple Glow */
   top: -100rpx;
+  left: -200rpx;
+  opacity: 0.25;
+}
+
+.dot-1 {
+  width: 500rpx;
+  height: 500rpx;
+  background: #CCFF00; /* Neon Lime */
+  top: -50rpx;
   right: -100rpx;
+  opacity: 0.2;
 }
 
 .dot-2 {
-  width: 500rpx;
-  height: 500rpx;
+  width: 600rpx;
+  height: 600rpx;
   background: #FF2E93; /* Hot Pink */
-  top: 40%;
-  left: -200rpx;
+  top: 35%;
+  left: -250rpx;
+  opacity: 0.25;
 }
 
 .dot-3 {
-  width: 350rpx;
-  height: 350rpx;
+  width: 450rpx;
+  height: 450rpx;
   background: #00F0FF; /* Cyan */
-  bottom: 10%;
-  right: -50rpx;
+  bottom: 5%;
+  right: -100rpx;
+  opacity: 0.2;
 }
 
 .container {
-  max-width: 960rpx;
+  width: 100%;
+  max-width: 750rpx;
   margin: 0 auto;
   padding: 40rpx;
 }
@@ -485,33 +509,14 @@ page {
   white-space: nowrap;
   padding: 0 40rpx 32rpx 40rpx;
   margin: 0 -40rpx 24rpx -40rpx;
+  /* 使用 mask-image 实现左右渐变消失，而不受背景色影响，也不会产生黑边 */
+  -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
 }
 
 .ticket-container {
   display: inline-flex;
   gap: 20rpx;
-}
-
-.ticket-shadow-left {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 32rpx;
-  width: 60rpx;
-  background: linear-gradient(to right, rgba(5, 5, 5, 1), rgba(5, 5, 5, 0));
-  pointer-events: none;
-  z-index: 1;
-}
-
-.ticket-shadow-right {
-  position: absolute;
-  right: 0;
-  top: 0;
-  bottom: 32rpx;
-  width: 60rpx;
-  background: linear-gradient(to left, rgba(5, 5, 5, 1), rgba(5, 5, 5, 0));
-  pointer-events: none;
-  z-index: 1;
 }
 
 .panel {

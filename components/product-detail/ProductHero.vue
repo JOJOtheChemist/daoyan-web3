@@ -1,27 +1,36 @@
 <template>
   <view class="hero">
-    <view class="header-top">
-      <view class="app-icon">{{ productData.icon }}</view>
-      <view class="app-info">
-        <text class="app-name">{{ productData.name }}</text>
-        <text class="app-slogan">{{ productData.slogan }}</text>
-        <text class="launch-date">上线时间: {{ productData.launchDate }}</text>
-      </view>
-    </view>
-
-    <scroll-view class="tag-scroll" scroll-x="true" enhanced :show-scrollbar="false">
-      <view class="tag-list">
-        <view 
-          v-for="(tag, index) in productData.tags" 
-          :key="index" 
-          :class="['capsule', index === 0 ? 'cap-purple' : 'cap-gray']"
-        >
-          # {{ tag }}
+    <view class="content-wrapper">
+      <view class="header-top">
+        <view class="app-icon">{{ productData.icon }}</view>
+        <view class="app-info">
+          <text class="app-name">{{ productData.name }}</text>
+          <text class="app-slogan">{{ productData.slogan }}</text>
+          <text class="launch-date">上线时间: {{ productData.launchDate }}</text>
         </view>
       </view>
-    </scroll-view>
 
-    <ContactList :contacts="productData.links" :showWechat="false" :transparentBg="true" :alignLeft="true" @contact-click="handleLinkClick" />
+      <scroll-view class="tag-scroll" scroll-x="true" enhanced :show-scrollbar="false">
+        <view class="tag-list">
+          <view 
+            v-for="(tag, index) in productData.tags" 
+            :key="index" 
+            :class="['capsule', index === 0 ? 'cap-purple' : 'cap-gray']"
+          >
+            # {{ tag }}
+          </view>
+        </view>
+      </scroll-view>
+
+      <ContactList 
+        :contacts="productData.links" 
+        :showWechat="false" 
+        :transparentBg="true" 
+        :alignLeft="true" 
+        :noXPadding="true"
+        @contact-click="handleLinkClick" 
+      />
+    </view>
   </view>
 </template>
 
@@ -62,9 +71,31 @@ export default {
 
 <style scoped>
 .hero {
-  padding: 48rpx 40rpx 0;
-  background: linear-gradient(180deg, #FFFFFF 0%, #F3F4F8 100%);
-  margin-bottom: 0;
+  margin: 0 24rpx; /* Reduced from 40rpx */
+  margin-top: 20rpx;
+  position: relative;
+  border-radius: 40rpx;
+  overflow: hidden;
+  background: #121212;
+}
+
+/* Background removed, it's now on the page */
+
+.content-wrapper {
+  position: relative;
+  z-index: 2;
+  padding: 48rpx 32rpx 40rpx; /* Reduced padding from 40rpx */
+}
+
+/* Ensure ContactList matches text alignment without negative margins */
+.content-wrapper >>> .contact-wrapper {
+  margin: 0; /* Align with tags */
+}
+
+/* Override internal padding of ContactList to fit container cleanly */
+.content-wrapper >>> .contact-scroll {
+  padding-left: 0;
+  padding-right: 0;
 }
 
 .header-top {
@@ -79,12 +110,12 @@ export default {
   height: 144rpx;
   border-radius: 40rpx;
   flex-shrink: 0;
-  background: linear-gradient(135deg, #E0C3FC, #C4F82B);
+  background: linear-gradient(135deg, #6C5DD3, #CCFF00);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 64rpx;
-  box-shadow: 0 16rpx 40rpx rgba(108, 93, 211, 0.15);
+  box-shadow: 0 16rpx 40rpx rgba(108, 93, 211, 0.3);
 }
 
 .app-info {
@@ -98,18 +129,18 @@ export default {
   font-size: 44rpx;
   font-weight: 800;
   line-height: 1.2;
-  color: #1F2937;
+  color: #F1F1F1;
 }
 
 .app-slogan {
   font-size: 26rpx;
-  color: #6B7280;
+  color: rgba(241, 241, 241, 0.7);
   line-height: 1.5;
 }
 
 .launch-date {
   font-size: 24rpx;
-  color: #9CA3AF;
+  color: rgba(241, 241, 241, 0.5);
   margin-top: 4rpx;
 }
 
@@ -140,16 +171,16 @@ export default {
 }
 
 .cap-purple {
-  background: #F3E8FF;
-  color: #6C5DD3;
+  background: rgba(108, 93, 211, 0.2);
+  color: #A594FD;
+  border: 1px solid rgba(108, 93, 211, 0.3);
 }
 
 .cap-gray {
-  background: #E5E7EB;
-  color: #4B5563;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(241, 241, 241, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.hero >>> .contact-wrapper {
-  margin: -4rpx -40rpx 0 -40rpx;
-}
+/* Removed old contact wrapper override since it's handled above */
 </style>

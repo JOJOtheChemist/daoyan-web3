@@ -1,0 +1,97 @@
+{
+    "bsonType": "object",
+    "required": [
+        "user_id",
+        "item_id",
+        "item_type",
+        "amount",
+        "status"
+    ],
+    "permission": {
+        "read": "doc.user_id == auth.uid",
+        "create": "doc.user_id == auth.uid",
+        "update": false,
+        "delete": false
+    },
+    "properties": {
+        "_id": {
+            "description": "订单ID"
+        },
+        "user_id": {
+            "bsonType": "string",
+            "title": "用户ID",
+            "label": "用户",
+            "foreignKey": "uni-id-users._id"
+        },
+        "item_id": {
+            "bsonType": "string",
+            "title": "关联项目ID",
+            "description": "活动/课程/产品的ID",
+            "label": "项目ID"
+        },
+        "item_type": {
+            "bsonType": "string",
+            "title": "项目类型",
+            "label": "类型",
+            "enum": [
+                "activity",
+                "course",
+                "product"
+            ]
+        },
+        "amount": {
+            "bsonType": "number",
+            "title": "金额或积分",
+            "label": "金额"
+        },
+        "currency": {
+            "bsonType": "string",
+            "title": "货币类型",
+            "label": "货币",
+            "enum": [
+                "CNY",
+                "POINTS"
+            ],
+            "defaultValue": "CNY"
+        },
+        "status": {
+            "bsonType": "int",
+            "title": "订单状态",
+            "description": "0=待支付, 1=已支付, 2=已取消",
+            "label": "状态",
+            "enum": [
+                0,
+                1,
+                2
+            ],
+            "defaultValue": 0
+        },
+        "payment_method": {
+            "bsonType": "string",
+            "title": "支付方式",
+            "label": "支付方式",
+            "enum": [
+                "wechat",
+                "points",
+                "free"
+            ]
+        },
+        "transaction_id": {
+            "bsonType": "string",
+            "title": "交易流水号",
+            "label": "流水号"
+        },
+        "created_at": {
+            "bsonType": "timestamp",
+            "title": "创建时间",
+            "forceDefaultValue": {
+                "$env": "now"
+            }
+        },
+        "paid_at": {
+            "bsonType": "timestamp",
+            "title": "支付时间",
+            "label": "支付时间"
+        }
+    }
+}

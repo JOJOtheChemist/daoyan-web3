@@ -1,0 +1,154 @@
+{
+    "bsonType": "object",
+    "required": [
+        "name",
+        "description"
+    ],
+    "permission": {
+        "read": true,
+        "create": true,
+        "update": true,
+        "delete": true
+    },
+    "properties": {
+        "_id": {
+            "description": "产品ID"
+        },
+        "name": {
+            "bsonType": "string",
+            "title": "产品名称",
+            "label": "名称"
+        },
+        "description": {
+            "bsonType": "string",
+            "title": "产品描述",
+            "label": "描述"
+        },
+        "cover_image": {
+            "bsonType": "string",
+            "title": "封面图片",
+            "label": "封面"
+        },
+        "tags": {
+            "bsonType": "array",
+            "title": "标签",
+            "label": "标签",
+            "items": {
+                "bsonType": "string",
+                "enum": [
+                    "Software",
+                    "Hardware",
+                    "Plugin",
+                    "Service"
+                ]
+            }
+        },
+        "price": {
+            "bsonType": "number",
+            "title": "价格",
+            "label": "价格",
+            "defaultValue": 0
+        },
+        "rating": {
+            "bsonType": "string",
+            "title": "评分或角标",
+            "description": "如 '4.9⭐' 或 'New'",
+            "label": "评分"
+        },
+        "is_highlight": {
+            "bsonType": "bool",
+            "title": "是否高亮",
+            "description": "用于UI特殊展示",
+            "label": "高亮",
+            "defaultValue": false
+        },
+        "order": {
+            "bsonType": "int",
+            "title": "排序权重",
+            "label": "排序",
+            "defaultValue": 0
+        },
+        "created_at": {
+            "bsonType": "timestamp",
+            "title": "创建时间",
+            "forceDefaultValue": {
+                "$env": "now"
+            }
+        },
+        "features": {
+            "bsonType": "array",
+            "title": "展示特性",
+            "items": {
+                "bsonType": "object",
+                "properties": {
+                    "title": {
+                        "bsonType": "string"
+                    },
+                    "icon": {
+                        "bsonType": "string"
+                    },
+                    "description": {
+                        "bsonType": "string"
+                    },
+                    "style": {
+                        "bsonType": "string"
+                    },
+                    "badge": {
+                        "bsonType": "string"
+                    }
+                }
+            }
+        },
+        "introduction": {
+            "bsonType": "string",
+            "title": "简短介绍"
+        },
+        "more_description": {
+            "bsonType": "string",
+            "title": "详细描述"
+        },
+        "founders": {
+            "bsonType": "array",
+            "title": "创始人",
+            "items": {
+                "bsonType": "string"
+            }
+        },
+        "stats": {
+            "bsonType": "array",
+            "title": "统计指标",
+            "items": {
+                "bsonType": "object",
+                "properties": {
+                    "label": {
+                        "bsonType": "string"
+                    },
+                    "value": {
+                        "bsonType": "string"
+                    },
+                    "highlight": {
+                        "bsonType": "bool"
+                    }
+                }
+            }
+        },
+        "links": {
+            "bsonType": "array",
+            "title": "相关链接",
+            "items": {
+                "bsonType": "object",
+                "properties": {
+                    "icon": {
+                        "bsonType": "string"
+                    },
+                    "label": {
+                        "bsonType": "string"
+                    },
+                    "url": {
+                        "bsonType": "string"
+                    }
+                }
+            }
+        }
+    }
+}

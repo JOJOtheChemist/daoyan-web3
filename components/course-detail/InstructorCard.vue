@@ -56,11 +56,12 @@ export default {
 
 <style scoped>
 .card {
-	background: #FFFFFF;
+	background: #121212;
 	border-radius: 48rpx;
 	padding: 40rpx;
 	margin-bottom: 32rpx;
-	box-shadow: 0 8rpx 40rpx rgba(0, 0, 0, 0.02);
+	box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.3);
+	border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .instructor-box {
@@ -73,8 +74,8 @@ export default {
 	width: 112rpx;
 	height: 112rpx;
 	border-radius: 50%;
-	border: 4rpx solid #FFFFFF;
-	box-shadow: 0 8rpx 20rpx rgba(0, 0, 0, 0.05);
+	border: 4rpx solid rgba(255, 255, 255, 0.1);
+	box-shadow: 0 8rpx 20rpx rgba(0, 0, 0, 0.2);
 }
 
 .inst-info {
@@ -85,12 +86,12 @@ export default {
 	font-size: 32rpx;
 	font-weight: 700;
 	margin-bottom: 8rpx;
-	color: #1F2937;
+	color: #F1F1F1;
 }
 
 .inst-role {
 	font-size: 22rpx;
-	color: #6B7280;
+	color: rgba(241, 241, 241, 0.6);
 	display: block;
 	margin-bottom: 12rpx;
 }
@@ -102,25 +103,26 @@ export default {
 
 .stat-item {
 	font-size: 20rpx;
-	color: #4B5563;
-	background: #F3F4F6;
+	color: rgba(241, 241, 241, 0.5);
+	background: rgba(255, 255, 255, 0.05);
 	padding: 4rpx 12rpx;
 	border-radius: 8rpx;
 }
 
 .stat-score {
-	color: #F59E0B;
+	color: #CCFF00;
 	font-weight: 700;
 }
 
 .btn-follow {
-	background: #C4F82B;
-	color: #1F2937;
+	background: #CCFF00;
+	color: #121212;
 	border: none;
 	padding: 12rpx 28rpx;
 	border-radius: 99rpx;
 	font-size: 24rpx;
 	font-weight: 700;
+	box-shadow: 0 8rpx 20rpx rgba(204, 255, 0, 0.1);
 }
 
 .btn-follow::after {
@@ -128,7 +130,7 @@ export default {
 }
 
 .btn-follow.followed {
-	background: #EEEEEE;
-	color: #999999;
+	background: rgba(255, 255, 255, 0.1);
+	color: rgba(241, 241, 241, 0.5);
 }
 </style>

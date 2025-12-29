@@ -1,7 +1,37 @@
 <template>
   <view class="page">
-    <scroll-view class="scroll-container" scroll-y="true" enhanced :show-scrollbar="false">
+    <!-- Custom Page Background (Product Cover) -->
+    <view class="page-backdrop" v-if="productData.coverImage">
+      <image :src="productData.coverImage" mode="aspectFill" class="backdrop-image" />
+      <view class="backdrop-overlay"></view>
+    </view>
+
+    <!-- Background Accents (Behind backdrop if transparent, or blended) -->
+    <!-- Lowered opacity slightly to mix well with backdrop -->
+    <view class="bg-accents" :style="{ opacity: productData.coverImage ? 0.6 : 1 }">
+      <view class="accent-dot dot-0"></view>
+      <view class="accent-dot dot-1"></view>
+      <view class="accent-dot dot-2"></view>
+      <view class="accent-dot dot-3"></view>
+    </view>
+
+    <!-- Custom Header with Back Button -->
+    <view class="custom-header" :style="{ paddingTop: statusBarHeight + 'px' }">
+      <view class="header-inner">
+        <view class="back-btn-pill" @click="goBack">
+          <view class="back-arrow"></view>
+        </view>
+      </view>
+    </view>
+
+    <view class="loading-overlay" v-if="loading">
+      <view class="loader"></view>
+      <text class="loading-text">探索装备详情...</text>
+    </view>
+
+    <scroll-view class="scroll-container" scroll-y="true" enhanced :show-scrollbar="false" v-if="!loading">
       <!-- 头部 Hero 区域 -->
+      <view :style="{ height: statusBarHeight + 44 + 'px' }"></view>
       <ProductHero 
         :productData="productData" 
         @link-tap="handleLinkTap"
@@ -22,6 +52,7 @@
         :founders="founders"
         @follow="handleFollow"
         @request-contact="handleRequestContact"
+        @founder-tap="handleFounderTap"
       />
 
       <!-- 用户评价 -->
@@ -62,90 +93,125 @@ export default {
     BottomBar
   },
   data() {
+    const sys = uni.getSystemInfoSync();
     return {
+      statusBarHeight: sys.statusBarHeight,
+      loading: true,
+      productId: '',
       // 产品基本信息
       productData: {
         icon: '🎨',
-        name: 'DreamCanvas',
-        slogan: '为设计师打造的 AI 灵感生成工作台，让创意落地更简单。',
-        launchDate: '2023.10',
-        tags: ['AIGC', '生产力工具', 'SaaS', '设计师社区'],
-        links: [
-          { icon: '🔗', label: 'dreamcanvas.ai', url: '' },
-          { icon: '💬', label: '公众号', url: '' },
-          { icon: '𝕏', label: 'Twitter', url: '' },
-          { icon: '℗', label: 'ProductHunt', url: '' }
-        ]
+        name: '',
+        coverImage: '',
+        slogan: '',
+        launchDate: '',
+        tags: [],
+        links: []
       },
 
       // 产品统计
       userStats: [
-        { value: '12.5K', label: '活跃用户', highlight: false },
-        { value: '4.9', label: '平台评分', highlight: true },
-        { value: '38min', label: '日均使用时长', highlight: false },
-        { value: '18%', label: '付费转化率', highlight: false }
+        { value: '0', label: '活跃用户', highlight: false },
+        { value: '0', label: '平台评分', highlight: true },
+        { value: '0', label: '使用时长', highlight: false }
       ],
 
       // 产品特征
-      features: [
-        { title: '矢量直出', icon: '✏️', description: 'SVG 格式，节点可调，告别位图锯齿。', style: 'fb-purple', badge: 'HOT' },
-        { title: '风格统一', icon: '🎨', description: '上传品牌规范，一键统一全套素材色调。', style: 'fb-green' },
-        { title: 'Figma 互通', icon: '🔌', description: '插件直连，素材拖拽即用，无缝协作。', style: 'fb-green' },
-        { title: '4K 超清', icon: '💎', description: '支持海报级分辨率导出，细节纤毫毕现。', style: 'fb-purple', badge: 'NEW' }
-      ],
+      features: [],
 
-      introduction: 'DreamCanvas 是一款专为专业设计师打造的 AI 辅助工具。不同于普通的文生图工具,我们专注于可编辑的矢量图形生成与 UI 资产管理,帮助设计团队将创意从概念草图无缝转化为生产级的设计稿。',
-      
-      moreDescription: '通过独有的 Vector-GAN 模型，直接生成可编辑的 SVG 节点，让设计稿无缝衔接开发。支持多人实时共享资产，Figma 插件直连，海报级分辨率导出，细节纤毫毕现。',
+      introduction: '',
+      moreDescription: '',
 
       // 创始人信息
-      founders: [
-        {
-          name: 'Alex Chen',
-          position: 'Founder & CEO',
-          avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Felix',
-          introduction: '前 Adobe 产品经理，10年设计工具经验。',
-          followed: false,
-          requested: false
-        },
-        {
-          name: 'Sarah Wu',
-          position: 'Co-Founder & CTO',
-          avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah',
-          introduction: '清华姚班，前 Google Brain 研究员。',
-          followed: false,
-          requested: false
-        }
-      ],
+      founders: [],
 
-      // 评价数据
+      // 评价数据 (保持模拟或后续对接)
       rating: {
         score: 4.9,
         maxScore: 5.0,
-        count: 1208
+        count: 128
       },
 
       reviews: [
         {
-          username: '@UI_Designer_V',
+          username: '@AI_Explorer',
           avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=U1',
           stars: 5,
-          content: '生成的矢量图质量非常高，直接省去了我 50% 的画图标时间，神器！'
-        },
-        {
-          username: '@Product_X',
-          avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=U2',
-          stars: 4,
-          content: '风格迁移功能很惊艳，但是目前的额度有点少，希望增加企业版。'
+          content: '非常棒的产品，极大地提升了我的工作效率！'
         }
       ]
     }
   },
 
+  onLoad(options) {
+    if (options.id) {
+      this.productId = options.id;
+      this.fetchProductDetail();
+    } else {
+      uni.showToast({ title: '参数错误', icon: 'none' });
+      setTimeout(() => uni.navigateBack(), 1500);
+    }
+  },
+
   methods: {
+    async fetchProductDetail() {
+      this.loading = true;
+      try {
+        const appMain = uniCloud.importObject('app-main');
+        const res = await appMain.getProductDetail({ id: this.productId });
+        
+        if (res.code === 0) {
+          const data = res.data;
+          
+          // 映射基础信息
+          this.productData = {
+            icon: '🚀',
+            name: data.name,
+            coverImage: data.cover_image,
+            slogan: data.description,
+            launchDate: data.created_at ? new Date(data.created_at).getFullYear() + '.' + (new Date(data.created_at).getMonth() + 1) : '2024.01',
+            tags: data.tags || [],
+            links: data.links || []
+          };
+
+          // 映射详情和统计
+          this.introduction = data.introduction || data.description;
+          this.moreDescription = data.more_description || '';
+          this.features = data.features || [];
+          this.userStats = data.stats || this.userStats;
+
+          // 映射创始人
+          if (data.founder_details) {
+            this.founders = data.founder_details.map(f => ({
+              id: f._id,
+              name: f.name,
+              position: f.title,
+              avatar: f.avatar,
+              introduction: f.bio,
+              followed: false,
+              requested: false
+            }));
+          }
+        } else {
+          uni.showToast({ title: res.message, icon: 'none' });
+        }
+      } catch (e) {
+        console.error('Fetch Product Error:', e);
+        uni.showToast({ title: '加载失败', icon: 'none' });
+      } finally {
+        this.loading = false;
+      }
+    },
+
     handleLinkTap(link) {
-      console.log('Link tapped:', link);
-      uni.showToast({ title: '链接功能开发中', icon: 'none' });
+      if (link.url && link.url !== '#') {
+        uni.setClipboardData({
+          data: link.url,
+          success: () => uni.showToast({ title: '链接已复制', icon: 'success' })
+        });
+      } else {
+        uni.showToast({ title: '暂无链接', icon: 'none' });
+      }
     },
 
     handleFollow(index) {
@@ -158,6 +224,14 @@ export default {
       if (this.founders[index].requested) return;
       this.founders[index].requested = true;
       uni.showToast({ title: '联系请求已发送', icon: 'success' });
+    },
+
+    handleFounderTap(founder) {
+      if (founder && founder.id) {
+        uni.navigateTo({
+          url: `/pages/user-profile/user-profile?id=${founder.id}`
+        });
+      }
     },
 
     handleWriteReview() {
@@ -174,6 +248,10 @@ export default {
 
     handleCTAClick() {
       console.log('CTA clicked');
+    },
+
+    goBack() {
+      uni.navigateBack();
     }
   }
 }
@@ -182,11 +260,173 @@ export default {
 <style scoped>
 .page {
   min-height: 100vh;
-  background: #F3F4F8;
+  background: #050505;
   position: relative;
+  overflow: hidden;
+}
+
+.bg-accents {
+  position: fixed; /* Fixed so it's visible behind header */
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.accent-dot {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.3;
+}
+
+.dot-0 {
+  width: 600rpx;
+  height: 600rpx;
+  background: #6C5DD3; /* Purple Glow */
+  top: -100rpx;
+  left: -200rpx;
+  opacity: 0.25;
+}
+
+.dot-1 {
+  width: 500rpx;
+  height: 500rpx;
+  background: #CCFF00; /* Neon Lime */
+  top: -50rpx;
+  right: -100rpx;
+  opacity: 0.2;
+}
+
+.dot-2 {
+  width: 600rpx;
+  height: 600rpx;
+  background: #FF2E93; /* Hot Pink */
+  top: 35%;
+  left: -250rpx;
+  opacity: 0.25;
+}
+
+.dot-3 {
+  width: 450rpx;
+  height: 450rpx;
+  background: #00F0FF; /* Cyan */
+  bottom: 5%;
+  right: -100rpx;
+  opacity: 0.2;
+}
+
+/* Page Backdrop */
+.page-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1; /* Behind everything */
+}
+
+.backdrop-image {
+  width: 100%;
+  height: 100%;
+  opacity: 0.6; /* Dim the image */
+}
+
+.backdrop-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, rgba(5,5,5,0.2) 0%, rgba(5,5,5,0.8) 50%, #050505 100%);
+}
+
+/* Custom Header */
+.custom-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background: transparent; /* No background for seamless look */
+}
+
+.header-inner {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 40rpx;
+}
+
+.back-btn-pill {
+  width: 80rpx;
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: -20rpx;
+  
+  /* Glassmorphism Button Style matching EventHero */
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.2s ease;
+}
+
+.back-btn-pill:active {
+  background: rgba(204, 255, 0, 0.2);
+  transform: scale(0.9);
+}
+
+.back-arrow {
+  width: 20rpx;
+  height: 20rpx;
+  border-top: 5rpx solid #CCFF00;
+  border-left: 5rpx solid #CCFF00;
+  transform: rotate(-45deg);
 }
 
 .scroll-container {
+  width: 100%;
   height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.loader {
+  width: 60rpx;
+  height: 60rpx;
+  border: 4rpx solid rgba(204, 255, 0, 0.1);
+  border-top-color: #CCFF00;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 30rpx;
+}
+
+.loading-text {
+  font-size: 26rpx;
+  color: #CCFF00;
+  opacity: 0.8;
+  letter-spacing: 2rpx;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 </style>

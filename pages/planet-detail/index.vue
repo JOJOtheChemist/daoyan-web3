@@ -1,5 +1,9 @@
 <template>
 	<view class="planet-detail-page">
+		<view class="fixed-bg">
+			<view class="bg-orb bg-orb-1"></view>
+			<view class="bg-orb bg-orb-2"></view>
+		</view>
 		<view class="detail-header" :style="{ paddingTop: statusBarHeight + 'px' }">
 			<view class="header-content">
 				<view class="back-btn-pill" @click="goBack">
@@ -191,8 +195,8 @@
 </template>
 
 <script>
-import NightItemUser from '@/components/night/items/NightItemUser.vue';
-import NightItemLinkedEvent from '@/components/night/items/NightItemLinkedEvent.vue';
+import NightItemUser from '@/components/night/items/night-item-user.vue';
+import NightItemLinkedEvent from '@/components/night/items/night-item-linked-event.vue';
 
 export default {
 	components: {
@@ -351,16 +355,55 @@ page {
 <style scoped>
 .planet-detail-page {
 	min-height: 100vh;
-	background: #050505;
 	display: flex;
 	flex-direction: column;
+	position: relative;
+}
+
+.fixed-bg {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 1;
+	pointer-events: none;
+	overflow: hidden;
+}
+
+.bg-orb {
+	position: absolute;
+	width: 600rpx;
+	height: 600rpx;
+	border-radius: 50%;
+	filter: blur(150rpx);
+	opacity: 0.15;
+}
+
+.bg-orb-1 {
+	background: #CCFF00;
+	top: 20%;
+	right: -200rpx;
+	animation: float 14s infinite ease-in-out;
+}
+
+.bg-orb-2 {
+	background: #3A41C6;
+	bottom: 10%;
+	left: -200rpx;
+	animation: float 18s infinite ease-in-out reverse;
+}
+
+@keyframes float {
+	0%, 100% { transform: translate(0, 0); }
+	50% { transform: translate(40rpx, -60rpx); }
 }
 
 /* Header */
 .detail-header {
 	position: sticky;
 	top: 0;
-	background: rgba(5, 5, 5, 0.85);
+	background: rgba(5, 5, 5, 0.2);
 	backdrop-filter: blur(20px);
 	z-index: 999;
 	border-bottom: 1px solid rgba(255, 255, 255, 0.05);
@@ -728,7 +771,7 @@ page {
 	bottom: 0;
 	left: 0;
 	right: 0;
-	background: #121212;
+	background: rgba(18, 18, 18, 0.5);
 	backdrop-filter: blur(20px);
 	border-top: 1px solid rgba(255, 255, 255, 0.05);
 	padding: 12px 16px;

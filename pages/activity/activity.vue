@@ -1,5 +1,10 @@
 <template>
   <view class="page">
+    <view class="fixed-bg">
+      <view class="bg-orb bg-orb-1"></view>
+      <view class="bg-orb bg-orb-2"></view>
+    </view>
+    
     <night-activity-header :active-tag.sync="activeTag" :tags="tags" />
     
     <view class="container">
@@ -96,8 +101,8 @@
 </template>
 
 <script>
-import NightActivityHeader from '@/components/night/NightActivityHeader.vue'
-import NightBottomBar from '@/components/night/NightBottomBar.vue'
+import NightActivityHeader from '@/components/night/night-activity-header.vue'
+import NightBottomBar from '@/components/night/night-bottom-bar.vue'
 
 export default {
   components: {
@@ -128,18 +133,65 @@ export default {
 }
 </script>
 
+<style>
+page {
+  background-color: #050505;
+}
+</style>
+
 <style scoped>
 .page {
   min-height: 100vh;
-  background: #050505;
   padding-bottom: 240rpx;
   box-sizing: border-box;
   color: #F1F1F1;
   font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  position: relative;
+}
+
+.fixed-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.bg-orb {
+  position: absolute;
+  width: 550rpx;
+  height: 550rpx;
+  border-radius: 50%;
+  filter: blur(150rpx);
+  opacity: 0.15;
+}
+
+.bg-orb-1 {
+  background: #CCFF00;
+  top: 15%;
+  right: -200rpx;
+  animation: float 14s infinite ease-in-out;
+}
+
+.bg-orb-2 {
+  background: #3A41C6;
+  bottom: 15%;
+  left: -250rpx;
+  animation: float 18s infinite ease-in-out reverse;
+}
+
+@keyframes float {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(45rpx, -55rpx); }
 }
 
 .container {
   padding: 32rpx;
+  position: relative;
+  z-index: 5;
 }
 
 /* Activity List & Cards */

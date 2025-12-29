@@ -41,20 +41,20 @@ export default {
 </script>
 
 <style scoped>
-.card { background: #FFFFFF; border-radius: 48rpx; padding: 40rpx; margin-bottom: 32rpx; box-shadow: 0 8rpx 40rpx rgba(0,0,0,0.02); }
+.card { background: #121212; border-radius: 48rpx; padding: 40rpx; margin-bottom: 32rpx; box-shadow: 0 20rpx 60rpx rgba(0,0,0,0.3); border: 1px solid rgba(255, 255, 255, 0.05); }
 .sec-header { margin-bottom: 24rpx; display: flex; align-items: center; justify-content: space-between; }
-.sec-title { font-size: 34rpx; font-weight: 800; display: flex; align-items: center; gap: 16rpx; }
-.sec-title::before { content:''; width:8rpx; height:32rpx; background:#C4F82B; border-radius:8rpx; }
-.sec-sub { font-size: 22rpx; color: #6B7280; }
+.sec-title { font-size: 34rpx; font-weight: 800; display: flex; align-items: center; gap: 16rpx; color: #F1F1F1; }
+.sec-title::before { content:''; width:8rpx; height:32rpx; background:#CCFF00; border-radius:8rpx; }
+.sec-sub { font-size: 22rpx; color: rgba(241, 241, 241, 0.6); }
 .outline-list { display: flex; flex-direction: column; }
-.chapter-item { display: flex; gap: 24rpx; padding: 32rpx 0; border-bottom: 2rpx dashed #E5E7EB; }
+.chapter-item { display: flex; gap: 24rpx; padding: 32rpx 0; border-bottom: 2rpx dashed rgba(255, 255, 255, 0.1); }
 .chapter-item:last-child { border-bottom: none; }
-.chap-idx { font-size: 28rpx; font-weight: 800; color: #6B7280; width: 48rpx; text-align: center; margin-top: 4rpx; }
+.chap-idx { font-size: 28rpx; font-weight: 800; color: rgba(241, 241, 241, 0.4); width: 48rpx; text-align: center; margin-top: 4rpx; }
 .chap-content { flex: 1; }
-.chap-title { font-size: 28rpx; font-weight: 600; margin-bottom: 12rpx; color: #1F2937; }
-.chap-meta { font-size: 22rpx; color: #6B7280; display: flex; align-items: center; gap: 16rpx; }
+.chap-title { font-size: 28rpx; font-weight: 600; margin-bottom: 12rpx; color: #F1F1F1; }
+.chap-meta { font-size: 22rpx; color: rgba(241, 241, 241, 0.5); display: flex; align-items: center; gap: 16rpx; }
 .status-tag { font-size: 20rpx; padding: 6rpx 12rpx; border-radius: 8rpx; font-weight: 600; }
-.st-free { background: #C4F82B; color: #1F2937; }
-.st-lock { background: #F3F4F6; color: #9CA3AF; display: inline-flex; align-items: center; gap: 6rpx; }
-.chapter-item.locked .chap-title { color: #9CA3AF; }
+.st-free { background: #CCFF00; color: #121212; }
+.st-lock { background: rgba(255, 255, 255, 0.05); color: rgba(241, 241, 241, 0.4); display: inline-flex; align-items: center; gap: 6rpx; }
+.chapter-item.locked .chap-title { color: rgba(241, 241, 241, 0.4); }
 </style>

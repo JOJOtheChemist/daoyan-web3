@@ -13,6 +13,7 @@
           v-for="(founder, index) in founders" 
           :key="index" 
           class="founder-card"
+          @tap="handleCardTap(founder)"
         >
           <view class="f-top">
             <image :src="founder.avatar" class="f-avatar"></image>
@@ -26,14 +27,14 @@
             <view 
               class="f-btn btn-follow" 
               :class="{ followed: founder.followed }"
-              @tap="handleFollow(index)"
+              @tap.stop="handleFollow(index)"
             >
               <text>{{ founder.followed ? '✓ 已关注' : '+ 关注' }}</text>
             </view>
             <view 
               class="f-btn btn-req" 
               :class="{ sent: founder.requested }"
-              @tap="handleRequest(index)"
+              @tap.stop="handleRequest(index)"
             >
               <text>{{ founder.requested ? '已请求' : '请求联系' }}</text>
             </view>
@@ -109,6 +110,9 @@ export default {
       if (this.founders[index].requested) return;
       this.$emit('request-contact', index);
     },
+    handleCardTap(founder) {
+      this.$emit('founder-tap', founder);
+    },
     handleBusinessRequest() {
       if (this.businessRequested) return;
       this.businessRequested = true;
@@ -150,14 +154,14 @@ export default {
 .sec-dot {
   width: 12rpx;
   height: 36rpx;
-  background: #C4F82B;
+  background: #CCFF00;
   border-radius: 8rpx;
 }
 
 .sec-title {
   font-size: 36rpx;
   font-weight: 800;
-  color: #1F2937;
+  color: #F1F1F1;
 }
 
 .founder-scroll {
@@ -179,16 +183,18 @@ export default {
 }
 
 .founder-card {
-  min-width: 560rpx;
-  background: linear-gradient(135deg, #1F2937 0%, #111827 100%);
+  width: 560rpx;
+  background: linear-gradient(135deg, #1E1E1E 0%, #121212 100%);
   border-radius: 48rpx;
   padding: 40rpx;
   color: #fff;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 16rpx 40rpx rgba(31, 41, 55, 0.2);
+  box-shadow: 0 16rpx 40rpx rgba(0, 0, 0, 0.4);
   display: inline-block;
   vertical-align: top;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  white-space: normal; /* Reset white-space to allow text wrapping */
 }
 
 .f-top {
@@ -202,7 +208,7 @@ export default {
   width: 96rpx;
   height: 96rpx;
   border-radius: 50%;
-  border: 2px solid #C4F82B;
+  border: 2px solid #CCFF00;
 }
 
 .f-info {
@@ -251,13 +257,13 @@ export default {
 }
 
 .btn-follow {
-  background: #C4F82B;
-  color: #1F2937;
+  background: #CCFF00;
+  color: #121212;
 }
 
 .btn-follow.followed {
   background: #FFFFFF;
-  color: #1F2937;
+  color: #121212;
 }
 
 .btn-req {
@@ -281,13 +287,13 @@ export default {
 .contact-pill-btn {
   flex: 1;
   min-width: 200rpx;
-  background: #FFFFFF;
-  border: 1px solid #E5E7EB;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   padding: 16rpx 0;
   border-radius: 16rpx;
   font-size: 22rpx;
   font-weight: 700;
-  color: #1F2937;
+  color: #F1F1F1;
   text-align: center;
   display: flex;
   align-items: center;
@@ -295,21 +301,19 @@ export default {
 }
 
 .contact-pill-btn.sent {
-  background: #F3E8FF;
-  color: #6C5DD3;
+  background: rgba(108, 93, 211, 0.2);
+  color: #A594FD;
   border-color: transparent;
   opacity: 0.6;
 }
 
 .btn-business,
 .btn-roadshow {
-  border-color: #1F2937;
-  color: #1F2937;
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
 .btn-bp {
   flex-basis: 100%;
-  border-color: #1F2937;
-  color: #1F2937;
+  border-color: rgba(255, 255, 255, 0.2);
 }
 </style>

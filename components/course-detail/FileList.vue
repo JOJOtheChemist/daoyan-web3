@@ -34,11 +34,12 @@ export default {
 
 <style scoped>
 .card {
-	background: #FFFFFF;
+	background: #121212;
 	border-radius: 48rpx;
 	padding: 40rpx;
 	margin-bottom: 32rpx;
-	box-shadow: 0 8rpx 40rpx rgba(0, 0, 0, 0.02);
+	box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.3);
+	border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .sec-header { 
@@ -48,23 +49,24 @@ export default {
 
 .sec-title { 
 	font-size: 34rpx; font-weight: 800; display: flex; align-items: center; gap: 16rpx; 
+	color: #F1F1F1;
 }
 
-.sec-title::before { content:''; width:8rpx; height:32rpx; background:#C4F82B; border-radius:8rpx; }
+.sec-title::before { content:''; width:8rpx; height:32rpx; background:#CCFF00; border-radius:8rpx; }
 
-.sec-sub { font-size: 22rpx; color: #6B7280; }
+.sec-sub { font-size: 22rpx; color: rgba(241, 241, 241, 0.5); }
 
 .file-list { display: flex; flex-direction: column; gap: 20rpx; }
 
-.file-item { display: flex; align-items: center; gap: 24rpx; padding: 24rpx; border: 2rpx solid #F3F4F6; border-radius: 32rpx; position: relative; overflow: hidden; }
+.file-item { display: flex; align-items: center; gap: 24rpx; padding: 24rpx; border: 2rpx solid rgba(255, 255, 255, 0.05); border-radius: 32rpx; position: relative; overflow: hidden; background: rgba(255, 255, 255, 0.02); }
 
-.file-icon { width: 72rpx; height: 72rpx; border-radius: 16rpx; display: flex; align-items: center; justify-content: center; font-size: 20rpx; font-weight: 800; background: #F9FAFB; color: #1F2937; }
+.file-icon { width: 72rpx; height: 72rpx; border-radius: 16rpx; display: flex; align-items: center; justify-content: center; font-size: 20rpx; font-weight: 800; background: rgba(255, 255, 255, 0.05); color: #F1F1F1; }
 
-.icon-pdf { background: rgba(108, 93, 211, 0.08); color: #6C5DD3; }
-.icon-ai { background: rgba(139, 92, 246, 0.08); color: #8B5CF6; }
+.icon-pdf { background: rgba(108, 93, 211, 0.2); color: #A594FD; }
+.icon-ai { background: rgba(139, 92, 246, 0.2); color: #B794FD; }
 
-.file-name { margin-bottom: 6rpx; font-size: 26rpx; color: #1F2937; }
-.file-meta { font-size: 20rpx; color: #6B7280; }
+.file-name { margin-bottom: 6rpx; font-size: 26rpx; color: #F1F1F1; }
+.file-meta { font-size: 20rpx; color: rgba(241, 241, 241, 0.5); }
 
-.file-overlay { position: absolute; right: 24rpx; top: 24rpx; font-size: 22rpx; color: #9CA3AF; }
+.file-overlay { position: absolute; right: 24rpx; top: 24rpx; font-size: 22rpx; color: rgba(241, 241, 241, 0.4); }
 </style>

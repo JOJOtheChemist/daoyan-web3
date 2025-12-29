@@ -1,0 +1,91 @@
+{
+    "bsonType": "object",
+    "required": [
+        "contact_name",
+        "contact_info",
+        "city",
+        "resources"
+    ],
+    "permission": {
+        "read": "doc.user_id == auth.uid",
+        "create": true,
+        "update": false,
+        "delete": false
+    },
+    "properties": {
+        "_id": {
+            "description": "申请ID"
+        },
+        "user_id": {
+            "bsonType": "string",
+            "title": "提交用户ID",
+            "label": "用户ID",
+            "foreignKey": "uni-id-users._id"
+        },
+        "contact_name": {
+            "bsonType": "string",
+            "title": "联系人姓名",
+            "label": "姓名"
+        },
+        "contact_info": {
+            "bsonType": "string",
+            "title": "联系方式",
+            "description": "手机号/微信号",
+            "label": "联系方式"
+        },
+        "city": {
+            "bsonType": "string",
+            "title": "申请城市",
+            "label": "城市"
+        },
+        "resources": {
+            "bsonType": "string",
+            "title": "核心资源",
+            "description": "场地、人脉、资金等",
+            "label": "资源"
+        },
+        "plan": {
+            "bsonType": "string",
+            "title": "过往经历与运营计划",
+            "label": "计划"
+        },
+        "images": {
+            "bsonType": "array",
+            "title": "证明材料图片",
+            "label": "图片",
+            "items": {
+                "bsonType": "string"
+            }
+        },
+        "status": {
+            "bsonType": "int",
+            "title": "审核状态",
+            "description": "0=待审核, 1=已通过, 2=已拒绝",
+            "label": "状态",
+            "enum": [
+                0,
+                1,
+                2
+            ],
+            "defaultValue": 0
+        },
+        "created_at": {
+            "bsonType": "timestamp",
+            "title": "创建时间",
+            "forceDefaultValue": {
+                "$env": "now"
+            }
+        },
+        "reviewed_at": {
+            "bsonType": "timestamp",
+            "title": "审核时间",
+            "label": "审核时间"
+        },
+        "reviewer_id": {
+            "bsonType": "string",
+            "title": "审核人ID",
+            "label": "审核人",
+            "foreignKey": "uni-id-users._id"
+        }
+    }
+}

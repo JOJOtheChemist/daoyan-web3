@@ -1,0 +1,228 @@
+{
+    "bsonType": "object",
+    "required": [
+        "title",
+        "description",
+        "start_date",
+        "status"
+    ],
+    "permission": {
+        "read": true,
+        "create": true,
+        "update": true,
+        "delete": true
+    },
+    "properties": {
+        "_id": {
+            "description": "活动ID，系统自动生成"
+        },
+        "title": {
+            "bsonType": "string",
+            "title": "活动标题",
+            "description": "活动的名称",
+            "label": "标题"
+        },
+        "description": {
+            "bsonType": "string",
+            "title": "活动描述",
+            "description": "活动的详细介绍",
+            "label": "描述"
+        },
+        "cover_image": {
+            "bsonType": "string",
+            "title": "封面图",
+            "description": "活动封面图片URL",
+            "label": "封面"
+        },
+        "images": {
+            "bsonType": "array",
+            "title": "详情轮播图",
+            "description": "活动详情页的图片列表",
+            "label": "轮播图",
+            "items": {
+                "bsonType": "string"
+            }
+        },
+        "start_date": {
+            "bsonType": "timestamp",
+            "title": "开始时间",
+            "description": "活动开始时间",
+            "label": "开始时间"
+        },
+        "end_date": {
+            "bsonType": "timestamp",
+            "title": "结束时间",
+            "description": "活动结束时间",
+            "label": "结束时间"
+        },
+        "location": {
+            "bsonType": "object",
+            "title": "活动地点",
+            "description": "活动举办地点信息",
+            "label": "地点",
+            "properties": {
+                "name": {
+                    "bsonType": "string",
+                    "title": "地点名称"
+                },
+                "address": {
+                    "bsonType": "string",
+                    "title": "详细地址"
+                },
+                "latitude": {
+                    "bsonType": "double",
+                    "title": "纬度"
+                },
+                "longitude": {
+                    "bsonType": "double",
+                    "title": "经度"
+                }
+            }
+        },
+        "price": {
+            "bsonType": "number",
+            "title": "价格",
+            "description": "活动价格，0表示免费",
+            "label": "价格",
+            "defaultValue": 0
+        },
+        "currency": {
+            "bsonType": "string",
+            "title": "货币单位",
+            "description": "CNY或POINTS",
+            "label": "货币",
+            "enum": [
+                "CNY",
+                "POINTS"
+            ],
+            "defaultValue": "CNY"
+        },
+        "tags": {
+            "bsonType": "array",
+            "title": "标签",
+            "description": "活动标签",
+            "label": "标签",
+            "items": {
+                "bsonType": "string",
+                "enum": [
+                    "Hot",
+                    "Free",
+                    "Hackathon",
+                    "Workshop",
+                    "Salon",
+                    "Online"
+                ]
+            }
+        },
+        "status": {
+            "bsonType": "int",
+            "title": "状态",
+            "description": "0=草稿, 1=报名中, 2=已售罄, 3=已结束",
+            "label": "状态",
+            "enum": [
+                0,
+                1,
+                2,
+                3
+            ],
+            "defaultValue": 0
+        },
+        "type": {
+            "bsonType": "string",
+            "title": "活动类型",
+            "description": "线下或线上",
+            "label": "类型",
+            "enum": [
+                "offline",
+                "online"
+            ],
+            "defaultValue": "offline"
+        },
+        "creator_id": {
+            "bsonType": "string",
+            "title": "创建者ID",
+            "description": "创建该活动的用户ID",
+            "foreignKey": "uni-id-users._id"
+        },
+        "created_at": {
+            "bsonType": "timestamp",
+            "title": "创建时间",
+            "forceDefaultValue": {
+                "$env": "now"
+            }
+        },
+        "updated_at": {
+            "bsonType": "timestamp",
+            "title": "更新时间",
+            "forceDefaultValue": {
+                "$env": "now"
+            }
+        },
+        "agenda": {
+            "bsonType": "array",
+            "title": "活动议程",
+            "description": "活动时间轴安排",
+            "items": {
+                "bsonType": "object",
+                "properties": {
+                    "time": {
+                        "bsonType": "string",
+                        "title": "时间段"
+                    },
+                    "content": {
+                        "bsonType": "string",
+                        "title": "活动内容"
+                    },
+                    "tag": {
+                        "bsonType": "string",
+                        "title": "标签"
+                    },
+                    "highlight": {
+                        "bsonType": "boolean",
+                        "title": "是否高亮"
+                    }
+                }
+            }
+        },
+        "registration_stats": {
+            "bsonType": "object",
+            "title": "报名统计",
+            "properties": {
+                "current": {
+                    "bsonType": "int",
+                    "title": "已报名数"
+                },
+                "total": {
+                    "bsonType": "int",
+                    "title": "总名额"
+                },
+                "ratios": {
+                    "bsonType": "array",
+                    "title": "职业比例",
+                    "items": {
+                        "bsonType": "object",
+                        "properties": {
+                            "label": {
+                                "bsonType": "string"
+                            },
+                            "value": {
+                                "bsonType": "int"
+                            },
+                            "color": {
+                                "bsonType": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "speakers": {
+            "bsonType": "array",
+            "title": "分享嘉宾",
+            "description": "关联 guest_profiles 表的 ID 列表",
+            "items": {
+                "bsonType": "string"
+            }
+        }
+    }
+}

@@ -1,0 +1,345 @@
+// 测试数据插入脚本
+// 使用方法：在 HBuilderX 中打开此文件，右键选择"运行JQL文件"
+
+// ============================================
+// 1. 插入活动数据 (Activities)
+// ============================================
+const db = uniCloud.database()
+const activitiesCollection = db.collection('activities')
+
+const activities = [
+  {
+    title: "2025 AI 创作者狂欢节",
+    description: "年度最大规模AI创作者聚会，汇聚全球顶尖AI艺术家、开发者和创业者。探讨AIGC最新趋势，分享成功案例。",
+    cover_image: "https://images.unsplash.com/photo-1540575467063-178a5093dfca?w=800",
+    images: [
+      "https://images.unsplash.com/photo-1540575467063-178a5093dfca?w=800",
+      "https://images.unsplash.com/photo-1591115765373-5207764f72e7?w=800"
+    ],
+    start_date: new Date("2025-01-15T14:00:00").getTime(),
+    end_date: new Date("2025-01-15T18:00:00").getTime(),
+    location: {
+      name: "中关村创业大街",
+      address: "北京市海淀区中关村大街1号",
+      latitude: 39.9847,
+      longitude: 116.3071
+    },
+    price: 0,
+    currency: "CNY",
+    tags: ["Hot", "Free", "Workshop"],
+    status: 1,
+    type: "offline"
+  },
+  {
+    title: "AIGC 黑客松 48小时挑战",
+    description: "48小时不间断编程马拉松，使用最新AI工具打造创新产品。丰厚奖金等你来拿！",
+    cover_image: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=800",
+    images: [],
+    start_date: new Date("2025-02-20T09:00:00").getTime(),
+    end_date: new Date("2025-02-22T18:00:00").getTime(),
+    location: {
+      name: "创新工场",
+      address: "上海市浦东新区世纪大道88号",
+      latitude: 31.2397,
+      longitude: 121.4995
+    },
+    price: 99,
+    currency: "CNY",
+    tags: ["Hackathon", "Hot"],
+    status: 1,
+    type: "offline"
+  },
+  {
+    title: "Agent 开发入门训练营",
+    description: "从零开始学习AI Agent开发，掌握LangChain、AutoGPT等主流框架。",
+    cover_image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800",
+    images: [],
+    start_date: new Date("2025-01-25T19:00:00").getTime(),
+    end_date: new Date("2025-01-25T21:00:00").getTime(),
+    location: {
+      name: "线上直播",
+      address: "腾讯会议",
+      latitude: 0,
+      longitude: 0
+    },
+    price: 199,
+    currency: "CNY",
+    tags: ["Online", "Workshop"],
+    status: 1,
+    type: "online"
+  },
+  {
+    title: "Midjourney 进阶技巧分享会",
+    description: "资深AI艺术家分享Midjourney高级使用技巧，prompt工程实战演练。",
+    cover_image: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800",
+    images: [],
+    start_date: new Date("2025-02-10T14:00:00").getTime(),
+    end_date: new Date("2025-02-10T17:00:00").getTime(),
+    location: {
+      name: "深圳湾创业广场",
+      address: "深圳市南山区科技园",
+      latitude: 22.5333,
+      longitude: 113.9333
+    },
+    price: 0,
+    currency: "CNY",
+    tags: ["Free", "Salon"],
+    status: 1,
+    type: "offline"
+  },
+  {
+    title: "Design Week 设计周游览",
+    description: "参观年度设计周，体验最新设计趋势和AI辅助设计工具。",
+    cover_image: "https://images.unsplash.com/photo-1505373877841-8d43a716668d?w=800",
+    images: [],
+    start_date: new Date("2025-03-05T10:00:00").getTime(),
+    end_date: new Date("2025-03-05T16:00:00").getTime(),
+    location: {
+      name: "751D·PARK",
+      address: "北京市朝阳区酒仙桥路",
+      latitude: 39.9847,
+      longitude: 116.5004
+    },
+    price: 50,
+    currency: "POINTS",
+    tags: ["Hot"],
+    status: 1,
+    type: "offline"
+  },
+  {
+    title: "Web3 x AI 融合论坛",
+    description: "探讨Web3与AI的结合点，NFT、DAO与AI的未来发展方向。",
+    cover_image: "https://images.unsplash.com/photo-1591115765373-5207764f72e7?w=800",
+    images: [],
+    start_date: new Date("2025-02-28T13:00:00").getTime(),
+    end_date: new Date("2025-02-28T18:00:00").getTime(),
+    location: {
+      name: "香港数码港",
+      address: "香港钢线湾",
+      latitude: 22.2644,
+      longitude: 114.1286
+    },
+    price: 299,
+    currency: "CNY",
+    tags: ["Salon"],
+    status: 1,
+    type: "offline"
+  }
+]
+
+// 插入活动数据
+await activitiesCollection.add(activities)
+
+// ============================================
+// 2. 插入嘉宾数据 (Guest Profiles)
+// ============================================
+const guestProfilesCollection = db.collection('guest_profiles')
+
+const guestProfiles = [
+  {
+    name: "李天明",
+    title: "AI 艺术家 & 导演",
+    bio: "前谷歌AI研究员，深耕AIGC数字影像",
+    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop",
+    type: "expert",
+    order: 100
+  },
+  {
+    name: "苏雅琴",
+    title: "独立开发者",
+    bio: "GitHub Star 15k+，专注AI工具链开发",
+    avatar: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=400&h=400&fit=crop",
+    type: "expert",
+    order: 95
+  },
+  {
+    name: "陈振华",
+    title: "中关村创业导师",
+    bio: "连续创业者，深耕硬科技领域20年",
+    avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop",
+    type: "expert",
+    order: 90
+  },
+  {
+    name: "Sarah Chen",
+    title: "交互设计师",
+    bio: "前Apple设计师，AI产品设计专家",
+    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&h=400&fit=crop",
+    type: "expert",
+    order: 85
+  },
+  {
+    name: "JOJO",
+    title: "全栈专家",
+    bio: "全栈开发者+设计师，垂类AI智能体专家",
+    avatar: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=400&h=400&fit=crop",
+    type: "expert",
+    order: 80
+  },
+  {
+    name: "阿强",
+    title: "架构师",
+    bio: "前阿里资深架构师，曾主导大规模AI基础设施建设",
+    avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&h=400&fit=crop",
+    type: "expert",
+    order: 75
+  },
+  {
+    name: "林静",
+    title: "运营专家",
+    bio: "负责上海地区活动组织与社群运营",
+    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&h=400&fit=crop",
+    type: "expert",
+    order: 70
+  },
+  {
+    name: "王小帅",
+    title: "技术博主",
+    bio: "技术社区活跃贡献者，专注于AI应用落地",
+    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=400&fit=crop",
+    type: "expert",
+    order: 65
+  }
+]
+
+await guestProfilesCollection.add(guestProfiles)
+
+// ============================================
+// 3. 插入产品数据 (Products - AI装备库)
+// ============================================
+const productsCollection = db.collection('products')
+
+const products = [
+  {
+    name: "ChatGPT Plus",
+    description: "OpenAI官方旗舰产品，最强大的对话AI",
+    cover_image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=400",
+    tags: ["Software"],
+    price: 20,
+    rating: "4.9⭐",
+    is_highlight: true,
+    order: 100
+  },
+  {
+    name: "Midjourney",
+    description: "顶级AI绘画工具，艺术创作者首选",
+    cover_image: "https://images.unsplash.com/photo-1547891654-e66ed7ebb968?w=400",
+    tags: ["Software"],
+    price: 30,
+    rating: "4.8⭐",
+    is_highlight: true,
+    order: 95
+  },
+  {
+    name: "Notion AI",
+    description: "智能笔记助手，提升工作效率",
+    cover_image: "https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?w=400",
+    tags: ["Software", "Plugin"],
+    price: 10,
+    rating: "4.7⭐",
+    is_highlight: false,
+    order: 90
+  },
+  {
+    name: "Copilot X",
+    description: "GitHub AI编程助手，代码效率翻倍",
+    cover_image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=400",
+    tags: ["Software", "Plugin"],
+    price: 10,
+    rating: "4.9⭐",
+    is_highlight: false,
+    order: 85
+  },
+  {
+    name: "Runway Gen-2",
+    description: "AI视频生成工具，创作者必备",
+    cover_image: "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=400",
+    tags: ["Software"],
+    price: 35,
+    rating: "New",
+    is_highlight: true,
+    order: 80
+  }
+]
+
+await productsCollection.add(products)
+
+// ============================================
+// 4. 插入课程数据 (Courses)
+// ============================================
+const coursesCollection = db.collection('courses')
+
+const courses = [
+  {
+    title: "AI绘画从入门到精通",
+    description: "Echo | 24节录播课",
+    cover_style: "mj-grad",
+    price_text: "会员免费",
+    price_type: "free",
+    price_value: 0,
+    action_text: "学习",
+    order: 100
+  },
+  {
+    title: "Agent开发实战训练营",
+    description: "Jack | 16节直播+实战",
+    cover_style: "sd-grad",
+    price_text: "200积分",
+    price_type: "points",
+    price_value: 200,
+    action_text: "兑换",
+    order: 95
+  },
+  {
+    title: "Prompt工程师养成计划",
+    description: "Linda | 12节录播+作业",
+    cover_style: "gpt-grad",
+    price_text: "¥299",
+    price_type: "cash",
+    price_value: 299,
+    action_text: "购买",
+    order: 90
+  },
+  {
+    title: "AI产品设计方法论",
+    description: "Sarah | 20节录播",
+    cover_style: "notion-grad",
+    price_text: "会员免费",
+    price_type: "free",
+    price_value: 0,
+    action_text: "学习",
+    order: 85
+  }
+]
+
+await coursesCollection.add(courses)
+
+// ============================================
+// 5. 插入合作伙伴数据 (Partners - 共建生态)
+// ============================================
+const partnersCollection = db.collection('partners')
+
+const partners = [
+  { name: "中关村创业大街", logo: "https://www.zgcstreet.com/static/images/logo.png", order: 100 },
+  { name: "OpenAI", logo: "https://upload.wikimedia.org/wikipedia/commons/4/4d/OpenAI_Logo.svg", order: 90 },
+  { name: "NVIDIA", logo: "https://upload.wikimedia.org/wikipedia/commons/2/21/Nvidia_logo.svg", order: 80 },
+  { name: "Microsoft", logo: "https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg", order: 70 },
+  { name: "Google", logo: "https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg", order: 60 },
+  { name: "Meta", logo: "https://upload.wikimedia.org/wikipedia/commons/7/7b/Meta_Platforms_Inc._logo.svg", order: 50 },
+  { name: "Apple", logo: "https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg", order: 40 },
+  { name: "Anthropic", logo: "https://upload.wikimedia.org/wikipedia/commons/c/c5/Anthropic_logo.svg", order: 35 },
+  { name: "Stability AI", logo: "https://upload.wikimedia.org/wikipedia/en/thumb/0/02/Stability_AI_logo.svg/1024px-Stability_AI_logo.svg.png", order: 30 },
+  { name: "Mistral AI", logo: "https://mistral.ai/images/logo.svg", order: 25 },
+  { name: "Hugging Face", logo: "https://huggingface.co/front/assets/huggingface_logo-noborder.svg", order: 20 },
+  { name: "Character.AI", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Character_AI_logo.svg/1024px-Character_AI_logo.svg.png", order: 15 },
+  { name: "Midjourney", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Midjourney_Emblem.svg/1024px-Midjourney_Emblem.svg.png", order: 10 }
+]
+
+await partnersCollection.add(partners)
+
+console.log("✅ 测试数据插入完成！")
+console.log("已插入:")
+console.log("- 6个活动")
+console.log("- 14个嘉宾/导师/团队成员")
+console.log("- 5个AI产品")
+console.log("- 4个课程")

@@ -63,21 +63,37 @@ export default {
 
 <style scoped>
 .gift-invite-card {
-  background: linear-gradient(135deg, #FFF0F5 0%, #F5F3FF 100%);
-  border: 2rpx solid #FBCFE8;
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.15) 0%, rgba(31, 17, 24, 0.6) 100%);
+  border: 1px solid rgba(236, 72, 153, 0.3);
   border-radius: 40rpx;
-  padding: 24rpx;
+  padding: 32rpx;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 16rpx 40rpx rgba(236, 72, 153, 0.08);
-  margin: 24rpx 40rpx;
+  box-shadow: 0 16rpx 40rpx rgba(0, 0, 0, 0.2);
+  margin: 32rpx 40rpx;
+  backdrop-filter: blur(10px);
+}
+
+/* 霓虹光效 */
+.gift-invite-card::before {
+  content: '';
+  position: absolute;
+  top: -20%;
+  right: -20%;
+  width: 300rpx;
+  height: 300rpx;
+  background: radial-gradient(circle, rgba(236, 72, 153, 0.3) 0%, transparent 70%);
+  filter: blur(40px);
+  pointer-events: none;
 }
 
 .gi-header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 16rpx;
+  margin-bottom: 24rpx;
+  position: relative;
+  z-index: 1;
 }
 
 .gi-text {
@@ -86,39 +102,42 @@ export default {
 
 .gi-icon {
   font-size: 40rpx;
-  background: #fff;
-  width: 68rpx;
-  height: 68rpx;
+  background: rgba(255, 255, 255, 0.1);
+  width: 72rpx;
+  height: 72rpx;
   border-radius: 20rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8rpx 20rpx rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   flex-shrink: 0;
 }
 
 .gi-title {
   font-size: 32rpx;
   font-weight: 800;
-  color: #831843;
-  margin-bottom: 8rpx;
+  color: #FBCFE8;
+  margin-bottom: 12rpx;
+  text-shadow: 0 0 10rpx rgba(236, 72, 153, 0.3);
 }
 
 .gi-sub {
   font-size: 24rpx;
-  color: #BE185D;
+  color: rgba(255, 255, 255, 0.7);
   line-height: 1.4;
-  opacity: 0.9;
 }
 
 .gi-benefits {
-  background: rgba(255, 255, 255, 0.6);
+  background: rgba(0, 0, 0, 0.2);
   border-radius: 20rpx;
-  padding: 16rpx;
-  margin-bottom: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 24rpx;
   display: flex;
   flex-direction: column;
-  gap: 8rpx;
+  gap: 16rpx;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  position: relative;
+  z-index: 1;
 }
 
 .gb-item {
@@ -126,30 +145,33 @@ export default {
   align-items: center;
   gap: 16rpx;
   font-size: 24rpx;
-  color: #9D174D;
-  font-weight: 600;
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 500;
 }
 
 .gb-check {
   color: #EC4899;
   font-weight: 800;
+  text-shadow: 0 0 10rpx rgba(236, 72, 153, 0.5);
 }
 
 .btn-gift-action {
   width: 100%;
-  background: #1F2937;
+  background: #EC4899;
   color: #fff;
-  padding: 14rpx;
-  border-radius: 20rpx;
+  padding: 20rpx;
+  border-radius: 24rpx;
   border: none;
-  font-size: 24rpx;
+  font-size: 26rpx;
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10rpx;
-  box-shadow: 0 8rpx 30rpx rgba(31, 41, 55, 0.2);
+  box-shadow: 0 8rpx 30rpx rgba(236, 72, 153, 0.3);
   transition: all 0.2s;
+  position: relative;
+  z-index: 1;
 }
 
 .btn-gift-action::after {
@@ -158,9 +180,10 @@ export default {
 
 .btn-gift-action[disabled] {
   opacity: 0.7;
+  background: #9D174D;
 }
 
 .btn-gift-action text {
-  color: #FCD34D;
+  color: #FDE047;
 }
 </style>

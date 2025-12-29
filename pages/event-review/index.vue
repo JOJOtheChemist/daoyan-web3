@@ -1,18 +1,18 @@
 <template>
 	<view class="page-wrapper">
 		<!-- Hero 头部 -->
-		<EventHero />
+		<event-hero />
 		
 		<!-- 内容层 -->
 		<view class="content-layer">
 			<!-- 活动信息卡片 -->
-			<EventInfo />
+			<event-info />
 			
 			<!-- 嘉宾卡片 -->
-			<SpeakerScroll />
+			<speaker-scroll />
 			
 			<!-- 照片回顾 -->
-			<PhotoReview 
+			<photo-review 
 				:photos="photos"
 				:totalCount="124"
 				@view-all="onViewAllPhotos"
@@ -20,7 +20,7 @@
 			/>
 			
 			<!-- 成果与评价 -->
-			<CommentsSection 
+			<comments-section 
 				:satisfaction="98"
 				:outcomes="outcomes"
 				:comments="comments"
@@ -28,10 +28,10 @@
 			/>
 			
 			<!-- 报名情况 -->
-			<RegistrationStats />
+			<registration-stats />
 			
 			<!-- 活动详情 -->
-			<EventDetails />
+			<event-details />
 		</view>
 		
 		<!-- 底部悬浮栏 (已结束状态) -->
@@ -47,7 +47,7 @@
 		</view>
 		
 		<!-- 评价弹窗 -->
-		<ReviewModal 
+		<review-modal 
 			:visible="showReviewModal"
 			@close="closeReviewModal"
 			@submit="handleReviewSubmit"
@@ -56,14 +56,14 @@
 </template>
 
 <script>
-import EventHero from '@/components/event-detail/EventHero.vue'
-import EventInfo from '@/components/event-detail/EventInfo.vue'
-import SpeakerScroll from '@/components/event-detail/SpeakerScroll.vue'
-import RegistrationStats from '@/components/event-detail/RegistrationStats.vue'
-import EventDetails from '@/components/event-detail/EventDetails.vue'
-import PhotoReview from '@/components/event-review/PhotoReview.vue'
-import CommentsSection from '@/components/event-review/CommentsSection.vue'
-import ReviewModal from '@/components/event-review/ReviewModal.vue'
+import EventHero from '@/components/event-detail/event-hero.vue'
+import EventInfo from '@/components/event-detail/event-info.vue'
+import SpeakerScroll from '@/components/event-detail/speaker-scroll.vue'
+import RegistrationStats from '@/components/event-detail/registration-stats.vue'
+import EventDetails from '@/components/event-detail/event-details.vue'
+import PhotoReview from '@/components/event-review/photo-review.vue'
+import CommentsSection from '@/components/event-review/comments-section.vue'
+import ReviewModal from '@/components/event-review/review-modal.vue'
 
 export default {
 	components: {
@@ -156,7 +156,7 @@ export default {
 <style scoped>
 .page-wrapper {
 	min-height: 100vh;
-	background: #F6F3FF;
+	background: #050505;
 	padding-bottom: 240rpx;
 }
 
@@ -172,16 +172,16 @@ export default {
 	bottom: 48rpx;
 	left: 32rpx;
 	right: 32rpx;
-	background: rgba(255, 255, 255, 0.85);
+	background: rgba(18, 18, 18, 0.85);
 	backdrop-filter: blur(40rpx);
 	padding: 16rpx 16rpx 16rpx 40rpx;
 	border-radius: 198rpx;
-	box-shadow: 0 20rpx 80rpx rgba(0, 0, 0, 0.12);
+	box-shadow: 0 20rpx 80rpx rgba(0, 0, 0, 0.3);
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
 	z-index: 100;
-	border: 1px solid rgba(255, 255, 255, 0.6);
+	border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .dock-info {

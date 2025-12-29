@@ -58,17 +58,18 @@ export default {
 	width: 100%;
 	height: 440rpx;
 	border-radius: 48rpx;
-	background: #1F2937;
+	background: #121212;
 	position: relative;
 	overflow: hidden;
 	margin-bottom: 40rpx;
-	box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.1);
+	box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.4);
+	border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .cover-img {
 	width: 100%;
 	height: 100%;
-	opacity: 0.8;
+	opacity: 0.6;
 }
 
 .play-btn {
@@ -78,10 +79,10 @@ export default {
 	transform: translate(-50%, -50%);
 	width: 120rpx;
 	height: 120rpx;
-	background: rgba(255, 255, 255, 0.2);
+	background: rgba(255, 255, 255, 0.1);
 	backdrop-filter: blur(10px);
 	border-radius: 50%;
-	border: 2rpx solid rgba(255, 255, 255, 0.4);
+	border: 2rpx solid rgba(255, 255, 255, 0.2);
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -97,8 +98,8 @@ export default {
 	position: absolute;
 	top: 32rpx;
 	right: 32rpx;
-	background: #C4F82B;
-	color: #1F2937;
+	background: #CCFF00;
+	color: #121212;
 	font-size: 22rpx;
 	font-weight: 700;
 	padding: 8rpx 20rpx;
@@ -107,13 +108,14 @@ export default {
 
 .course-tag {
 	display: inline-block;
-	background: #E5E7EB;
-	color: #4B5563;
+	background: rgba(255, 255, 255, 0.1);
+	color: rgba(241, 241, 241, 0.8);
 	font-size: 22rpx;
 	font-weight: 600;
 	padding: 8rpx 16rpx;
 	border-radius: 12rpx;
 	margin-bottom: 24rpx;
+	border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .course-title {
@@ -121,11 +123,11 @@ export default {
 	font-weight: 800;
 	line-height: 1.3;
 	margin-bottom: 16rpx;
-	color: #1F2937;
+	color: #F1F1F1;
 }
 
 .course-subtitle {
 	font-size: 28rpx;
-	color: #6B7280;
+	color: rgba(241, 241, 241, 0.6);
 }
 </style>

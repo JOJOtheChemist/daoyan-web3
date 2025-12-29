@@ -15,6 +15,11 @@
 <style>
 	/*每个页面公共css */
 	
+	/* 全局 box-sizing */
+	view, scroll-view, text {
+		box-sizing: border-box;
+	}
+	
 	/* 全局隐藏滚动条 */
 	page {
 		-ms-overflow-style: none; /* IE 和 Edge */

@@ -119,27 +119,27 @@ export default {
 .sec-dot {
   width: 12rpx;
   height: 36rpx;
-  background: #C4F82B;
+  background: #CCFF00;
   border-radius: 8rpx;
 }
 
 .sec-title {
   font-size: 36rpx;
   font-weight: 800;
-  color: #1F2937;
+  color: #F1F1F1;
 }
 
 .showcase-card {
-  background: #FFFFFF;
+  background: #121212;
   border-radius: 48rpx;
   overflow: hidden;
-  box-shadow: 0 20rpx 60rpx rgba(0,0,0,0.03);
-  border: 1px solid #F3F4F6;
+  box-shadow: 0 20rpx 60rpx rgba(0,0,0,0.3);
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .showcase-visual {
   position: relative;
-  background: radial-gradient(circle at 10% 20%, #F3E8FF 0%, #F3F4F8 90%);
+  background: radial-gradient(circle at 10% 20%, #2D1B69 0%, #121212 90%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -149,11 +149,11 @@ export default {
 .floating-ui {
   width: 80%;
   height: 180rpx;
-  background: rgba(255,255,255,0.6);
+  background: rgba(255,255,255,0.05);
   backdrop-filter: blur(10px);
   border-radius: 32rpx;
-  border: 1px solid rgba(255,255,255,0.8);
-  box-shadow: 0 16rpx 40rpx rgba(108, 93, 211, 0.1);
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 16rpx 40rpx rgba(0, 0, 0, 0.4);
   display: flex;
   align-items: center;
   gap: 24rpx;
@@ -177,7 +177,7 @@ export default {
 
 .ui-line {
   height: 12rpx;
-  background: #E5E7EB;
+  background: rgba(255, 255, 255, 0.1);
   border-radius: 8rpx;
 }
 
@@ -209,7 +209,7 @@ export default {
   font-size: 28rpx;
   font-weight: 700;
   margin-bottom: 20rpx;
-  color: #1F2937;
+  color: #F1F1F1;
 }
 
 .feature-grid {
@@ -219,7 +219,7 @@ export default {
 }
 
 .feature-box {
-  background: #FFFFFF;
+  background: rgba(255, 255, 255, 0.03);
   border-radius: 32rpx;
   padding: 24rpx;
   display: flex;
@@ -228,25 +228,25 @@ export default {
   height: 160rpx;
   position: relative;
   overflow: hidden;
-  border: 1px solid transparent;
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .fb-purple {
-  background: linear-gradient(135deg, #FFFFFF 0%, #FAF5FF 100%);
-  border-color: #F3E8FF;
+  background: linear-gradient(135deg, rgba(108, 93, 211, 0.1) 0%, rgba(108, 93, 211, 0.05) 100%);
+  border-color: rgba(108, 93, 211, 0.2);
 }
 
 .fb-green {
-  background: linear-gradient(135deg, #FFFFFF 0%, #F7FEE7 100%);
-  border-color: #ECFCCB;
+  background: linear-gradient(135deg, rgba(204, 255, 0, 0.1) 0%, rgba(204, 255, 0, 0.05) 100%);
+  border-color: rgba(204, 255, 0, 0.2);
 }
 
 .fb-badge {
   position: absolute;
   top: 0;
   right: 0;
-  background: #C4F82B;
-  color: #1F2937;
+  background: #CCFF00;
+  color: #121212;
   font-size: 16rpx;
   font-weight: 700;
   padding: 4rpx 10rpx;
@@ -263,7 +263,7 @@ export default {
 .fb-title {
   font-size: 24rpx;
   font-weight: 800;
-  color: #1F2937;
+  color: #F1F1F1;
 }
 
 .fb-icon {
@@ -272,14 +272,14 @@ export default {
 
 .fb-sub {
   font-size: 20rpx;
-  color: #6B7280;
+  color: rgba(241, 241, 241, 0.6);
   line-height: 1.3;
 }
 
 .showcase-desc {
   display: block;
   font-size: 28rpx;
-  color: #4B5563;
+  color: rgba(241, 241, 241, 0.8);
   line-height: 1.6;
   text-align: justify;
 }
@@ -294,7 +294,7 @@ export default {
   left: -40rpx;
   right: -40rpx;
   height: 100rpx;
-  background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,0.95) 30%, rgba(255,255,255,1) 80%);
+  background: linear-gradient(to bottom, rgba(18, 18, 18, 0) 0%, rgba(18, 18, 18, 0.95) 30%, rgba(18, 18, 18, 1) 80%);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -309,12 +309,12 @@ export default {
 
 .toggle-text {
   font-size: 24rpx;
-  color: #6B7280;
+  color: rgba(241, 241, 241, 0.5);
   font-weight: 600;
 }
 
 .toggle-btn {
-  color: #6C5DD3;
+  color: #CCFF00;
   font-size: 32rpx;
   transition: transform 0.3s;
 }

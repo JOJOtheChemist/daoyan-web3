@@ -1,13 +1,28 @@
 <template>
   <view class="page">
+    <!-- Background Accents -->
+    <view class="bg-accents">
+      <view class="accent-dot dot-0"></view>
+      <view class="accent-dot dot-1"></view>
+      <view class="accent-dot dot-2"></view>
+      <view class="accent-dot dot-3"></view>
+    </view>
+    
     <!-- Back Button -->
     <view class="back-btn" @click="handleBack">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="19" y1="12" x2="5" y2="12"></line>
-        <polyline points="12 19 5 12 12 5"></polyline>
-      </svg>
+      <view class="back-arrow-circle">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </view>
     </view>
-    <view class="container">
+    <view class="loading-overlay" v-if="loading">
+      <view class="loader"></view>
+      <text class="loading-text">加载个人主页...</text>
+    </view>
+
+    <view class="container" v-else>
       <!-- 用户信息卡片区域 -->
       <view class="header-card">
         <UserProfileCard 
@@ -46,6 +61,7 @@
       <!-- 主理项目 -->
       <view class="section-title">主理项目 / Projects</view>
       <view class="project-list">
+        <view v-if="projects.length === 0" class="empty-tip">暂无主理项目</view>
         <ProjectCard 
           v-for="(project, index) in projects" 
           :key="index"
@@ -60,7 +76,7 @@
       <!-- 即将参加（复用profile组件） -->
       <view class="section-title">即将参加 / Upcoming</view>
       <view class="ticket-wrapper">
-        <scroll-view class="ticket-scroll" scroll-x :show-scrollbar="false">
+        <scroll-view class="ticket-scroll" scroll-x :show-scrollbar="false" v-if="upcomingTickets.length > 0">
           <view class="ticket-container">
             <UserTicketCard 
               v-for="(ticket, index) in upcomingTickets" 
@@ -70,21 +86,23 @@
             />
           </view>
         </scroll-view>
-        <view class="ticket-shadow-left"></view>
-        <view class="ticket-shadow-right"></view>
+        <view v-else class="empty-tip">暂无即将参加的活动</view>
       </view>
 
       <!-- 历史活动（复用profile组件） -->
       <view class="section-title" style="margin-top: 48rpx;">历史活动 / Past</view>
       <HistoryList 
+        v-if="historyList.length > 0"
         :historyList="historyList" 
         @review-click="handleReviewClick" 
         @photos-click="handlePhotosClick"
       />
+      <view v-else class="empty-tip">暂无历史活动记录</view>
 
       <!-- 心愿单（复用profile组件） -->
-      <view class="section-title">心愿单 & 收藏 / Wishlist</view>
-      <WishList :wishList="wishList" @wish-click="handleWishClick" />
+      <view class="section-title">喜欢的 AI 产品 / Favorites</view>
+      <WishList v-if="wishList.length > 0" :wishList="wishList" @wish-click="handleWishClick" />
+      <view v-else class="empty-tip">暂无喜欢的 AI 产品</view>
     </view>
 
     <!-- 底部悬浮栏 -->
@@ -125,6 +143,8 @@ export default {
   },
   data() {
     return {
+      id: '',
+      loading: true,
       isFollowed: false,
       isPro: false,
       giftLoading: false,
@@ -132,112 +152,131 @@ export default {
       dockMessage: '留言：希望能聊聊合作...',
       
       userInfo: {
-        avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Felix',
-        level: 'LV.5',
-        name: 'Alex.X',
-        badge: 'PRO',
-        bio: 'DreamCanvas 创始人 / Web3 建设者 👾',
-        tags: ['AI赛道', '连续创业者']
+        avatar: '',
+        level: 'LV.1',
+        name: '加载中...',
+        badge: '',
+        bio: '',
+        tags: []
       },
       
       sponsorInfo: {
         avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Sponsor',
-        name: '您的昵称'
+        name: '系统助手'
       },
       
-      contacts: [
-        { icon: '📧', label: 'alex@ai.com' },
-        { icon: '🌐', label: '个人站' },
-        { icon: '𝕏', label: 'Twitter' },
-        { icon: '📱', label: '小红书' },
-        { icon: '🎵', label: '抖音' },
-        { icon: '👾', label: 'GitHub' },
-        { icon: '💼', label: 'LinkedIn' }
-      ],
+      contacts: [],
       
       stats: [
-        { value: '12', label: '参与活动' },
-        { value: '8', label: '支持产品' },
-        { value: '142', label: '关注' },
-        { value: '8.9k', label: '粉丝' }
+        { value: '0', label: '参与活动' },
+        { value: '0', label: '支持产品' },
+        { value: '0', label: '关注' },
+        { value: '0', label: '粉丝' }
       ],
       
-      projects: [
-        {
-          id: '1',
-          name: 'DreamCanvas',
-          role: 'Founder',
-          description: '专为设计师打造的 AI 灵感生成工作台。',
-          iconBg: '#E0C3FC'
-        },
-        {
-          id: '2',
-          name: 'AI Talk FM',
-          role: '主理人',
-          description: '关注 AI 领域的播客频道，链接 10w+ 听众。',
-          iconBg: '#C4F82B'
-        }
-      ],
+      projects: [],
       
-      upcomingTickets: [
-        {
-          tag: 'WORKSHOP',
-          tagBg: '#E0C3FC',
-          tagColor: '#6C5DD3',
-          title: 'AI 艺术创作实战营',
-          time: '明日 14:00',
-          location: '上海 · M50 创意园 · Lab 3',
-          ticketId: '#897-A'
-        },
-        {
-          tag: 'CONFERENCE',
-          tagBg: '#FEF3C7',
-          tagColor: '#B45309',
-          title: 'Web3 开发者大会 2024',
-          time: '本周五 10:00',
-          location: '北京 · 国家会议中心 · Hall A',
-          ticketId: '#756-B'
-        },
-        {
-          tag: 'MEETUP',
-          tagBg: '#D1FAE5',
-          tagColor: '#059669',
-          title: '创业者之夜',
-          time: '下周一 19:00',
-          location: '深圳 · 科技园 · 创新空间',
-          ticketId: '#623-C'
-        }
-      ],
+      upcomingTickets: [],
       
-      historyList: [
-        {
-          day: '15',
-          month: 'Nov',
-          tag: '社交',
-          title: '未来派对 Night',
-          location: '上海 · 外滩艺术中心',
-          reviewed: true
-        },
-        {
-          day: '20',
-          month: 'Oct',
-          tag: '线下',
-          title: 'Web3 共建大会',
-          location: '北京 · 国家会议中心',
-          reviewed: true
-        }
-      ],
+      // 修改为 Night 风格的 historyList 默认结构，确保 display 正常
+      historyList: [],
       
-      wishList: [
-        { icon: '🤖', name: 'ChatGPT+', category: 'AI 软件' },
-        { icon: '🎨', name: 'Midjourney', category: 'AI 软件' },
-        { icon: '🐰', name: 'Rabbit R1', category: 'AI 硬件' },
-        { icon: '🧠', name: 'Claude AI', category: 'AI 软件' },
-        { icon: '📍', name: 'AI Pin', category: 'AI 硬件' }
-      ]
+      wishList: []
+    }
+  },
+  onLoad(options) {
+    if (options.id) {
+      this.id = options.id;
+      this.fetchGuestProfile();
+    } else {
+      uni.showToast({ title: '参数错误', icon: 'none' });
+      setTimeout(() => uni.navigateBack(), 1500);
     }
   },
   methods: {
+    async fetchGuestProfile() {
+      this.loading = true;
+      try {
+        const appMain = uniCloud.importObject('app-main');
+        const res = await appMain.getGuestProfile({ id: this.id });
+        
+        if (res.code === 0) {
+          const data = res.data;
+          this.userInfo = {
+            avatar: data.avatar,
+            level: 'LV.' + (Math.floor(Math.random() * 5) + 3),
+            name: data.name,
+            badge: data.type === 'expert' ? 'PRO' : 'VIP',
+            bio: data.bio || '暂无简介',
+            tags: data.tags || (data.type === 'expert' ? ['AI赛道', '行业专家'] : ['AI爱好者'])
+          };
+
+          // 默认联系方式
+          this.contacts = [
+            { icon: '📧', label: 'contact@zgc.ai' },
+            { icon: '🌐', label: '个人主页' }
+          ];
+
+          // 映射项目
+          if (data.projects) {
+            this.projects = data.projects.map(p => ({
+              id: p._id,
+              name: p.name,
+              role: '创始人',
+              description: p.description,
+              iconBg: '#' + Math.floor(Math.random()*16777215).toString(16)
+            }));
+          }
+
+          // 映射即将参加的活动
+          if (data.upcoming_activities) {
+            this.upcomingTickets = data.upcoming_activities.map(a => ({
+              title: a.title,
+              date: new Date(a.start_date).toLocaleDateString(),
+              location: a.location || '线上',
+              cover: a.cover_image,
+              status: 'upcoming'
+            }))
+          }
+
+          // 映射历史活动
+          if (data.past_activities) {
+            this.historyList = data.past_activities.map(a => ({
+              id: a._id,
+              title: a.title,
+              date: new Date(a.start_date).toLocaleDateString(),
+              image: a.cover_image,
+              status: '已结束'
+            }))
+          }
+
+          // 映射喜欢的 AI 产品
+          if (data.liked_products) {
+            this.wishList = data.liked_products.map(p => ({
+              id: p._id,
+              name: p.name,
+              image: p.cover_image,
+              price: p.price ? `$${p.price}` : 'Free'
+            }))
+          }
+
+          // 随机一些统计数据
+          this.stats = [
+            { value: (data.past_activities ? data.past_activities.length : 0) + (data.upcoming_activities ? data.upcoming_activities.length : 0), label: '参与活动' },
+            { value: data.projects ? data.projects.length : 0, label: '支持产品' },
+            { value: Math.floor(Math.random() * 500) + 100, label: '关注' },
+            { value: (Math.random() * 10).toFixed(1) + 'k', label: '粉丝' }
+          ];
+        } else {
+          uni.showToast({ title: res.message, icon: 'none' });
+        }
+      } catch (e) {
+        console.error('Fetch Guest Profile Error:', e);
+        uni.showToast({ title: '加载失败', icon: 'none' });
+      } finally {
+        this.loading = false;
+      }
+    },
     handleBack() {
       uni.navigateBack()
     },
@@ -331,48 +370,120 @@ export default {
 
 <style scoped>
 page {
-  background: #F3F4F8;
+  background: #050505;
 }
 
 .page {
   min-height: 100vh;
-  background: #F3F4F8;
+  background: #050505;
   padding-bottom: 200rpx;
   position: relative;
+  overflow-x: hidden;
+}
+
+/* Background Accents */
+.bg-accents {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.accent-dot {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.3;
+}
+
+.dot-0 {
+  width: 600rpx;
+  height: 600rpx;
+  background: #6C5DD3;
+  top: -100rpx;
+  left: -200rpx;
+  opacity: 0.2;
+}
+
+.dot-1 {
+  width: 500rpx;
+  height: 500rpx;
+  background: #CCFF00;
+  top: -50rpx;
+  right: -100rpx;
+  opacity: 0.15;
+}
+
+.dot-2 {
+  width: 600rpx;
+  height: 600rpx;
+  background: #FF2E93;
+  top: 40%;
+  left: -200rpx;
+  opacity: 0.15;
+}
+
+.dot-3 {
+  width: 450rpx;
+  height: 450rpx;
+  background: #00F0FF;
+  bottom: 10%;
+  right: -100rpx;
+  opacity: 0.15;
 }
 
 .back-btn {
   position: fixed;
   top: 60rpx;
   left: 40rpx;
-  width: 60rpx;
-  height: 60rpx;
+  z-index: 1000;
+}
+
+.back-arrow-circle {
+  width: 72rpx;
+  height: 72rpx;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  transition: all 0.2s;
+}
+
+.back-arrow-circle:active {
+  transform: scale(0.95);
+  background: rgba(255, 255, 255, 0.2);
 }
 
 .container {
   max-width: 960rpx;
   margin: 0 auto;
   padding: 40rpx;
+  position: relative;
+  z-index: 1;
 }
 
 .header-card {
-  background: #fff;
+  background: rgba(18, 18, 18, 0.6);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 48rpx;
   padding: 0;
   margin-top: 120rpx;
   margin-bottom: 40rpx;
-  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.03);
+  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.4);
   overflow: hidden;
 }
 
 .section-title {
   font-size: 28rpx;
   font-weight: 800;
-  color: #9CA3AF;
+  color: rgba(255, 255, 255, 0.8);
   margin-bottom: 24rpx;
   display: flex;
   justify-content: space-between;
@@ -383,6 +494,13 @@ page {
   flex-direction: column;
   gap: 32rpx;
   margin-bottom: 60rpx;
+}
+
+.empty-tip {
+  text-align: center;
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.4);
+  padding: 40rpx 0;
 }
 
 .ticket-wrapper {
@@ -402,25 +520,40 @@ page {
   gap: 20rpx;
 }
 
-.ticket-shadow-left {
-  position: absolute;
-  left: 0;
+.loading-overlay {
+  position: fixed;
   top: 0;
-  bottom: 32rpx;
-  width: 60rpx;
-  background: linear-gradient(to right, rgba(243, 244, 248, 1), rgba(243, 244, 248, 0));
-  pointer-events: none;
-  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  background: #050505;
 }
 
-.ticket-shadow-right {
-  position: absolute;
-  right: 0;
-  top: 0;
-  bottom: 32rpx;
+.loader {
   width: 60rpx;
-  background: linear-gradient(to left, rgba(243, 244, 248, 1), rgba(243, 244, 248, 0));
-  pointer-events: none;
-  z-index: 1;
+  height: 60rpx;
+  border: 4rpx solid rgba(108, 93, 211, 0.1);
+  border-top-color: #6C5DD3;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 30rpx;
+}
+
+
+.loading-text {
+  font-size: 26rpx;
+  color: #6C5DD3;
+  opacity: 0.8;
+  letter-spacing: 2rpx;
+  font-weight: 600;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 </style>

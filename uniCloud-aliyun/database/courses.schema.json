@@ -1,0 +1,77 @@
+{
+    "bsonType": "object",
+    "required": [
+        "title",
+        "price_type"
+    ],
+    "permission": {
+        "read": true,
+        "create": true,
+        "update": true,
+        "delete": true
+    },
+    "properties": {
+        "_id": {
+            "description": "课程ID"
+        },
+        "title": {
+            "bsonType": "string",
+            "title": "课程标题",
+            "label": "标题"
+        },
+        "description": {
+            "bsonType": "string",
+            "title": "课程简介",
+            "description": "如 'Echo | 24节录播'",
+            "label": "简介"
+        },
+        "cover_style": {
+            "bsonType": "string",
+            "title": "封面样式",
+            "description": "CSS类名或渐变配置",
+            "label": "封面样式"
+        },
+        "price_text": {
+            "bsonType": "string",
+            "title": "价格文案",
+            "description": "如 '会员免费'、'200积分'",
+            "label": "价格文案"
+        },
+        "price_type": {
+            "bsonType": "string",
+            "title": "价格类型",
+            "label": "价格类型",
+            "enum": [
+                "free",
+                "points",
+                "cash"
+            ]
+        },
+        "price_value": {
+            "bsonType": "number",
+            "title": "价格数值",
+            "label": "价格",
+            "defaultValue": 0
+        },
+        "action_text": {
+            "bsonType": "string",
+            "title": "按钮文案",
+            "description": "如 '学习'、'兑换'",
+            "label": "按钮文案",
+            "defaultValue": "学习"
+        },
+        "order": {
+            "bsonType": "int",
+            "title": "排序权重",
+            "label": "排序",
+            "defaultValue": 0
+        },
+        "created_at": {
+            "bsonType": "timestamp",
+            "title": "创建时间",
+            "forceDefaultValue": {
+                "$env": "now"
+            }
+        }
+    }
+}

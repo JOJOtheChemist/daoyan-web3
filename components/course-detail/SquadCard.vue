@@ -48,7 +48,7 @@ export default {
 
 <style scoped>
 .squad-card {
-	background: linear-gradient(90deg, #1F2937 0%, #374151 100%);
+	background: linear-gradient(90deg, #1E1E1E 0%, #121212 100%);
 	color: #FFFFFF;
 	padding: 32rpx;
 	border-radius: 40rpx;
@@ -56,7 +56,8 @@ export default {
 	justify-content: space-between;
 	align-items: center;
 	margin-bottom: 32rpx;
-	box-shadow: 0 16rpx 40rpx rgba(31, 41, 55, 0.15);
+	box-shadow: 0 16rpx 40rpx rgba(0, 0, 0, 0.4);
+	border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .squad-left {
@@ -70,7 +71,7 @@ export default {
 .squad-title {
 	font-size: 26rpx;
 	font-weight: 700;
-	color: #C4F82B;
+	color: #CCFF00;
 }
 
 .squad-desc {
@@ -94,19 +95,20 @@ export default {
 	width: 56rpx;
 	height: 56rpx;
 	border-radius: 50%;
-	border: 4rpx solid #374151;
+	border: 4rpx solid #121212;
 	margin-left: -20rpx;
 }
 
 .btn-join {
-	background: #FFFFFF;
-	color: #1F2937;
+	background: #CCFF00;
+	color: #121212;
 	border: none;
 	padding: 12rpx 24rpx;
 	border-radius: 99rpx;
 	font-size: 22rpx;
 	font-weight: 700;
 	white-space: nowrap;
+	box-shadow: 0 8rpx 20rpx rgba(204, 255, 0, 0.1);
 }
 
 .btn-join::after {

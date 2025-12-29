@@ -78,8 +78,7 @@ export default {
 
 <style scoped>
 .user-profile-card {
-  background: #fff;
-  border-radius: 48rpx 48rpx 0 0;
+  background: transparent;
   padding: 48rpx 40rpx 32rpx 40rpx;
   position: relative;
 }
@@ -96,24 +95,30 @@ export default {
 }
 
 .qr-icon-box {
-  width: 100rpx;
-  height: 100rpx;
-  background: #F3F4F6;
-  border-radius: 20rpx;
+  width: 88rpx;
+  height: 88rpx;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: all 0.2s;
 }
 
+.qr-icon-box:active {
+  transform: scale(0.95);
+  background: rgba(255, 255, 255, 0.12);
+}
+
 .qr-icon {
-  font-size: 48rpx;
-  color: rgba(31, 41, 55, 0.45);
+  font-size: 40rpx;
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .qr-text {
   font-size: 18rpx;
-  color: #9CA3AF;
+  color: rgba(255, 255, 255, 0.4);
   font-weight: 600;
 }
 
@@ -121,7 +126,7 @@ export default {
   display: flex;
   gap: 24rpx;
   align-items: flex-start;
-  margin-bottom: 24rpx;
+  margin-bottom: 32rpx;
   padding-right: 120rpx;
 }
 
@@ -134,8 +139,8 @@ export default {
   width: 120rpx;
   height: 120rpx;
   border-radius: 50%;
-  border: 4rpx solid #fff;
-  box-shadow: 0 8rpx 30rpx rgba(0, 0, 0, 0.1);
+  border: 4rpx solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8rpx 30rpx rgba(0, 0, 0, 0.3);
 }
 
 .pro-badge {
@@ -148,7 +153,7 @@ export default {
   font-weight: 800;
   padding: 3rpx 12rpx;
   border-radius: 198rpx;
-  border: 3rpx solid #fff;
+  border: 3rpx solid #1E1E1E;
 }
 
 .v-info {
@@ -159,17 +164,19 @@ export default {
 .v-name {
   font-size: 38rpx;
   font-weight: 800;
-  color: #1F2937;
+  color: #fff;
   margin-bottom: 8rpx;
   display: flex;
   align-items: center;
   gap: 10rpx;
   flex-wrap: wrap;
+  text-shadow: 0 2rpx 10rpx rgba(0,0,0,0.5);
 }
 
 .v-badge {
-  background: #E0E7FF;
-  color: #4F46E5;
+  background: rgba(108, 93, 211, 0.2);
+  color: #A78BFA;
+  border: 1px solid rgba(108, 93, 211, 0.3);
   font-size: 20rpx;
   padding: 4rpx 12rpx;
   border-radius: 8rpx;
@@ -178,9 +185,9 @@ export default {
 
 .v-bio {
   font-size: 24rpx;
-  color: #6B7280;
+  color: rgba(255, 255, 255, 0.6);
   line-height: 1.5;
-  margin-bottom: 16rpx;
+  margin-bottom: 20rpx;
 }
 
 .v-tags {
@@ -191,10 +198,11 @@ export default {
 
 .v-tag {
   font-size: 20rpx;
-  background: #F3F4F6;
-  color: #4B5563;
-  padding: 4rpx 16rpx;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.7);
+  padding: 6rpx 16rpx;
   border-radius: 12rpx;
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .v-actions {
@@ -205,9 +213,9 @@ export default {
 
 .btn-v {
   flex: 1;
-  padding: 10rpx 0;
+  padding: 18rpx 0;
   border-radius: 16rpx;
-  font-size: 24rpx;
+  font-size: 26rpx;
   font-weight: 700;
   border: none;
   display: flex;
@@ -222,17 +230,23 @@ export default {
 }
 
 .btn-follow-main {
-  background: #1F2937;
-  color: #C4F82B;
+  background: #C4F82B;
+  color: #000;
 }
 
 .btn-followed {
-  background: #374151;
-  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .btn-chat {
-  background: #F3F4F6;
-  color: #1F2937;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn-v:active {
+  transform: scale(0.98);
 }
 </style>
