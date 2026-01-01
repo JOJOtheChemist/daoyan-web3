@@ -1,15 +1,21 @@
 <template>
 	<view class="page-wrapper">
+		<view class="fixed-bg">
+			<view class="bg-orb bg-orb-1"></view>
+			<view class="bg-orb bg-orb-2"></view>
+			<view class="bg-orb bg-orb-3"></view>
+		</view>
+		
 		<!-- Hero 头部 -->
-		<event-hero />
+		<event-hero :activity="activity" />
 		
 		<!-- 内容层 -->
 		<view class="content-layer">
 			<!-- 活动信息卡片 -->
-			<event-info />
+			<event-info :activity="activity" />
 			
 			<!-- 嘉宾卡片 -->
-			<speaker-scroll />
+			<night-past-guests :guests="activity && activity.speaker_details ? activity.speaker_details : []" :loading="loading" />
 			
 			<!-- 照片回顾 -->
 			<photo-review 
@@ -58,7 +64,7 @@
 <script>
 import EventHero from '@/components/event-detail/event-hero.vue'
 import EventInfo from '@/components/event-detail/event-info.vue'
-import SpeakerScroll from '@/components/event-detail/speaker-scroll.vue'
+import NightPastGuests from '@/components/night/night-past-guests.vue'
 import RegistrationStats from '@/components/event-detail/registration-stats.vue'
 import EventDetails from '@/components/event-detail/event-details.vue'
 import PhotoReview from '@/components/event-review/photo-review.vue'
@@ -69,7 +75,7 @@ export default {
 	components: {
 		EventHero,
 		EventInfo,
-		SpeakerScroll,
+		NightPastGuests,
 		RegistrationStats,
 		EventDetails,
 		PhotoReview,
@@ -78,21 +84,10 @@ export default {
 	},
 	data() {
 		return {
+			activity: null,
 			showReviewModal: false,
-			photos: [
-				{
-					url: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80',
-					isVideo: false
-				},
-				{
-					url: 'https://images.unsplash.com/photo-1544531586-fde5298cdd40?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
-					isVideo: true
-				},
-				{
-					url: 'https://images.unsplash.com/photo-1511578314322-379afb476865?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
-					isVideo: false
-				}
-			],
+			loading: true,
+			photos: [], // Will be empty until we implement real photos
 			outcomes: {
 				partnerships: 36,
 				connections: 150,
@@ -114,7 +109,30 @@ export default {
 			]
 		}
 	},
+	onLoad(options) {
+		if (options.id) {
+			this.fetchActivityDetail(options.id)
+		}
+	},
 	methods: {
+		async fetchActivityDetail(id) {
+			this.loading = true
+			try {
+				const appMain = uniCloud.importObject('app-main')
+				const res = await appMain.getActivityDetail({ id })
+				if (res.code === 0) {
+					this.activity = res.data
+					// If activity has gallery photos, map them here
+					// this.photos = this.activity.gallery || [] 
+				} else {
+					uni.showToast({ title: '加载失败', icon: 'none' })
+				}
+			} catch (e) {
+				console.error(e)
+			} finally {
+				this.loading = false
+			}
+		},
 		onBack() {
 			uni.navigateBack()
 		},
@@ -158,6 +176,54 @@ export default {
 	min-height: 100vh;
 	background: #050505;
 	padding-bottom: 240rpx;
+	position: relative;
+}
+
+.fixed-bg {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 0;
+	pointer-events: none;
+	overflow: hidden;
+}
+
+.bg-orb {
+	position: absolute;
+	width: 600rpx;
+	height: 600rpx;
+	border-radius: 50%;
+	filter: blur(150rpx);
+	opacity: 0.15;
+}
+
+.bg-orb-1 {
+	background: #D4FF00;
+	top: 10%;
+	right: -250rpx;
+	animation: float 18s infinite ease-in-out;
+}
+
+.bg-orb-2 {
+	background: #3A41C6;
+	top: 50%;
+	left: -300rpx;
+	animation: float 25s infinite ease-in-out reverse;
+}
+
+.bg-orb-3 {
+	background: #D4FF00;
+	bottom: 5%;
+	right: -200rpx;
+	opacity: 0.12;
+	animation: float 20s infinite ease-in-out;
+}
+
+@keyframes float {
+	0%, 100% { transform: translate(0, 0); }
+	50% { transform: translate(60rpx, -40rpx); }
 }
 
 .content-layer {
