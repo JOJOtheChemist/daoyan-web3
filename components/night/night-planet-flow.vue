@@ -7,38 +7,54 @@
 			@toggle-layout="isSingle = !isSingle"
 		/>
 		
-		<!-- Double Column Masonry -->
-		<night-planet-flow-masonry v-if="!isSingle">
-			<template slot="col-0">
-				<view v-for="(item, index) in leftColumnItems" :key="item.id">
-					<night-planet-flow-card-event v-if="item.type === 'event' || item.type === 'course'" :item="item" />
-					<night-planet-flow-card-review v-if="item.type === 'review'" :item="item" />
-				</view>
-			</template>
-			<template slot="col-1">
-				<view v-for="(item, index) in rightColumnItems" :key="item.id">
-					<night-planet-flow-card-event v-if="item.type === 'event' || item.type === 'course'" :item="item" />
-					<night-planet-flow-card-review v-if="item.type === 'review'" :item="item" />
-				</view>
-			</template>
-		</night-planet-flow-masonry>
-
-		<!-- Single Column List -->
-		<view class="single-column-list" v-else>
-			<view v-for="(item, index) in items" :key="item.id">
-				<night-planet-flow-card-event v-if="item.type === 'event' || item.type === 'course'" :item="item" :is-large="true" />
-				<night-planet-flow-card-review v-if="item.type === 'review'" :item="item" :is-large="true" />
-			</view>
+		<!-- Guest Pool (activeTab 4) -->
+		<template v-if="activeTab === 4">
+			<!-- Multi-column grid -->
+			<night-guest-grid v-if="!isSingle" :guests="guestList" :loading="guestLoading" />
+			<!-- Single-column list -->
+			<night-guest-list v-else :guests="guestList" :loading="guestLoading" />
+		</template>
+		
+		<!-- BP Pool (activeTab 3) - Placeholder -->
+		<view v-else-if="activeTab === 3" class="placeholder-view">
+			<text class="placeholder-text">BP库 即将上线</text>
 		</view>
 		
-		<view class="loading-more">
-			<view class="dot-spin">
-				<view class="dot"></view>
-				<view class="dot"></view>
-				<view class="dot"></view>
+		<!-- Original content for tabs 0-2 -->
+		<template v-else>
+			<!-- Double Column Masonry -->
+			<night-planet-flow-masonry v-if="!isSingle">
+				<template slot="col-0">
+					<view v-for="(item, index) in leftColumnItems" :key="item.id">
+						<night-planet-flow-card-event v-if="item.type === 'event' || item.type === 'course'" :item="item" />
+						<night-planet-flow-card-review v-if="item.type === 'review'" :item="item" />
+					</view>
+				</template>
+				<template slot="col-1">
+					<view v-for="(item, index) in rightColumnItems" :key="item.id">
+						<night-planet-flow-card-event v-if="item.type === 'event' || item.type === 'course'" :item="item" />
+						<night-planet-flow-card-review v-if="item.type === 'review'" :item="item" />
+					</view>
+				</template>
+			</night-planet-flow-masonry>
+
+			<!-- Single Column List -->
+			<view class="single-column-list" v-else>
+				<view v-for="(item, index) in items" :key="item.id">
+					<night-planet-flow-card-event v-if="item.type === 'event' || item.type === 'course'" :item="item" :is-large="true" />
+					<night-planet-flow-card-review v-if="item.type === 'review'" :item="item" :is-large="true" />
+				</view>
 			</view>
-			<text class="loading-text">加载更多星球动态...</text>
-		</view>
+			
+			<view class="loading-more">
+				<view class="dot-spin">
+					<view class="dot"></view>
+					<view class="dot"></view>
+					<view class="dot"></view>
+				</view>
+				<text class="loading-text">加载更多星球动态...</text>
+			</view>
+		</template>
 	</view>
 </template>
 
@@ -47,6 +63,8 @@ import NightPlanetFlowHeader from '@/components/night/night-planet-flow-header.v
 import NightPlanetFlowMasonry from '@/components/night/night-planet-flow-masonry.vue'
 import NightPlanetFlowCardEvent from '@/components/night/night-planet-flow-card-event.vue'
 import NightPlanetFlowCardReview from '@/components/night/night-planet-flow-card-review.vue'
+import NightGuestGrid from '@/components/night/night-guest-grid.vue'
+import NightGuestList from '@/components/night/night-guest-list.vue'
 
 export default {
 	name: 'NightPlanetFlow',
@@ -54,13 +72,24 @@ export default {
 		NightPlanetFlowHeader,
 		NightPlanetFlowMasonry,
 		NightPlanetFlowCardEvent,
-		NightPlanetFlowCardReview
+		NightPlanetFlowCardReview,
+		NightGuestGrid,
+		NightGuestList
 	},
 	data() {
 		return {
 			activeTab: 0,
 			isSingle: false,
-			items: []
+			items: [],
+			guestList: [],
+			guestLoading: false
+		}
+	},
+	watch: {
+		activeTab(newTab) {
+			if (newTab === 4 && this.guestList.length === 0) {
+				this.loadGuests()
+			}
 		}
 	},
 	created() {
@@ -142,6 +171,22 @@ export default {
 			} catch (e) {
 				console.error('Failed to load planet flow data:', e)
 			}
+		},
+		async loadGuests() {
+			this.guestLoading = true
+			try {
+				const db = uniCloud.database()
+				const res = await db.collection('guest_profiles')
+					.limit(50)
+					.get()
+				
+				this.guestList = res.result.data
+				console.log('Loaded guests:', this.guestList.length)
+			} catch (e) {
+				console.error('Failed to load guests:', e)
+			} finally {
+				this.guestLoading = false
+			}
 		}
 	},
 	computed: {
@@ -208,4 +253,19 @@ export default {
 @keyframes bounce {
 	to { transform: translateY(-6px); }
 }
+
+.placeholder-view {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 400px;
+	padding: 60px 20px;
+}
+
+.placeholder-text {
+	font-size: 16px;
+	color: #64748b;
+	font-weight: 600;
+}
+
 </style>

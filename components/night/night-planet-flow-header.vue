@@ -41,7 +41,7 @@
 				:class="{ active: activeTab === index }"
 				@click="$emit('update:activeTab', index)"
 			>
-				<text class="tab-text">{{ tab.name }} {{ tab.icon }}</text>
+				<text class="tab-text">{{ tab.name }}</text>
 				<view class="active-indicator" v-if="activeTab === index"></view>
 			</view>
 		</view>
@@ -66,9 +66,11 @@ export default {
 		return {
 			statusBarHeight: sys.statusBarHeight + 20, 
 			tabs: [
-				{ name: '推荐', icon: '🔥' },
-				{ name: '最新', icon: '✨' },
-				{ name: '口碑', icon: '💬' }
+				{ name: '推荐' },
+				{ name: '最新' },
+				{ name: '口碑' },
+				{ name: 'BP库' },
+				{ name: '嘉宾池' }
 			]
 		}
 	}

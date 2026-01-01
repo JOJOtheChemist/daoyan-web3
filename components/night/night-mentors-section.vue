@@ -33,7 +33,7 @@
 						</view>
 						<view class="mentor-quote">
 							<text class="quote-mark start">“</text>
-							<text class="quote-text">{{ item.bio }}</text>
+							<text class="quote-text">{{ item.quote || item.bio }}</text>
 							<text class="quote-mark end">”</text>
 						</view>
 					</view>
