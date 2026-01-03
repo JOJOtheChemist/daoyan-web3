@@ -1,31 +1,34 @@
 <template>
 	<view class="card" v-if="activity">
-		<view class="tag-row">
+		<view class="tag-row" v-if="activity.tags && activity.tags.length > 0">
 			<text v-for="(tag, index) in activity.tags" :key="index" 
 				class="tag" :class="index === 0 ? 'tag-primary' : 'tag-outline'">
 				{{ tag }}
 			</text>
 		</view>
 		
-		<text class="title">{{ activity.title }}</text>
+		<text class="title">{{ activity.title || '活动详情' }}</text>
 		
 		<view class="info-grid">
 			<view class="info-box">
 				<text class="info-label">活动时间</text>
-				<text class="info-val">
-					{{ formatDate(activity.start_date) }} 
-					<text class="info-time">{{ formatTime(activity.start_date, activity.end_date) }}</text>
+				<text class="info-val" v-if="activity.start_date">
+					{{ formatDate(activity.start_date) }} <text class="info-time">{{ formatTime(activity.start_date, activity.end_date) }}</text>
 				</text>
+				<text class="info-val" v-else>时间待定</text>
 			</view>
 			<view class="info-box" v-if="activity.location">
-				<text class="info-label">{{ activity.location.name || '报名点' }}</text>
-				<text class="info-val">{{ activity.location.address || '地点详情' }}</text>
+				<text class="info-label">活动地点</text>
+				<text class="info-val">{{ activity.location.address || activity.location.name || '地点待定' }}</text>
 			</view>
 		</view>
 
 		<view class="stamp-overlay" v-if="activity.status === 3">
 			<text class="stamp-text">已结束</text>
 		</view>
+	</view>
+	<view class="card loading-card" v-else>
+		<text>正在获取活动信息...</text>
 	</view>
 </template>
 

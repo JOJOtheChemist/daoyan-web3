@@ -1,14 +1,19 @@
 <template>
 	<view class="night-comments-wrapper">
 		<view class="comment-bubbles">
-			<view 
-				v-for="(comment, index) in comments" 
-				:key="index" 
-				class="bubble" 
-				:style="{ animationDelay: (index * 0.4) + 's' }"
-			>
-				<image :src="comment.avatar" class="bubble-img"></image>
-				<text class="bubble-text">{{ comment.text }}</text>
+			<template v-if="comments && comments.length > 0">
+				<view 
+					v-for="(comment, index) in comments" 
+					:key="index" 
+					class="bubble" 
+					:style="{ animationDelay: (index * 0.4) + 's' }"
+				>
+					<image :src="comment.avatar" class="bubble-img"></image>
+					<text class="bubble-text">{{ comment.text }}</text>
+				</view>
+			</template>
+			<view v-else class="bubble placeholder-bubble">
+				<text class="bubble-text">🖋️ 暂无动态，快来分享你的参会感受</text>
 			</view>
 		</view>
 	</view>
@@ -17,18 +22,10 @@
 <script>
 	export default {
 		name: 'NightComments',
-		data() {
-			return {
-				comments: [
-					{ avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=1', text: 'Alex: 昨晚的电音派对太顶了！' },
-					{ avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=2', text: 'Sam: 上海场什么时候再开一局？' },
-					{ avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=3', text: 'Luna: 终于拿到了限定周边，开心！' },
-					{ avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=4', text: 'Mike: 感觉这次的氛围比上次还要好。' },
-					{ avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=5', text: 'Sarah: 认识了很多志同道合的朋友。' },
-					{ avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=6', text: 'David: 这种沉浸式体验真的很棒！' },
-					{ avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=7', text: 'Emma: 活动现场的光影效果绝了。' },
-					{ avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=8', text: 'Ryan: 积分兑换门票真的划算。' }
-				]
+		props: {
+			comments: {
+				type: Array,
+				default: () => []
 			}
 		}
 	}
@@ -75,6 +72,11 @@
 		color: #94a3b8;
 		white-space: nowrap;
 	}
+
+.placeholder-bubble {
+	opacity: 0.6;
+	border-style: dashed;
+}
 
 	@keyframes float {
 		0%, 100% { transform: translateY(0); }

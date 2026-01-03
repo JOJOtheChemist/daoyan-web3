@@ -90,6 +90,21 @@ export default {
 			}
 		},
 		showTicketSheet() {
+			if (!uni.getStorageSync('uni_id_token')) {
+				uni.showModal({
+					title: '提示',
+					content: '报名活动需要先登录',
+					confirmText: '去登录',
+					success: (res) => {
+						if (res.confirm) {
+							uni.navigateTo({
+								url: '/pages/login-entry/index'
+							})
+						}
+					}
+				})
+				return
+			}
 			this.ticketSheetVisible = true;
 		},
 		hideTicketSheet() {
@@ -153,7 +168,7 @@ export default {
 }
 
 .content-layer {
-	margin-top: -160rpx;
+	margin-top: 0;
 	padding: 0 32rpx;
 	position: relative;
 	z-index: 5;

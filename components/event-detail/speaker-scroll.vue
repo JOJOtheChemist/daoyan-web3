@@ -2,17 +2,21 @@
 	<view class="card" v-if="activity">
 		<view class="sec-header">
 			<text class="sec-title">分享嘉宾</text>
-			<text class="link-more" @tap="viewAll">全部 {{ (activity.speaker_details || speakers).length }} 位 →</text>
+			<text class="link-more" v-if="activity.speaker_details && activity.speaker_details.length > 0" @tap="viewAll">全部 {{ activity.speaker_details.length }} 位 →</text>
 		</view>
-			<view class="speaker-scroll-wrapper">
-				<scroll-view class="speaker-scroll" scroll-x :show-scrollbar="false">
-					<view class="sp-card" v-for="(speaker, index) in (activity.speaker_details && activity.speaker_details.length > 0 ? activity.speaker_details : speakers)" :key="index">
-						<image :src="speaker.avatar" class="sp-avatar" mode="aspectFill" />
-						<text class="sp-name">{{ speaker.name }}</text>
-						<text class="sp-role">{{ speaker.title || speaker.role }}</text>
-					</view>
-				</scroll-view>
-			</view>
+		
+		<view class="speaker-scroll-wrapper" v-if="activity.speaker_details && activity.speaker_details.length > 0">
+			<scroll-view class="speaker-scroll" scroll-x :show-scrollbar="false">
+				<view class="sp-card" v-for="(speaker, index) in activity.speaker_details" :key="index">
+					<image :src="speaker.avatar" class="sp-avatar" mode="aspectFill" />
+					<text class="sp-name">{{ speaker.name }}</text>
+					<text class="sp-role">{{ speaker.title || speaker.role }}</text>
+				</view>
+			</scroll-view>
+		</view>
+		<view class="empty-placeholder" v-else>
+			<text>暂无分享嘉宾信息</text>
+		</view>
 	</view>
 </template>
 
@@ -24,42 +28,6 @@ export default {
 			type: Object,
 			default: () => null
 		}
-	},
-	data() {
-		return {
-			speakers: [
-				{
-					name: '李明远',
-					role: '红杉资本·合伙人',
-					avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Li&backgroundColor=e0c3fc'
-				},
-				{
-					name: '王建国',
-					role: '智联AI·创始人',
-					avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Wang&backgroundColor=fef3c7'
-				},
-				{
-					name: '张晓华',
-					role: '深度科技·CEO',
-					avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Zhang&backgroundColor=d1fae5'
-				},
-				{
-					name: '陈思远',
-					role: '未来实验室·首席科学家',
-					avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Chen&backgroundColor=fee2e2'
-				},
-				{
-					name: '刘畅',
-					role: '星辰资本·投资总监',
-					avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Liu&backgroundColor=ede9fe'
-				},
-				{
-					name: '周一帆',
-					role: '云际科技·联合创始人',
-					avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Zhou&backgroundColor=dcfce7'
-				}
-			]
-		};
 	},
 	methods: {
 		viewAll() {
@@ -117,27 +85,35 @@ export default {
 .speaker-scroll-wrapper {
 	position: relative;
 	margin: 0 -40rpx;
-	padding: 0 40rpx;
 }
 
 .speaker-scroll {
 	white-space: nowrap;
 	padding: 0 40rpx 20rpx;
-	margin: 0 -40rpx;
-	/* 使用 mask-image 实现左右渐变消失，避免实色投影遮挡背景光源 */
-	-webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
-	mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+	/* 使用更接近边缘的渐变，避免看起来像是有巨大的右边距 */
+	-webkit-mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+	mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+}
+
+.empty-placeholder {
+	padding: 40rpx 0;
+	text-align: center;
+	color: rgba(255, 255, 255, 0.3);
+	font-size: 24rpx;
+	border: 1px dashed rgba(255, 255, 255, 0.1);
+	border-radius: 20rpx;
 }
 
 .sp-card {
 	display: inline-block;
-	min-width: 180rpx;
+	width: 240rpx;
 	text-align: center;
 	padding: 24rpx 16rpx;
 	background: rgba(255, 255, 255, 0.02);
 	border: 1px solid rgba(255, 255, 255, 0.05);
 	border-radius: 32rpx;
-	margin-right: 20rpx;
+	margin-right: 16rpx;
+	vertical-align: top;
 }
 
 .sp-card:last-child {
@@ -157,6 +133,10 @@ export default {
 	font-weight: 700;
 	color: #F1F1F1;
 	display: block;
+	/* 名称单行省略 */
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 .sp-role {
@@ -164,6 +144,14 @@ export default {
 	color: #94a3b8;
 	display: block;
 	margin-top: 4rpx;
-	transform: scale(0.9);
+	white-space: normal;
+	word-wrap: break-word;
+	line-height: 1.4;
+	/* 最多显示2行 */
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 </style>

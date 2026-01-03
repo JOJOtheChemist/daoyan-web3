@@ -43,6 +43,7 @@
 						:avatar="detail.userAvatar" 
 						:name="detail.userName" 
 						:time="detail.time"
+						:user-id="detail.userId"
 					/>
 					<button class="follow-btn">关注</button>
 				</view>
@@ -211,93 +212,81 @@ export default {
 			isLiked: false,
 			inputContent: '',
 			detail: {
-				id: 1,
-				userName: 'Alex.Z',
-				userAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Felix',
-				time: '2小时前',
-				content: '昨晚的创投路演派对比想象中还要精彩！特别是关于AIGC在出海领域的应用，听到了很多独到的见解。现场气氛太火热了，完全停不下来 🔥',
-				images: [
-					'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=800&q=80',
-					'https://images.unsplash.com/photo-1540575861501-7c00110c62a2?auto=format&fit=crop&w=800&q=80',
-					'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&w=800&q=80'
-				],
-				tags: ['AIGC', '创客空间', '路演派对', '行业交流'],
-				likes: 128,
-				linkedEvent: {
-					name: '中关村创投路演派对',
-					thumb: 'https://images.unsplash.com/photo-1540575861501-7c00110c62a2?auto=format&fit=crop&w=300&q=80',
-					date: '2025.12.27'
-				}
+				id: null,
+				userName: '',
+				userAvatar: '',
+				time: '',
+				content: '',
+				images: [],
+				tags: [],
+				likes: 0,
+				linkedEvent: null
 			},
-			comments: [
-				{
-					id: 101,
-					name: 'Sarah',
-					avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah',
-					time: '1小时前',
-					text: '确实很棒,我也在现场,学到了很多!',
-					likes: 24,
-					isExpanded: false,
-					replies: [
-						{
-							id: 201,
-							name: 'Mike',
-							avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Mike',
-							time: '45分钟前',
-							text: '握手!现场那个关于跨链技术的讨论真的干货满满。',
-							likes: 3
-						},
-						{
-							id: 202,
-							name: 'Sarah',
-							avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah',
-							replyTo: 'Mike',
-							replyToId: 201,
-							time: '30分钟前',
-							text: '是啊,尤其是那个关于安全性与速度权衡的Demo。',
-							likes: 1
-						}
-					]
-				},
-				{
-					id: 102,
-					name: 'Luna',
-					avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Luna',
-					time: '30分钟前',
-					text: '最后那个Demo演示真的惊艳到我了。',
-					likes: 12,
-					isExpanded: false,
-					replies: [
-						{
-							id: 301,
-							name: 'Alex.Z',
-							avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Felix',
-							time: '15分钟前',
-							text: '很高兴能得到你的认可!那部分我们确实磨了很久。',
-							likes: 5
-						}
-					]
-				},
-				{
-					id: 103,
-					name: 'Kevin',
-					avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Kevin',
-					time: '10分钟前',
-					text: '这就是我要找的开发者社区的感觉,赞!',
-					likes: 8,
-					isExpanded: false,
-					replies: []
-				}
-			]
+			comments: []
 		}
 	},
 	onLoad(options) {
-		// In a real app, fetch data based on options.id
 		if (options.id) {
-			console.log('Loading detail for id:', options.id);
+			this.loadDetail(options.id);
 		}
 	},
 	methods: {
+		async loadDetail(id) {
+			const db = uniCloud.database();
+			try {
+				const res = await db.collection('dynamics,guest_profiles,activities')
+					.doc(id)
+					.field('content, images, likes, created_at, guest_id{name, title, avatar}, linked_event_id{title, start_date, cover_image}')
+					.get();
+
+				if (res.result.data.length > 0) {
+					const item = res.result.data[0];
+					const author = item.guest_id && item.guest_id[0] ? item.guest_id[0] : {};
+					const event = item.linked_event_id && item.linked_event_id[0] ? item.linked_event_id[0] : null;
+
+					this.detail = {
+						id: item._id,
+						userId: author._id,
+						userName: author.name || '神秘用户',
+						userAvatar: author.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=Guest',
+						time: this.formatTime(item.created_at),
+						content: item.content,
+						images: item.images || [],
+						tags: [], // Tags currently not in DB schema, keep empty or parse from content
+						likes: item.likes || 0,
+						topImage: item.images && item.images.length > 0 ? item.images[0] : null,
+						linkedEvent: event ? {
+							name: event.title,
+							thumb: event.cover_image,
+							date: this.formatEventDate(event.start_date)
+						} : null
+					};
+				}
+			} catch (e) {
+				console.error('Failed to load detail:', e);
+				uni.showToast({ title: '加载失败', icon: 'none' });
+			}
+		},
+		formatTime(timestamp) {
+			if (!timestamp) return '';
+			let ts = timestamp;
+			if (typeof timestamp === 'object' && timestamp instanceof Date) ts = timestamp.getTime();
+			
+			const now = Date.now();
+			const diff = now - ts;
+			if (isNaN(diff)) {
+				const date = new Date(timestamp);
+				return !isNaN(date.getTime()) ? `${date.getMonth() + 1}.${date.getDate()}` : '';
+			}
+			if (diff < 86400000) return '今天';
+			const date = new Date(ts);
+			return `${date.getMonth() + 1}.${date.getDate()}`;
+		},
+		formatEventDate(timestamp) {
+			if (!timestamp) return '';
+			const date = new Date(timestamp);
+			return `${date.getFullYear()}.${date.getMonth() + 1}`;
+		},
 		goBack() {
 			uni.navigateBack();
 		},

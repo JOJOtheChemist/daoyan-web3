@@ -19,25 +19,27 @@
 			
 			<!-- 照片回顾 -->
 			<photo-review 
+				v-if="photos && photos.length > 0"
 				:photos="photos"
-				:totalCount="124"
+				:totalCount="photos.length"
 				@view-all="onViewAllPhotos"
 				@photo-tap="onPhotoTap"
 			/>
 			
 			<!-- 成果与评价 -->
 			<comments-section 
-				:satisfaction="98"
+				v-if="outcomes || (comments && comments.length > 0)"
+				:satisfaction="activity ? activity.satisfaction : 0"
 				:outcomes="outcomes"
 				:comments="comments"
 				@write-review="onWriteReview"
 			/>
 			
 			<!-- 报名情况 -->
-			<registration-stats />
+			<registration-stats v-if="activity" :activity="activity" />
 			
 			<!-- 活动详情 -->
-			<event-details />
+			<event-details v-if="activity" :activity="activity" />
 		</view>
 		
 		<!-- 底部悬浮栏 (已结束状态) -->
@@ -88,30 +90,19 @@ export default {
 			showReviewModal: false,
 			loading: true,
 			photos: [], // Will be empty until we implement real photos
-			outcomes: {
-				partnerships: 36,
-				connections: 150,
-				rating: 4.9
-			},
-			comments: [
-				{
-					name: 'Alex.Z (产品总监)',
-					avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Felix',
-					rating: 5,
-					text: '氛围太棒了！特别是晚上的电音派对,认识了很多有趣的主理人,已经约了下周聊合作。'
-				},
-				{
-					name: 'Sarah 独立设计',
-					avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah',
-					rating: 4,
-				text: '干货满满,嘉宾分享的内容很落地。希望下次不仅有茶歇,还能有正餐哈哈~'
-				}
-			]
+			outcomes: null,
+			comments: []
 		}
 	},
 	onLoad(options) {
 		if (options.id) {
 			this.fetchActivityDetail(options.id)
+		} else {
+			uni.showToast({
+				title: '活动ID不存在',
+				icon: 'none'
+			})
+			setTimeout(() => uni.navigateBack(), 1500)
 		}
 	},
 	methods: {
@@ -227,7 +218,7 @@ export default {
 }
 
 .content-layer {
-	margin-top: -160rpx;
+	margin-top: 0;
 	padding: 0 32rpx;
 	position: relative;
 	z-index: 5;

@@ -1,12 +1,12 @@
 <template>
-	<view class="comments-card">
+	<view class="comments-card" v-if="(comments && comments.length > 0) || (outcomes && outcomes.partnerships)">
 		<view class="card-head">
 			<view class="head-title">🏆 成果 & 评价</view>
-			<text class="head-link">满意度 {{ satisfaction }}%</text>
+			<text class="head-link" v-if="satisfaction">满意度 {{ satisfaction }}%</text>
 		</view>
 		
 		<!-- 成果数据 -->
-		<view class="outcome-row">
+		<view class="outcome-row" v-if="outcomes && outcomes.partnerships">
 			<view class="o-item">
 				<text class="o-num">{{ outcomes.partnerships }}</text>
 				<text class="o-label">达成合作意向</text>
@@ -22,7 +22,7 @@
 		</view>
 		
 		<!-- 评论列表 -->
-		<view class="comment-list">
+		<view class="comment-list" v-if="comments && comments.length > 0">
 			<view class="comment-box" v-for="(comment, index) in comments" :key="index">
 				<view class="c-user">
 					<view class="c-info">
@@ -33,6 +33,9 @@
 				</view>
 				<text class="c-text">{{ comment.text }}</text>
 			</view>
+		</view>
+		<view class="empty-comments" v-else-if="outcomes && outcomes.partnerships">
+			<text>暂无评价信息</text>
 		</view>
 		
 		<!-- 评价引导 -->
@@ -61,15 +64,11 @@ export default {
 	props: {
 		satisfaction: {
 			type: Number,
-			default: 98
+			default: 0
 		},
 		outcomes: {
 			type: Object,
-			default: () => ({
-				partnerships: 36,
-				connections: 150,
-				rating: 4.9
-			})
+			default: () => null
 		},
 		comments: {
 			type: Array,

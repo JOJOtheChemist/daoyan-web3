@@ -1,42 +1,61 @@
 <template>
 	<view class="card" v-if="activity">
-		<view class="intro-text">
+		<!-- 活动简介 -->
+		<view class="intro-text" v-if="activity.description">
 			<text class="intro-highlight">活动简介</text>
-			{{ activity.description || '暂无详细描述' }}
+			{{ activity.description }}
 		</view>
 
 		<view class="section-title">活动亮点</view>
 		<view class="highlights-grid">
-			<view class="hl-item">
-				<text>与 <text class="bold">10+ 一线投资机构</text> 面对面交流</text>
-			</view>
-			<view class="hl-item">
-				<text><text class="bold">50+ 创新品牌主理人</text> 现场干货分享</text>
-			</view>
-			<view class="hl-item">
-				<text><text class="bold">专属对接环节</text>\n促进品牌深度合作</text>
-			</view>
-			<view class="hl-item">
-				<text><text class="bold">电音派对</text>\n在放松中拓展人脉</text>
+			<template v-if="activity.highlights && activity.highlights.length > 0">
+				<view class="hl-item" v-for="(hl, hidx) in activity.highlights" :key="hidx">
+					<rich-text :nodes="hl"></rich-text>
+				</view>
+			</template>
+			<view v-else class="hl-item">
+				<text class="placeholder-text">✦ 精彩亮点正在筹备中...</text>
 			</view>
 		</view>
 
 		<view class="section-title">活动议程</view>
-		<view class="agenda-box">
-			<view class="timeline-item" v-for="(item, index) in (activity.agenda || agenda)" 
-				:key="index" :class="{ highlight: item.highlight }">
-				<view class="timeline-dot"></view>
-				<text class="time-label">{{ item.time }} <text v-if="item.tag" class="tag-party">{{ item.tag }}</text></text>
-				<text class="content-label">{{ item.content }}</text>
+		<view class="agenda-list">
+			<template v-if="activity.agenda && activity.agenda.length > 0">
+				<view class="agenda-item" v-for="(item, idx) in activity.agenda" :key="idx" :class="{ active: item.highlight }">
+					<view class="ag-time">
+						<text class="time-text">{{ item.time }}</text>
+						<view class="time-dot"></view>
+					</view>
+					<view class="ag-content">
+						<view class="ag-title">
+							<text>{{ item.content }}</text>
+							<text v-if="item.tag" class="ag-tag">{{ item.tag }}</text>
+						</view>
+					</view>
+				</view>
+			</template>
+			<view v-else class="agenda-item">
+				<view class="ag-time">
+					<text class="time-text placeholder-text">待定</text>
+					<view class="time-dot"></view>
+				</view>
+				<view class="ag-content">
+					<text class="placeholder-text">议程规划中，敬请期待</text>
+				</view>
 			</view>
 		</view>
 
-		<view class="notice-box">
-			<view class="notice-title">参与须知</view>
-			<view class="notice-list">
-				<view class="notice-item" v-for="(notice, index) in notices" :key="index">
-					• {{ notice }}
+		<view class="section-title">参与须知</view>
+		<view class="notice-list">
+			<template v-if="activity.notices && activity.notices.length > 0">
+				<view class="notice-item" v-for="(notice, nidx) in activity.notices" :key="nidx">
+					<text class="n-dot">•</text>
+					<text class="n-text">{{ notice }}</text>
 				</view>
+			</template>
+			<view v-else class="notice-item">
+				<text class="n-dot">•</text>
+				<text class="placeholder-text">暂无特别说明</text>
 			</view>
 		</view>
 	</view>
@@ -50,23 +69,6 @@ export default {
 			type: Object,
 			default: () => null
 		}
-	},
-	data() {
-		return {
-			agenda: [
-				{ time: '14:00 - 14:30', content: '签到入场 & 自由交流' },
-				{ time: '14:30 - 15:00', content: '开幕式 & 嘉宾致辞' },
-				{ time: '15:00 - 17:00', content: '品牌增长工作坊(第一场)' },
-				{ time: '17:00 - 17:30', content: '茶歇 & 社交时间 ☕️' },
-				{ time: '17:30 - 19:30', content: '品牌增长工作坊(第二场)' },
-				{ time: '19:30 - 22:00', content: 'After Party & 电音派对 🎵', tag: 'PARTY', highlight: true }
-			],
-			notices: [
-				'请提前 15 分钟签到，凭报名手机号领取参会证',
-				'现场提供茶歇和晚餐，可自由交流',
-				'建议商务休闲装，派对环节可轻松着装'
-			]
-		};
 	}
 }
 </script>
@@ -121,6 +123,18 @@ export default {
 	border-radius: 8rpx;
 }
 
+.placeholder-item {
+	border-style: dashed;
+	opacity: 0.6;
+}
+
+.placeholder-text {
+	color: #64748b;
+	font-style: italic;
+	font-size: 24rpx;
+}
+
+
 .highlights-grid {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
@@ -136,34 +150,26 @@ export default {
 	font-size: 22rpx;
 	line-height: 1.4;
 	color: #F1F1F1;
-	display: flex;
-	flex-direction: column;
-	gap: 12rpx;
 }
 
-.bold {
-	font-weight: 700;
-	color: #CCFF00;
-}
-
-.agenda-box {
+.agenda-list {
 	margin-bottom: 48rpx;
-	padding-left: 16rpx;
+	padding-left: 12rpx;
 }
 
-.timeline-item {
+.agenda-item {
 	position: relative;
 	padding-left: 48rpx;
 	padding-bottom: 40rpx;
 	border-left: 2px solid rgba(255, 255, 255, 0.05);
 }
 
-.timeline-item:last-child {
+.agenda-item:last-child {
 	border-left: 2px solid transparent;
 	padding-bottom: 0;
 }
 
-.timeline-dot {
+.time-dot {
 	position: absolute;
 	left: -11rpx;
 	top: 8rpx;
@@ -172,18 +178,16 @@ export default {
 	border-radius: 50%;
 	background: #1a1a1a;
 	border: 2px solid #555;
+	z-index: 2;
 }
 
-.timeline-item.highlight .timeline-dot {
+.agenda-item.active .time-dot {
 	background: #CCFF00;
 	border-color: #CCFF00;
-	width: 24rpx;
-	height: 24rpx;
-	left: -13rpx;
 	box-shadow: 0 0 15rpx rgba(204, 255, 0, 0.4);
 }
 
-.time-label {
+.time-text {
 	font-size: 26rpx;
 	font-weight: 700;
 	color: #F1F1F1;
@@ -191,57 +195,37 @@ export default {
 	display: block;
 }
 
-.tag-party {
-	background: #CCFF00;
-	color: #050505;
-	font-size: 20rpx;
-	padding: 2rpx 12rpx;
-	border-radius: 8rpx;
-	margin-left: 12rpx;
-}
-
-.content-label {
+.ag-title {
 	font-size: 24rpx;
-	color: #64748b;
-	display: block;
-}
-
-.notice-box {
-	background: rgba(255, 255, 255, 0.02);
-	border: 1px solid rgba(255, 255, 255, 0.05);
-	border-radius: 32rpx;
-	padding: 32rpx;
-}
-
-.notice-title {
-	font-size: 26rpx;
-	font-weight: 800;
-	color: #F1F1F1;
-	margin-bottom: 20rpx;
+	color: #94a3b8;
 	display: flex;
 	align-items: center;
 	gap: 12rpx;
 }
 
-.notice-title::before {
-	content: '';
-	width: 8rpx;
-	height: 28rpx;
-	background: #CCFF00;
+.ag-tag {
+	background: rgba(204, 255, 0, 0.1);
+	color: #CCFF00;
+	font-size: 18rpx;
+	padding: 2rpx 10rpx;
 	border-radius: 4rpx;
 }
 
 .notice-list {
-	font-size: 22rpx;
-	color: #94a3b8;
-	line-height: 1.8;
+	margin-bottom: 24rpx;
 }
 
 .notice-item {
-	margin-bottom: 12rpx;
+	display: flex;
+	gap: 12rpx;
+	margin-bottom: 16rpx;
+	font-size: 24rpx;
+	color: #94a3b8;
+	line-height: 1.6;
 }
 
-.notice-item:last-child {
-	margin-bottom: 0;
+.n-dot {
+	color: #CCFF00;
+	font-weight: 900;
 }
 </style>

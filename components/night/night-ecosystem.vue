@@ -1,9 +1,9 @@
 <template>
 	<view class="eco-section">
 		<view class="header">
-			<view class="title">共建生态</view>
-			<view class="subtitle">往期嘉宾、专家与合作企业</view>
-		</view>
+		<view class="title">共建生态</view>
+		<view class="subtitle">往期嘉宾、专家与合作企业</view>
+	</view>
 
 		<view class="inner-card">
 			<view class="marquee-container">
@@ -150,14 +150,14 @@
 			}
 		},
 		methods: {
-			goToUserProfile(index) {
-				const item = this.experts[index]
-				if (!item || !item._id) return
-				uni.navigateTo({
-					url: `/pages/user-profile/user-profile?id=${item._id}`
-				})
-			}
+		goToUserProfile(index) {
+			const item = this.experts[index]
+			if (!item || !item._id) return
+			uni.navigateTo({
+				url: `/pages/user-profile/user-profile?id=${item._id}`
+			})
 		}
+	}
 	}
 </script>
 
@@ -167,8 +167,10 @@
 	}
 
 	.header {
-		padding: 0 8px; /* Aligned with other section headers */
+		padding: 0 8px;
 		margin-bottom: 8px;
+		display: flex;
+		flex-direction: column;
 	}
 
 	.title {
@@ -258,8 +260,14 @@
 
 	.role {
 		font-size: 9px;
-		color: #9ca3af;
-		white-space: nowrap;
+		color: #999999;
+		width: 100%;
+		text-align: center;
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 
 	.fade-left {
@@ -320,7 +328,7 @@
 	.logo-text {
 		font-size: 11px;
 		font-weight: 700;
-		color: #CCFF00;
+		color: #F1F1F1;
 		letter-spacing: 0.5px;
 	}
 

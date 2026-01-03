@@ -8,6 +8,7 @@
         <text class="vip-date">有效期至 {{ vipInfo.expireDate }}</text>
       </view>
       <view class="renew-tag">{{ vipInfo.renewTag }}</view>
+      <view class="test-pay-btn" @click.stop="handleTestPay" style="margin-left: 20rpx; background: #FF2E93; font-size: 20rpx; padding: 4rpx 16rpx; border-radius: 8rpx;">测试充值0.1元</view>
     </view>
 
     <!-- 资产网格 -->
@@ -52,6 +53,10 @@ export default {
     },
     handleWithdraw() {
       this.$emit('withdraw-click')
+    },
+    handleTestPay() {
+      console.log('WalletCard: Test Pay Clicked')
+      this.$emit('test-pay')
     }
   }
 }
@@ -79,6 +84,7 @@ export default {
   opacity: 0.15;
   filter: blur(80rpx);
   border-radius: 50%;
+  pointer-events: none;
 }
 
 .wallet-header {

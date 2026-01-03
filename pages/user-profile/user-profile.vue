@@ -28,6 +28,7 @@
         <UserProfileCard 
           :userInfo="userInfo" 
           :isFollowed="isFollowed"
+          :qrCode="myQrCode"
           @qr-click="handleQrClick"
           @follow-click="handleFollow"
           @chat-click="handleChat"
@@ -181,7 +182,10 @@ export default {
       // 修改为 Night 风格的 historyList 默认结构，确保 display 正常
       historyList: [],
       
-      wishList: []
+      historyList: [],
+      
+      wishList: [],
+      myQrCode: '' // [NEW] Store my generated QR code
     }
   },
   onLoad(options) {
@@ -203,6 +207,7 @@ export default {
         if (res.code === 0) {
           const data = res.data;
           this.userInfo = {
+            uid: data.associated_uid || '', // [FIX] 变量名修复: guest -> data
             avatar: data.avatar,
             level: 'LV.' + (Math.floor(Math.random() * 5) + 3),
             name: data.name,
@@ -210,6 +215,13 @@ export default {
             bio: data.bio || '暂无简介',
             tags: data.tags || (data.type === 'expert' ? ['AI赛道', '行业专家'] : ['AI爱好者'])
           };
+          
+          // [Fix] 优先显示关联真实用户的二维码；如果没有，显示已生成的分享二维码
+          if (data.invite_qrcode_url) {
+              this.myQrCode = data.invite_qrcode_url
+          } else if (data.share_qrcode && data.share_qrcode.url) {
+              this.myQrCode = data.share_qrcode.url
+          }
 
           // 默认联系方式
           this.contacts = [
@@ -280,8 +292,93 @@ export default {
     handleBack() {
       uni.navigateBack()
     },
-    handleQrClick() {
-      uni.showToast({ title: '邀请关注', icon: 'none' })
+    async handleQrClick() {
+      // 1. 如果已经生成，直接预览
+      if (this.myQrCode) {
+        uni.previewImage({
+            urls: [this.myQrCode],
+            current: this.myQrCode
+        })
+        return
+      }
+
+      console.log('点击了邀请按钮 (OtherProfile)')
+      uni.showLoading({ title: '生成中...', mask: true })
+      
+      try {
+        let res;
+        
+        // [Logic Branch]
+        // 1. If this is a Registered User (associated_uid exists) -> Try to get THEIR Invite Code
+        // NOTE: We cannot generate their invite code if they haven't done it themselves. 
+        // So we only use handleQrClick to generate a SHARE code if the invite code is missing.
+        
+        // Revised Logic:
+        // Always try specific Guest Share Code if no User Invite Code is available.
+        
+        if (this.userInfo.uid) {
+             // Have user ID, but code missing (otherwise step 1 returned).
+             // We can't generate invite code for them. Fallback to share code.
+             const appMain = uniCloud.importObject('app-main')
+             res = await appMain.generateShareQrcode({ id: this.id })
+        } else {
+             // Fake Guest -> Generate Share Code
+             const appMain = uniCloud.importObject('app-main')
+             res = await appMain.generateShareQrcode({ id: this.id })
+        }
+        
+        /* 
+        const userCenter = uniCloud.importObject('user-center')
+        // 增加超时处理
+        const res = await Promise.race([
+            userCenter.getInviteQrcode(),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('请求超时')), 15000))
+        ])
+        */
+        
+        console.log('二维码生成返回:', res)
+        uni.hideLoading()
+        
+        if (res.code === 0) {
+            if (res.data && res.data.qrcode_url) {
+                console.log('准备预览:', res.data.qrcode_url)
+                const url = res.data.qrcode_url
+                
+                // 确保 URL 是合法的
+                if (!url.startsWith('http')) {
+                    uni.showModal({ title: '错误', content: '返回的二维码地址无效: ' + url, showCancel: false })
+                    return
+                }
+
+                // [Fix] 保存到本地变量，自动更新显示
+                this.myQrCode = url
+
+                // 预览二维码
+                uni.previewImage({
+                    urls: [url],
+                    current: url,
+                    fail: (err) => {
+                        console.error('预览图片失败', err)
+                        uni.showModal({ title: '预览失败', content: err.errMsg, showCancel: false })
+                    }
+                })
+            } else {
+                console.error('数据异常:', res)
+                uni.showModal({ title: '失败', content: '未获取到二维码URL', showCancel: false })
+            }
+        } else {
+            console.error('业务错误:', res.message)
+            uni.showModal({ title: '生成失败', content: res.message || '未知错误', showCancel: false })
+        }
+      } catch (e) {
+        uni.hideLoading()
+        console.error('QR Code Error:', e)
+        uni.showModal({
+            title: '请求异常',
+            content: e.message || JSON.stringify(e),
+            showCancel: false
+        })
+      }
     },
     
     handleFollow() {

@@ -11,17 +11,18 @@ module.exports = {
 	 */
 	async getHomeData() {
 		const db = uniCloud.database()
+		const _ = db.command
 
-		// 获取热门活动 (状态=1 报名中)
+		// 获取热门活动 (状态=1 报名中 或 状态=3 已结束)
 		const activities = await db.collection('activities')
 			.where({
-				status: 1
+				status: _.in([1, 3])
 			})
-			.orderBy('start_date', 'asc')
+			.orderBy('start_date', 'desc')
 			.limit(6)
 			.get()
 
-		// 获取精选嘉宾
+		// 获取精选嘉宾 (type数组包含'guest')
 		const guests = await db.collection('guest_profiles')
 			.where({
 				type: 'guest'
@@ -30,17 +31,19 @@ module.exports = {
 			.limit(10)
 			.get()
 
-		// 获取导师/专家
-		const _ = db.command
+		// 获取导师/专家 (type数组包含'expert'或'mentor')
 		const mentors = await db.collection('guest_profiles')
-			.where({
-				type: _.in(['mentor', 'expert'])
-			})
+			.where(
+				_.or([
+					{ type: 'expert' },
+					{ type: 'mentor' }
+				])
+			)
 			.orderBy('order', 'desc')
 			.limit(10)
 			.get()
 
-		// 获取核心团队
+		// 获取核心团队 (type数组包含'core_team')
 		const coreTeam = await db.collection('guest_profiles')
 			.where({
 				type: 'core_team'
@@ -124,32 +127,47 @@ module.exports = {
 
 		const db = uniCloud.database()
 		try {
-			// 使用 where 结合 get，并显式指定字段
-			const result = await db.collection('activities')
-				.where({
-					_id: id
-				})
-				.get()
+			// 使用 doc().get() 获取主键及其内容
+			const actRes = await db.collection('activities').doc(id).get()
 
-			console.log('Query Result:', JSON.stringify(result));
+			console.log('Query Result count:', actRes.data ? actRes.data.length : 0);
 
-			if (!result.data || result.data.length === 0) {
+			if (!actRes.data || actRes.data.length === 0) {
+				// 尝试模糊匹配或检查是否存在该 ID
+				console.error(`Activity not found for ID: ${id}`);
 				return {
 					code: -1,
 					message: `活动不存在 (ID: ${id})`
 				}
 			}
 
-			const activity = result.data[0];
+			const activity = actRes.data[0];
+			console.log('Fetched Activity Title:', activity.title);
 
 			// 如果有嘉宾ID列表，获取嘉宾详情
 			if (activity.speakers && activity.speakers.length > 0) {
-				const guestRes = await db.collection('guest_profiles')
-					.where({
-						_id: db.command.in(activity.speakers)
-					})
-					.get()
-				activity.speaker_details = guestRes.data;
+				try {
+					const guestRes = await db.collection('guest_profiles')
+						.where({
+							_id: db.command.in(activity.speakers)
+						})
+						.get()
+					activity.speaker_details = guestRes.data || [];
+					console.log(`Fetched ${activity.speaker_details.length} speakers`);
+				} catch (guestErr) {
+					console.error('Fetch speakers error:', guestErr);
+					activity.speaker_details = [];
+				}
+			}
+
+			// 获取动态报名统计
+			try {
+				const statsRes = await this.getActivityRegistrationStats({ id });
+				if (statsRes.code === 0) {
+					activity.registration_stats = statsRes.data;
+				}
+			} catch (statsErr) {
+				console.error('Fetch stats error:', statsErr);
 			}
 
 			return {
@@ -157,11 +175,106 @@ module.exports = {
 				data: activity
 			}
 		} catch (e) {
-			console.error('DB Query Error:', e);
+			console.error('getActivityDetail Error:', e);
 			return {
 				code: -1,
-				message: '数据库查询异常: ' + e.message
+				message: '查询详情异常: ' + e.message
 			}
+		}
+	},
+
+	/**
+	 * 获取活动的动态报名统计
+	 * @param {String} id - 活动ID
+	 */
+	async getActivityRegistrationStats({ id }) {
+		if (!id) return { code: -1, message: 'ID missing' };
+		const db = uniCloud.database();
+		const _ = db.command;
+
+		try {
+			// 1. 获取基础活动信息 (获取总名额和嘉宾)
+			const actRes = await db.collection('activities').doc(id).get();
+			if (!actRes.data || actRes.data.length === 0) return { code: -1, message: 'Activity not found' };
+			const activity = actRes.data[0];
+
+			// 2. 获取所有有效报名记录
+			const regRes = await db.collection('registrations')
+				.where({ activity_id: id, status: 1 })
+				.get();
+			const registrations = regRes.data || [];
+
+			// 3. 获取所有嘉宾信息
+			let speakers = [];
+			if (activity.speakers && activity.speakers.length > 0) {
+				const guestRes = await db.collection('guest_profiles')
+					.where({ _id: _.in(activity.speakers) })
+					.get();
+				speakers = guestRes.data || [];
+			}
+
+			// 4. 汇总统计
+			// 嘉宾自动算作已报名
+			const currentCount = registrations.length + speakers.length;
+			const totalCount = (activity.registration_stats && activity.registration_stats.total) || 100;
+
+			// 汇总身份占比
+			const identityCounts = {};
+
+			// 统计报名者的身份
+			registrations.forEach(r => {
+				if (r && r.identity) {
+					const iden = r.identity || '其他';
+					identityCounts[iden] = (identityCounts[iden] || 0) + 1;
+				}
+			});
+
+			// 统计嘉宾的身份 (嘉宾的 identities 是个数组)
+			speakers.forEach(s => {
+				if (s) {
+					const idens = s.identities || ['行业专家'];
+					if (Array.isArray(idens)) {
+						idens.forEach(iden => {
+							identityCounts[iden] = (identityCounts[iden] || 0) + 1;
+						});
+					} else {
+						identityCounts[String(idens)] = (identityCounts[String(idens)] || 0) + 1;
+					}
+				}
+			});
+
+			// 转换为前端需要的 ratios 格式
+			const colorMap = {
+				'投资人': '#CCFF00',
+				'创业者': '#3A41C6',
+				'行业专家': '#6C5DD3',
+				'运营者': '#FF6B6B',
+				'开发者': '#2D9CDB',
+				'自媒体': '#F2994A',
+				'设计师': '#4ADE80'
+			};
+
+			const divisor = currentCount || 1; // 防止除以0
+			const ratios = Object.keys(identityCounts).map(label => {
+				return {
+					label,
+					value: Math.round((identityCounts[label] / divisor) * 100) || 0,
+					color: colorMap[label] || '#999999'
+				}
+			});
+
+			return {
+				code: 0,
+				data: {
+					current: currentCount,
+					total: totalCount,
+					ratios: ratios.sort((a, b) => b.value - a.value)
+				}
+			};
+
+		} catch (e) {
+			console.error('getActivityRegistrationStats Error:', e);
+			return { code: -1, message: '统计异常: ' + e.message };
 		}
 	},
 
@@ -258,8 +371,8 @@ module.exports = {
 	},
 
 	/**
-	 * 获取嘉宾/专家详情
-	 * @param {String} id - 嘉宾ID
+	 * 获取嘉宾/专家详情 (兼容普通用户ID)
+	 * @param {String} id - 嘉宾ID 或 用户ID
 	 */
 	async getGuestProfile({ id }) {
 		if (!id) {
@@ -271,54 +384,134 @@ module.exports = {
 
 		const db = uniCloud.database()
 		try {
-			const result = await db.collection('guest_profiles')
+			// Priority 1: Check guest_profiles (Current Logic)
+			let result = await db.collection('guest_profiles')
 				.where({
 					_id: id
 				})
 				.get()
 
-			if (!result.data || result.data.length === 0) {
+			let guest = null
+
+			if (result.data && result.data.length > 0) {
+				// Found in guest_profiles
+				guest = result.data[0];
+
+				// [NEW] 尝试获取关联用户的邀请二维码
+				// 假设 uni-id-users.guest_id 关联了 guest_profiles._id
+				try {
+					const userRes = await db.collection('uni-id-users')
+						.where({
+							guest_id: id
+						})
+						.field({
+							'invite_qrcode': true,
+							'_id': true // Get user ID for associated_uid
+						})
+						.limit(1)
+						.get()
+
+					if (userRes.data && userRes.data.length > 0) {
+						const user = userRes.data[0]
+						// 如果有关联账号，返回 UID 和二维码
+						guest.associated_uid = user._id
+						if (user.invite_qrcode && user.invite_qrcode.url) {
+							guest.invite_qrcode_url = user.invite_qrcode.url
+						}
+					}
+				} catch (err) {
+					console.error('Fetch associated user QR code error:', err)
+				}
+
+			} else {
+				// Priority 2: Check uni-id-users (Support for normal user invite links)
+				const userRes = await db.collection('uni-id-users')
+					.doc(id)
+					.field({
+						nickname: true,
+						avatar: true,
+						role: true,
+						bio: true,
+						tags: true,
+						guest_id: true,
+						invite_qrcode: true
+					})
+					.get()
+
+				if (userRes.data && userRes.data.length > 0) {
+					const user = userRes.data[0]
+
+					// If this user is actually bound to a guest profile, fetch that instead
+					if (user.guest_id) {
+						const realGuestRes = await db.collection('guest_profiles').doc(user.guest_id).get()
+						if (realGuestRes.data && realGuestRes.data.length > 0) {
+							guest = realGuestRes.data[0]
+							guest.associated_uid = user._id
+							if (user.invite_qrcode && user.invite_qrcode.url) {
+								guest.invite_qrcode_url = user.invite_qrcode.url
+							}
+						}
+					}
+
+					// If still no guest (Regular User), construct a mock guest profile
+					if (!guest) {
+						guest = {
+							_id: user._id, // virtual guest id = user id
+							name: user.nickname || '用户',
+							avatar: user.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + user._id,
+							type: 'user', // New type
+							bio: user.bio || '这位用户很懒，什么都没写',
+							tags: user.tags || ['社区成员'],
+							associated_uid: user._id,
+							invite_qrcode_url: (user.invite_qrcode && user.invite_qrcode.url) ? user.invite_qrcode.url : ''
+						}
+					}
+				}
+			}
+
+			if (!guest) {
 				return {
 					code: -1,
 					message: '资料不存在'
 				}
 			}
 
-			const guest = result.data[0];
-
 			// 可以在这里扩展，比如获取嘉宾主理的项目/活动等
 			// 获取嘉宾主理的项目
-			const projects = await db.collection('products')
-				.where({
-					founders: id
-				})
-				.get()
-			guest.projects = projects.data;
+			try {
+				const projects = await db.collection('products')
+					.where({
+						founders: id // assuming founders stores ID (could be guest_id or user_id)
+					})
+					.get()
+				guest.projects = projects.data;
+			} catch (err) {
+				console.error('Fetch projects error:', err);
+				guest.projects = [];
+			}
 
 			// 获取相关活动 (作为嘉宾参与的)
-			const activities = await db.collection('activities')
-				.where({
-					speakers: id
-				})
-				.orderBy('start_date', 'desc')
-				.get()
+			try {
+				const activitiesRes = await db.collection('activities')
+					.where({
+						speakers: id
+					})
+					.get()
+				guest.speaker_activities = activitiesRes.data;
+			} catch (err) {
+				console.error('Fetch speaker activities error:', err);
+				guest.speaker_activities = [];
+			}
 
-			const now = Date.now()
-			guest.upcoming_activities = activities.data.filter(a => a.start_date > now)
-			guest.past_activities = activities.data.filter(a => a.start_date <= now)
-
-			// 获取喜欢的/相关的 AI 产品 (目前模拟推荐，后续可加 liked_products 字段)
-			// 这里简单取评分高的前 4 个作为 "Liked"
-			const likedProducts = await db.collection('products')
-				.orderBy('rating', 'desc') // Assuming rating is sortable string or number, beware of "4.9⭐" string format in seed
-				.limit(4)
-				.get()
-			guest.liked_products = likedProducts.data
+			return {
+				code: 0,
+				data: guest
+			}
 		} catch (e) {
 			console.error('Guest Profile Query Error:', e);
 			return {
 				code: -1,
-				message: '查询失败'
+				message: '查询失败: ' + e.message
 			}
 		}
 	},
@@ -547,6 +740,79 @@ module.exports = {
 				code: -1,
 				message: '云端同步异常: ' + e.message
 			}
+		}
+	},
+
+	/**
+	 * [NEW] 生成嘉宾分享二维码 (兼容未入驻嘉宾)
+	 * @param {Object} params
+	 * @param {String} params.id - 嘉宾ID
+	 */
+	async generateShareQrcode({ id }) {
+		if (!id) return { code: -1, message: 'ID不能为空' }
+
+		const db = uniCloud.database()
+		const guestCollection = db.collection('guest_profiles')
+
+		// 1. Check existing
+		const guestRes = await guestCollection.doc(id).get()
+		if (guestRes.data.length === 0) return { code: -1, message: '嘉宾不存在' }
+		const guest = guestRes.data[0]
+
+		if (guest.share_qrcode && guest.share_qrcode.url) {
+			return { code: 0, data: { qrcode_url: guest.share_qrcode.url } }
+		}
+
+		// 2. Generate
+		try {
+			const APPID = 'wx57bdd59a7a3a3e9f'
+			const SECRET = 'de106a6f68e226e62d2271ed0b655b18'
+
+			const tokenRes = await uniCloud.httpclient.request(
+				`https://api.weixin.qq.com/cgi-bin/token?grant_type=client_credential&appid=${APPID}&secret=${SECRET}`,
+				{ method: 'GET', dataType: 'json' }
+			)
+			const accessToken = tokenRes.data.access_token
+
+			// Scene: g=GuestID
+			const scene = `g=${id}`
+
+			const codeRes = await uniCloud.httpclient.request(
+				`https://api.weixin.qq.com/wxa/getwxacodeunlimit?access_token=${accessToken}`,
+				{
+					method: 'POST',
+					dataType: 'arraybuffer',
+					headers: { 'Content-Type': 'application/json' },
+					data: {
+						scene: scene,
+						page: 'pages/index/index',
+						width: 430,
+						check_path: false
+					}
+				}
+			)
+
+			// Upload
+			const timestamp = Date.now()
+			const fileName = `guest-qrcode/${id}-${timestamp}.png`
+			const uploadRes = await uniCloud.uploadFile({
+				cloudPath: fileName,
+				fileContent: Buffer.from(codeRes.data)
+			})
+
+			// Save
+			await guestCollection.doc(id).update({
+				share_qrcode: {
+					url: uploadRes.fileID,
+					created_at: timestamp
+				}
+			})
+
+			return { code: 0, data: { qrcode_url: uploadRes.fileID } }
+
+		} catch (e) {
+			console.error('Generate Share QR Error:', e)
+			return { code: -1, message: '生成失败: ' + e.message }
 		}
 	}
 }

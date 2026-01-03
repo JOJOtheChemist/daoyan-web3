@@ -6,6 +6,7 @@
 				:avatar="item.userAvatar" 
 				:name="item.userName" 
 				:time="item.time"
+				:user-id="item.userId"
 			/>
 		</view>
 		
@@ -13,7 +14,7 @@
 		<image 
 			v-if="item.topImage" 
 			:src="item.topImage" 
-			:mode="isLarge ? 'aspectFill' : 'widthFix'" 
+			:mode="'aspectFill'" 
 			class="top-img"
 			:class="{ 'is-large-img': isLarge }"
 		></image>
@@ -31,6 +32,7 @@
 		<night-item-footer 
 			:user-avatar="item.userAvatar"
 			:user-name="item.userName"
+			:user-id="item.userId"
 			:show-user="!!item.topImage"
 			:time="item.time"
 			:likes="item.likes"
@@ -99,11 +101,12 @@ export default {
 
 .top-img {
 	width: 100%;
+	height: 320rpx; /* Fixed height to avoid long images */
 	display: block;
 }
 
 .is-large-img {
-	height: 300rpx; /* Aggressively reduced from 400rpx */
+	height: 400rpx; /* Larger but still limited */
 }
 
 .content-box {

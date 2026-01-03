@@ -2,6 +2,10 @@
 	<view class="guests-section">
 		<view class="header">
 			<text class="title">往期重磅嘉宾</text>
+			<view class="view-more-btn" @click="goToGuestList" v-if="guests && guests.length > 0">
+				<text class="view-more-text">全部 {{ guests.length }} 位</text>
+				<text class="arrow">→</text>
+			</view>
 		</view>
 
 		<scroll-view class="guests-scroll" scroll-x="true" enable-flex="true" show-scrollbar="false">
@@ -24,6 +28,9 @@
 					<view class="gradient-overlay"></view>
 					<view class="guest-info">
 						<text class="guest-category" :class="['text-neon', 'text-cyan', 'text-hot'][index % 3]">{{ item.title }}</text>
+						<view class="id-tags-grid" v-if="item.identities && item.identities.length">
+							<text v-for="(tag, tidx) in item.identities" :key="tidx" class="id-tag-mini">{{ tag }}</text>
+						</view>
 						<text class="guest-name">{{ item.name }}</text>
 					</view>
 				</view>
@@ -54,6 +61,15 @@
 				uni.navigateTo({
 					url: `/pages/user-profile/user-profile?id=${item._id}`
 				})
+			},
+			goToGuestList() {
+				uni.switchTab({
+					url: '/pages/index/index',
+					success: () => {
+						// Use event bus to switch to guest tab
+						uni.$emit('switchPlanetTab', 2)
+					}
+				})
 			}
 		}
 	}
@@ -67,7 +83,7 @@
 	.header {
 		display: flex;
 		justify-content: space-between;
-		align-items: flex-end;
+		align-items: center;
 		margin-bottom: 8px; /* Reduced spacing */
 		padding: 0 8px;
 	}
@@ -76,6 +92,31 @@
 		font-weight: 700;
 		font-size: 16px; /* Reduced from 18px */
 		color: #F1F1F1;
+	}
+
+	.view-more-btn {
+		display: flex;
+		align-items: center;
+		gap: 2px;
+		opacity: 0.8;
+	}
+
+	.view-more-btn:active {
+		opacity: 1;
+		transform: scale(0.98);
+	}
+
+	.view-more-text {
+		font-size: 12px;
+		color: #CCFF00;
+		font-weight: 500;
+	}
+
+	.arrow {
+		font-size: 11px;
+		color: #CCFF00;
+		font-weight: 700;
+		margin-left: 1px;
 	}
 
 	.subtitle {
@@ -149,12 +190,36 @@
 		font-weight: 700;
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
-		margin-bottom: 2px;
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		line-height: 1.3;
+	}
+
+	.id-tags-grid {
+		margin-top: 4px;
+		margin-bottom: 4px;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+		max-height: 28px; /* Limit to 2 lines */
+		overflow: hidden;
+	}
+
+	.id-tag-mini {
+		font-size: 7px;
+		background: #CCFF00;
+		color: #000;
+		padding: 0 4px;
+		border-radius: 2px;
+		font-weight: 800;
 	}
 
 	.guest-name {
-		font-size: 12px;
-		font-weight: 700;
+		font-size: 11px;
+		font-weight: 800;
 		color: white;
 		line-height: 1.1;
 	}

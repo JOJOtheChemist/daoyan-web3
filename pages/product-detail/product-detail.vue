@@ -68,6 +68,7 @@
 
     <!-- 底部悬浮栏 -->
     <BottomBar 
+      :liked="isFavorite"
       @like="handleLike"
       @share="handleShare"
       @cta-click="handleCTAClick"
@@ -139,7 +140,8 @@ export default {
           stars: 5,
           content: '非常棒的产品，极大地提升了我的工作效率！'
         }
-      ]
+      ],
+      isFavorite: false
     }
   },
 
@@ -188,10 +190,13 @@ export default {
               position: f.title,
               avatar: f.avatar,
               introduction: f.bio,
-              followed: false,
-              requested: false
-            }));
-          }
+                followed: false,
+                requested: false
+              }));
+            }
+
+            // 获取收藏状态
+            this.fetchFavoriteStatus();
         } else {
           uni.showToast({ title: res.message, icon: 'none' });
         }
@@ -238,8 +243,40 @@ export default {
       console.log('Write review');
     },
 
-    handleLike(liked) {
-      console.log('Liked:', liked);
+    async fetchFavoriteStatus() {
+      try {
+        const userCenter = uniCloud.importObject('user-center');
+        const res = await userCenter.checkFavoriteStatus({ id: this.productId, type: 'product' });
+        if (res.code === 0) {
+          this.isFavorite = res.data.liked;
+        }
+      } catch (e) {
+        console.error('Check Favorite Status Error:', e);
+      }
+    },
+
+    async handleLike(liked) {
+      try {
+        const userCenter = uniCloud.importObject('user-center');
+        const res = await userCenter.toggleFavorite({ id: this.productId, type: 'product' });
+        
+        if (res.code === 0) {
+          this.isFavorite = res.data.liked;
+          uni.showToast({ 
+            title: this.isFavorite ? '已收藏' : '已取消收藏', 
+            icon: 'none',
+            duration: 1000
+          });
+        } else if (res.code === 401) {
+          uni.showToast({ title: '请先登录', icon: 'none' });
+          // 可选：跳转登录页
+        } else {
+          uni.showToast({ title: res.message || '操作失败', icon: 'none' });
+        }
+      } catch (e) {
+        console.error('Like Error:', e);
+        uni.showToast({ title: '操作异常', icon: 'none' });
+      }
     },
 
     handleShare() {

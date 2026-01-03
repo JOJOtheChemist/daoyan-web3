@@ -12,10 +12,22 @@
 export default {
 	name: 'NightItemUser',
 	props: {
-		userId: [String, Number], // Added to identify the user
-		avatar: String,
-		name: String,
-		time: String,
+		userId: {
+			type: [String, Number],
+			default: ''
+		},
+		avatar: {
+			type: String,
+			default: ''
+		},
+		name: {
+			type: String,
+			default: ''
+		},
+		time: {
+			type: String,
+			default: ''
+		},
 		isSmall: {
 			type: Boolean,
 			default: false

@@ -10,6 +10,14 @@
 			}
 		},
 		{
+			"path": "pages/login-entry/index",
+			"style": {
+				"navigationBarTitleText": "登录",
+				"navigationStyle": "custom",
+				"backgroundColor": "#050505"
+			}
+		},
+		{
 			"path": "pages/index/index",
 			"style": {
 				"navigationBarTitleText": "星球",
@@ -112,8 +120,45 @@
 				"navigationStyle": "custom",
 				"backgroundColor": "#050505"
 			}
+		},
+		{
+			"path": "pages/publish-dynamic/index",
+			"style": {
+				"navigationBarTitleText": "发布动态",
+				"navigationStyle": "custom",
+				"backgroundColor": "#050505"
+			}
+		},
+		{
+			"path": "pages/debug/guest-claim",
+			"style": {
+				"navigationBarTitleText": "身份认领调试",
+				"navigationStyle": "custom",
+				"backgroundColor": "#050505"
+			}
 		}
-	],
+	,{
+    "path": "uni_modules/uni-pay/pages/success/success",
+    "style": {
+        "backgroundColor": "#F8F8F8",
+        "navigationBarTitleText": "支付成功"
+    }
+}
+,{
+    "path": "uni_modules/uni-pay/pages/ad-interactive-webview/ad-interactive-webview",
+    "style": {
+        "backgroundColor": "#F8F8F8",
+        "navigationBarTitleText": "ad"
+    }
+}
+,{
+    "path": "uni_modules/uni-pay/pages/pay-desk/pay-desk",
+    "style": {
+        "backgroundColor": "#F8F8F8",
+        "navigationBarTitleText": "收银台"
+    }
+}
+],
 	"easycom": {
 		"autoscan": true,
 		"custom": {}
@@ -147,6 +192,5 @@
 				"text": "个人"
 			}
 		]
-	},
-	"uniIdRouter": {}
+	}
 }

@@ -76,50 +76,115 @@
 			}
 		},
 		methods: {
-			goToActivityDetail(index) {
-				const activity = this.activities[index]
-				if (!activity) return
-				// 如果是已结束状态，跳转到回顾页
-				if (activity.status === 3) {
-					this.goToEventReview()
-					return
-				}
+		goToActivityDetail(index) {
+			const activity = this.activities[index]
+			if (!activity) return
+
+			const isEnded = this.isActivityEnded(activity)
+
+			// 兼容处理：如果是已结束状态，跳转到回顾页
+			if (isEnded || activity.status === 3) {
 				uni.navigateTo({
-					url: `/pages/activity-detail/activity-detail?id=${activity._id}`
+					url: `/pages/event-review/index?id=${activity._id}`
 				})
-			},
-			goToEventReview() {
-				uni.navigateTo({
-					url: '/pages/event-review/index'
-				})
-			},
-			formatDate(timestamp) {
-				if (!timestamp) return ''
-				const date = new Date(timestamp)
-				const mm = date.getMonth() + 1
-				const dd = date.getDate()
-				const week = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][date.getDay()]
-				return `${mm}.${dd} ${week}`
-			},
-			formatStatus(item) {
-				const statusMap = {
-					1: '热卖中',
-					2: '已售罄',
-					3: '已结束'
-				}
-				return item.price === 0 && item.status === 1 ? '免费' : statusMap[item.status] || '准备中'
-			},
-			formatPrice(item) {
-				if (item.price === 0) return 'Free'
-				return `${item.currency === 'POINTS' ? '' : '¥'}${item.price}${item.currency === 'POINTS' ? ' 积分' : ''}`
-			},
-			formatAction(item) {
-				if (item.status === 3) return '精彩回顾'
-				if (item.status === 2) return '已售罄'
-				return item.price === 0 ? '报名' : '抢票'
+				return
 			}
+			uni.navigateTo({
+				url: `/pages/activity-detail/activity-detail?id=${activity._id}`
+			})
+		},
+		formatDate(timestamp) {
+			if (!timestamp) return ''
+			const date = new Date(timestamp)
+			const mm = date.getMonth() + 1
+			const dd = date.getDate()
+			const week = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][date.getDay()]
+			return `${mm}.${dd} ${week}`
+		},
+		formatStatus(item) {
+			// 优先根据计算逻辑判断
+			if (this.isActivityEnded(item)) {
+				return '已结束'
+			}
+			const statusMap = {
+				1: '热卖中',
+				2: '已售罄'
+			}
+			return item.price === 0 && (item.status === 1) ? '免费' : statusMap[item.status] || '报名中'
+		},
+		formatPrice(item) {
+			if (item.price === 0) return 'Free'
+			return `${item.currency === 'POINTS' ? '' : '¥'}${item.price}${item.currency === 'POINTS' ? ' 积分' : ''}`
+		},
+		formatAction(item) {
+			// 动态判断是否已结束
+			if (this.isActivityEnded(item) || item.status === 3) {
+				return '回顾'
+			}
+			if (item.status === 2) return '已售罄'
+			return item.price === 0 ? '立刻报名' : '立刻抢购'
+		},
+		// 解析活动时间字符串
+		parseActivityTime(rawTime) {
+			if (!rawTime) return null
+			
+			// 移除所有空格
+			const cleaned = rawTime.replace(/\s+/g, '')
+			
+			// 尝试匹配不同格式
+			// 格式1: "2024.11.16"
+			let match = cleaned.match(/(\d{4})\.(\d{1,2})\.(\d{1,2})/)
+			if (match) {
+				return new Date(parseInt(match[1]), parseInt(match[2]) - 1, parseInt(match[3]))
+			}
+			
+			// 格式2: "2024年11月23日"
+			match = cleaned.match(/(\d{4})年(\d{1,2})月(\d{1,2})日/)
+			if (match) {
+				return new Date(parseInt(match[1]), parseInt(match[2]) - 1, parseInt(match[3]))
+			}
+			
+			// 格式3: "2025年01月04日14:00~16:00"
+			match = cleaned.match(/(\d{4})年(\d{1,2})月(\d{1,2})日(\d{1,2}):(\d{2})/)
+			if (match) {
+				return new Date(parseInt(match[1]), parseInt(match[2]) - 1, parseInt(match[3]), 
+							  parseInt(match[4]), parseInt(match[5]))
+			}
+			
+			return null
+		},
+		// 判断活动是否已结束
+		isActivityEnded(activity) {
+			const now = Date.now()
+
+			// 1. 优先使用 end_date (由 DB 自动生成或手动设置)
+			if (activity.end_date) {
+				// 确保转为 Date 对象进行比较，兼容不同格式
+				const endDate = new Date(activity.end_date).getTime()
+				return endDate < now
+			}
+
+			// 2. 如果只有 start_date
+			if (activity.start_date) {
+				const startDate = new Date(activity.start_date).getTime()
+				// 如果已经过了开始时间 24 小时，暂认为结束（兜底逻辑）
+				return startDate < (now - 24 * 3600 * 1000)
+			}
+
+			// 3. 检查 raw_time (历史遗留格式)
+			if (activity.raw_time) {
+				const activityDate = this.parseActivityTime(activity.raw_time)
+				if (activityDate) {
+					const activityTimestamp = activityDate.getTime()
+					return activityTimestamp < (now - 24 * 3600 * 1000)
+				}
+			}
+			
+			// 4. 最后依赖 status 字段
+			return activity.status === 3
 		}
 	}
+}
 </script>
 
 <style scoped>
@@ -249,9 +314,12 @@
 		font-size: 16px;
 		font-weight: 700;
 		color: #F1F1F1;
-		white-space: nowrap;
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
 		overflow: hidden;
 		text-overflow: ellipsis;
+		line-height: 1.3;
 	}
 
 	.date {

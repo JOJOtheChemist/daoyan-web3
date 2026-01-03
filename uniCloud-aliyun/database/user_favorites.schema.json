@@ -1,0 +1,60 @@
+{
+    "bsonType": "object",
+    "required": [
+        "user_id",
+        "favorite_id",
+        "type"
+    ],
+    "permission": {
+        "read": "auth.uid == doc.user_id",
+        "create": "auth.uid != null",
+        "update": "auth.uid == doc.user_id",
+        "delete": "auth.uid == doc.user_id"
+    },
+    "properties": {
+        "_id": {
+            "description": "收藏记录ID"
+        },
+        "user_id": {
+            "bsonType": "string",
+            "description": "用户ID",
+            "foreignKey": "uni-id-users._id"
+        },
+        "favorite_id": {
+            "bsonType": "string",
+            "description": "被收藏的项目ID (例如产品ID)"
+        },
+        "type": {
+            "bsonType": "string",
+            "description": "收藏类型: product, activity, etc.",
+            "enum": [
+                "product",
+                "activity"
+            ]
+        },
+        "created_at": {
+            "bsonType": "timestamp",
+            "forceDefaultValue": {
+                "$env": "now"
+            }
+        }
+    },
+    "indexes": [
+        {
+            "name": "user_id_favorite_id_unique",
+            "key": {
+                "user_id": 1,
+                "favorite_id": 1
+            },
+            "unique": true
+        },
+        {
+            "name": "user_id_type_created_at",
+            "key": {
+                "user_id": 1,
+                "type": 1,
+                "created_at": -1
+            }
+        }
+    ]
+}

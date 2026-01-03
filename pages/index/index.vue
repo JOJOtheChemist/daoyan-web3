@@ -7,7 +7,7 @@
 		</view>
 		
 		<view class="content">
-			<night-planet-flow />
+			<night-planet-flow ref="planetFlow" />
 		</view>
 		<NightBottomBar :activeTab="2" />
 	</view>
@@ -32,6 +32,11 @@ export default {
 	},
 	onLoad() {
 
+	},
+	onReachBottom() {
+		if (this.$refs.planetFlow && this.$refs.planetFlow.onReachBottomTrigger) {
+			this.$refs.planetFlow.onReachBottomTrigger()
+		}
 	},
 	methods: {
 

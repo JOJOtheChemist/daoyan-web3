@@ -27,13 +27,13 @@
 						<view class="mentor-header">
 							<image :src="item.avatar" class="mentor-avatar" mode="aspectFill"></image>
 							<view class="mentor-meta">
-								<text class="mentor-name">{{ item.name }}</text>
-								<text class="mentor-role">{{ item.title }}</text>
-							</view>
+					<text class="mentor-name">{{ item.name }}</text>
+					<text class="mentor-role">{{ item.title }}</text>
+				</view>
 						</view>
 						<view class="mentor-quote">
 							<text class="quote-mark start">“</text>
-							<text class="quote-text">{{ item.quote || item.bio }}</text>
+							<text class="quote-text">{{ item.quote }}</text>
 							<text class="quote-mark end">”</text>
 						</view>
 					</view>
@@ -133,6 +133,7 @@
 		height: 40px;
 		border-radius: 50%;
 		border: 1px solid rgba(255, 255, 255, 0.2);
+		flex-shrink: 0;
 	}
 	
 	.mentor-meta {
@@ -144,12 +145,28 @@
 		font-size: 14px;
 		font-weight: 700;
 		color: #F1F1F1;
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 1;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
-	
+
 	.mentor-role {
-		font-size: 10px;
-		color: #9ca3af; /* gray-400 */
+		font-size: 11px;
+		font-weight: 400;
+		color: #999999;
+		margin-top: 2px;
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 1;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
+
+	.text-neon { color: #D4FF00; }
+	.text-cyan { color: #00F0FF; }
+	.text-hot { color: #FF2E93; }
     
 	.mentor-quote {
 		background-color: rgba(0, 0, 0, 0.3);

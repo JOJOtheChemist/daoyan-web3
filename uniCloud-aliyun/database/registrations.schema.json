@@ -1,0 +1,56 @@
+{
+    "bsonType": "object",
+    "required": [
+        "activity_id",
+        "identity"
+    ],
+    "permission": {
+        "read": true,
+        "create": true,
+        "update": "auth.uid == doc.user_id || 'admin' in auth.role",
+        "delete": "'admin' in auth.role"
+    },
+    "properties": {
+        "_id": {
+            "description": "报名记录ID"
+        },
+        "activity_id": {
+            "bsonType": "string",
+            "title": "活动ID",
+            "foreignKey": "activities._id"
+        },
+        "user_id": {
+            "bsonType": "string",
+            "title": "用户ID",
+            "foreignKey": "uni-id-users._id",
+            "defaultValue": {
+                "$env": "uid"
+            }
+        },
+        "identity": {
+            "bsonType": "string",
+            "title": "报名时身份",
+            "description": "存储报名时的主要职业身份，用于统计"
+        },
+        "status": {
+            "bsonType": "int",
+            "title": "报名状态",
+            "description": "0=取消, 1=有效, 2=已核销",
+            "defaultValue": 1
+        },
+        "created_at": {
+            "bsonType": "timestamp",
+            "title": "报名时间",
+            "forceDefaultValue": {
+                "$env": "now"
+            }
+        },
+        "updated_at": {
+            "bsonType": "timestamp",
+            "title": "更新时间",
+            "forceDefaultValue": {
+                "$env": "now"
+            }
+        }
+    }
+}

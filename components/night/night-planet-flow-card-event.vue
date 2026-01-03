@@ -47,9 +47,16 @@ export default {
 					url: `/pages/course-detail/course-detail?id=${this.item.id}`
 				})
 			} else {
-				uni.navigateTo({
-					url: `/pages/activity-detail/activity-detail?id=${this.item.id}`
-				})
+				// 如果是已结束活动，跳转到回顾页
+				if (this.item.tag === '已结束') {
+					uni.navigateTo({
+						url: `/pages/event-review/index?id=${this.item.id}`
+					})
+				} else {
+					uni.navigateTo({
+						url: `/pages/activity-detail/activity-detail?id=${this.item.id}`
+					})
+				}
 			}
 		}
 	}

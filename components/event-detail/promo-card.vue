@@ -1,24 +1,17 @@
 <template>
-	<view class="promo-card">
+	<view class="promo-card" v-if="activity">
 		<view class="promo-title-row">
 			<text class="promo-title">会员推广权益</text>
 		</view>
 
 		<view class="benefits-grid">
-			<view class="benefit-box highlight">
-				<text class="b-tag tag-hot">共建成员</text>
-				<text class="b-val">90%</text>
-				<text class="b-desc">返佣即时到账</text>
-			</view>
-			<view class="benefit-box">
-				<text class="b-tag">推荐购票</text>
-				<text class="b-val">7 折</text>
-				<text class="b-desc">会员专属福利</text>
-			</view>
-			<view class="benefit-box">
-				<text class="b-tag">转发有礼</text>
-				<text class="b-val">积分</text>
-				<text class="b-desc">免费兑换门票</text>
+			<view class="benefit-box" 
+				v-for="(benefit, index) in displayBenefits" 
+				:key="index"
+				:class="{ highlight: benefit.highlight }">
+				<text class="b-tag" :class="{ 'tag-hot': benefit.highlight }">{{ benefit.tag }}</text>
+				<text class="b-val">{{ benefit.value }}</text>
+				<text class="b-desc">{{ benefit.description }}</text>
 			</view>
 		</view>
 
@@ -36,6 +29,19 @@ export default {
 		activity: {
 			type: Object,
 			default: () => null
+		}
+	},
+	computed: {
+		displayBenefits() {
+			const defaults = [
+				{ tag: '共建成员', value: '0%', description: '返佣即时到账', highlight: true },
+				{ tag: '推荐购票', value: '待定', description: '会员专属福利', highlight: false },
+				{ tag: '转发有礼', value: '积分', description: '免费兑换门票', highlight: false }
+			];
+			if (!this.activity || !this.activity.promo_benefits || this.activity.promo_benefits.length === 0) {
+				return defaults;
+			}
+			return this.activity.promo_benefits;
 		}
 	},
 	methods: {
@@ -180,5 +186,14 @@ export default {
 
 .btn-icon {
 	font-size: 28rpx;
+}
+.empty-placeholder {
+	padding: 40rpx 0;
+	text-align: center;
+	color: rgba(255, 255, 255, 0.3);
+	font-size: 24rpx;
+	border: 1px dashed rgba(255, 255, 255, 0.1);
+	border-radius: 20rpx;
+	margin-bottom: 24rpx;
 }
 </style>

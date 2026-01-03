@@ -23,7 +23,15 @@
 				<image v-if="item.avatar" :src="item.avatar" class="guest-avatar" mode="aspectFill"></image>
 				<view class="gradient-overlay"></view>
 				<view class="guest-info">
-					<text class="guest-category" :class="['text-neon', 'text-cyan', 'text-hot'][index % 3]">{{ item.title }}</text>
+					<!-- 1. Title (Colorful, Top, 3-line limit) -->
+					<text class="guest-title-desc" :class="['text-neon', 'text-cyan', 'text-hot'][index % 3]" v-if="item.title">{{ item.title }}</text>
+					
+					<!-- 2. Tags (Multiple, Middle) -->
+					<view class="id-tags-grid" v-if="item.identities && item.identities.length">
+						<text v-for="(tag, tidx) in item.identities" :key="tidx" class="id-tag-mini">{{ tag }}</text>
+					</view>
+					
+					<!-- 3. Name (Bottom) -->
 					<text class="guest-name">{{ item.name }}</text>
 				</view>
 			</view>
@@ -129,16 +137,44 @@ export default {
 	margin-bottom: 2px;
 }
 
-.guest-name {
-	font-size: 11px;
+.id-tags-grid {
+	margin-top: 6px;
+	margin-bottom: 6px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	max-height: 32px; /* Limit to approx 2 lines */
+	overflow: hidden;
+}
+
+.id-tag-mini {
+	font-size: 8px;
+	background: #CCFF00;
+	color: #000;
+	padding: 0 4px;
+	border-radius: 2px;
+	font-weight: 800;
+}
+
+.guest-title-desc {
+	font-size: 8px;
 	font-weight: 700;
-	color: white;
-	line-height: 1.2;
+	line-height: 1.3;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
 	overflow: hidden;
 	text-overflow: ellipsis;
-	display: -webkit-box;
-	-webkit-line-clamp: 2;
-	-webkit-box-orient: vertical;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: #FFFFFF; /* Default to white for visibility on black background */
+}
+
+.guest-name {
+	font-size: 13px;
+	font-weight: 900;
+	color: white;
+	line-height: 1.2;
 }
 
 .text-neon { color: #D4FF00; }

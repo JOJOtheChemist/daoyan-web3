@@ -21,20 +21,15 @@
 <script>
 export default {
   name: 'bottom-bar',
-  data() {
-    return {
-      liked: false
+  props: {
+    liked: {
+      type: Boolean,
+      default: false
     }
   },
   methods: {
     handleLike() {
-      this.liked = !this.liked;
-      this.$emit('like', this.liked);
-      uni.showToast({ 
-        title: this.liked ? '已收藏' : '已取消收藏', 
-        icon: 'none',
-        duration: 1000
-      });
+      this.$emit('like', !this.liked);
     },
     handleShare() {
       this.$emit('share');

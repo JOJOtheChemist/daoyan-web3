@@ -66,11 +66,9 @@ export default {
 		return {
 			statusBarHeight: sys.statusBarHeight + 20, 
 			tabs: [
-				{ name: '推荐' },
-				{ name: '最新' },
-				{ name: '口碑' },
-				{ name: 'BP库' },
-				{ name: '嘉宾池' }
+				{ name: '星球动态' },
+				{ name: '嘉宾池' },
+				{ name: 'BP库' }
 			]
 		}
 	}

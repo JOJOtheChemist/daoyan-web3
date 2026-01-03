@@ -59,6 +59,14 @@
             "forceDefaultValue": {
                 "$env": "now"
             }
+        },
+        "identities": {
+            "bsonType": "array",
+            "title": "身份标签",
+            "description": "嘉宾的职业身份标签列表",
+            "items": {
+                "bsonType": "string"
+            }
         }
     }
 }

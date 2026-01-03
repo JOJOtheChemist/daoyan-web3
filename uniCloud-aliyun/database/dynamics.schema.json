@@ -1,0 +1,60 @@
+{
+    "bsonType": "object",
+    "required": [
+        "content",
+        "guest_id"
+    ],
+    "permission": {
+        "read": true,
+        "create": true,
+        "update": true,
+        "delete": true
+    },
+    "properties": {
+        "_id": {
+            "description": "动态ID"
+        },
+        "content": {
+            "bsonType": "string",
+            "title": "动态内容",
+            "label": "内容"
+        },
+        "images": {
+            "bsonType": "array",
+            "title": "图片列表",
+            "items": {
+                "bsonType": "string"
+            }
+        },
+        "guest_id": {
+            "bsonType": "string",
+            "title": "发布者ID",
+            "description": "关联 guest_profiles 表的 ID",
+            "foreignKey": "guest_profiles._id"
+        },
+        "likes": {
+            "bsonType": "int",
+            "title": "点赞数",
+            "defaultValue": 0
+        },
+        "linked_event_id": {
+            "bsonType": "string",
+            "title": "关联活动ID",
+            "foreignKey": "activities._id"
+        },
+        "created_at": {
+            "bsonType": "timestamp",
+            "title": "创建时间",
+            "forceDefaultValue": {
+                "$env": "now"
+            }
+        },
+        "updated_at": {
+            "bsonType": "timestamp",
+            "title": "更新时间",
+            "forceDefaultValue": {
+                "$env": "now"
+            }
+        }
+    }
+}

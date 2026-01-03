@@ -1,9 +1,26 @@
 <template>
 	<view class="hero-section">
-		<image v-if="activity && activity.cover_image" :src="activity.cover_image" mode="aspectFill" class="hero-image"></image>
-		<view class="orb orb-1" v-if="!activity || !activity.cover_image"></view>
-		<view class="orb orb-2" v-if="!activity || !activity.cover_image"></view>
-		<view class="hero-overlay" v-if="activity && activity.cover_image"></view>
+		<!-- Image Swiper for multiple images -->
+		<view class="swiper-container" v-if="activity && hasImages">
+			<swiper 
+				class="image-swiper" 
+				circular 
+				:indicator-dots="imageList.length > 1"
+				indicator-active-color="#CCFF00"
+				indicator-color="rgba(255, 255, 255, 0.3)"
+			>
+				<swiper-item v-for="(img, idx) in imageList" :key="idx">
+					<image :src="img" mode="aspectFill" class="swiper-img" @click="previewImage(idx)"></image>
+				</swiper-item>
+			</swiper>
+			<view class="hero-overlay"></view>
+		</view>
+		
+		<!-- Fallback orbs when no images -->
+		<view class="orb orb-1" v-if="!hasImages"></view>
+		<view class="orb orb-2" v-if="!hasImages"></view>
+		
+		<!-- Navigation bar -->
 		<view class="nav-bar">
 			<view class="icon-btn" @tap="goBack">
 				<text class="icon">←</text>
@@ -24,6 +41,20 @@ export default {
 			default: () => ({})
 		}
 	},
+	computed: {
+		imageList() {
+			// Priority: images array > cover_image as single item > empty array
+			if (this.activity && this.activity.images && this.activity.images.length > 0) {
+				return this.activity.images;
+			} else if (this.activity && this.activity.cover_image) {
+				return [this.activity.cover_image];
+			}
+			return [];
+		},
+		hasImages() {
+			return this.imageList.length > 0;
+		}
+	},
 	methods: {
 		goBack() {
 			uni.navigateBack();
@@ -33,6 +64,14 @@ export default {
 				title: '分享功能',
 				icon: 'none'
 			});
+		},
+		previewImage(current) {
+			if (this.imageList.length > 0) {
+				uni.previewImage({
+					current: current,
+					urls: this.imageList
+				});
+			}
 		}
 	}
 }
@@ -44,15 +83,26 @@ export default {
 	background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
 	position: relative;
 	overflow: hidden;
-	border-radius: 0 0 60rpx 60rpx;
 }
 
-.hero-image {
+/* Swiper Container */
+.swiper-container {
 	width: 100%;
 	height: 100%;
 	position: absolute;
 	top: 0;
 	left: 0;
+	background: #000;
+}
+
+.image-swiper {
+	width: 100%;
+	height: 100%;
+}
+
+.swiper-img {
+	width: 100%;
+	height: 100%;
 }
 
 .hero-overlay {

@@ -1,34 +1,43 @@
 <template>
-	<view class="card" v-if="activity && activity.registration_stats">
+	<view class="card" v-if="activity">
 		<view class="stats-header">
 			<text class="stats-title">报名情况</text>
 			<text class="stats-count">
-				<text class="count-num">{{ activity.registration_stats.current }}</text> 
-				/ {{ activity.registration_stats.total }}人
+				<text class="count-num">{{ currentStats.current }}</text> 
+				/ {{ currentStats.total }}人
 			</text>
 		</view>
 
-		<view class="stacked-bar">
-			<view v-for="(item, index) in activity.registration_stats.ratios" 
-				:key="index" 
-				class="sb-seg" 
-				:style="{ width: item.value + '%', backgroundColor: item.color }">
+		<view class="stats-bars">
+			<view v-for="(item, index) in currentStats.ratios" :key="index" class="stat-row">
+				<view class="stat-info">
+					<text class="stat-label">{{ item.label }}</text>
+					<text class="stat-value">{{ item.value }}%</text>
+				</view>
+				<view class="progress-bg">
+					<view class="progress-fill" :style="{ width: item.value + '%', backgroundColor: item.color }"></view>
+				</view>
 			</view>
-		</view>
-
-		<view class="legend-row">
-			<view class="legend-item" v-for="(item, index) in activity.registration_stats.ratios" :key="index">
-				<view class="dot" :style="{ background: item.color }"></view>
-				<text>{{ item.label }}{{ item.value }}%</text>
+			<!-- Visual placeholder if all are 0 -->
+			<view v-if="totalRatio === 0" class="empty-state">
+				<view class="progress-bg"><view class="progress-fill" style="width: 10%; background: rgba(255,255,255,0.1)"></view></view>
 			</view>
 		</view>
 
 		<view class="participants-row">
 			<view class="avatar-group">
-				<image v-for="i in 4" :key="i" 
-					:src="'https://api.dicebear.com/7.x/avataaars/svg?seed=' + (activity._id + i)" 
-					class="participant-avatar" 
-					mode="aspectFill" />
+				<!-- Show placeholder avatars if 0, or actual ones if > 0 -->
+				<template v-if="currentStats.current > 0">
+					<image v-for="i in Math.min(currentStats.current, 4)" :key="i" 
+						:src="'https://api.dicebear.com/7.x/avataaars/svg?seed=' + (activity._id + i)" 
+						class="participant-avatar" 
+						mode="aspectFill" />
+				</template>
+				<template v-else>
+					<view class="participant-avatar empty-avatar" v-for="i in 3" :key="'e'+i">
+						<text class="e-text">?</text>
+					</view>
+				</template>
 			</view>
 			<text class="link-more" @tap="viewParticipants">查看参与者 →</text>
 		</view>
@@ -44,11 +53,35 @@ export default {
 			default: () => null
 		}
 	},
+	computed: {
+		currentStats() {
+			const defaults = {
+				current: 0,
+				total: 100,
+				ratios: [
+					{ label: '投资人', value: 0, color: '#CCFF00' },
+					{ label: '主理人', value: 0, color: '#3A41C6' },
+					{ label: '开发者', value: 0, color: '#6C5DD3' }
+				]
+			};
+			if (!this.activity || !this.activity.registration_stats) return defaults;
+			
+			const stats = this.activity.registration_stats;
+			return {
+				current: stats.current || 0,
+				total: stats.total || 0,
+				ratios: (stats.ratios && stats.ratios.length > 0) ? stats.ratios : defaults.ratios
+			};
+		},
+		totalRatio() {
+			return this.currentStats.ratios.reduce((sum, item) => sum + item.value, 0);
+		}
+	},
 	methods: {
 		viewParticipants() {
-			uni.showToast({
-				title: '查看参与者列表',
-				icon: 'none'
+			if (!this.activity) return;
+			uni.navigateTo({
+				url: `/pages/participants/index?id=${this.activity._id}`
 			});
 		}
 	}
@@ -63,19 +96,6 @@ export default {
 	border-radius: 48rpx;
 	padding: 48rpx 40rpx;
 	margin-bottom: 24rpx;
-	animation: slideUp 0.6s 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-	opacity: 0;
-}
-
-@keyframes slideUp {
-	from {
-		opacity: 0;
-		transform: translateY(40rpx);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
 }
 
 .stats-header {
@@ -102,64 +122,53 @@ export default {
 	font-weight: 700;
 }
 
-.stacked-bar {
+.stats-bars {
 	display: flex;
-	width: 100%;
-	height: 16rpx;
-	border-radius: 99rpx;
-	overflow: hidden;
-	margin-bottom: 20rpx;
-	background: rgba(255, 255, 255, 0.05);
+	flex-direction: column;
+	gap: 20rpx;
+	margin-bottom: 32rpx;
 }
 
-.sb-seg {
-	height: 100%;
-}
-
-.sb-1 {
-	width: 42%;
-	background: #CCFF00;
-}
-
-.sb-2 {
-	width: 28%;
-	background: #3B82F6;
-}
-
-.sb-3 {
-	width: 15%;
-	background: #8B5CF6;
-}
-
-.sb-4 {
-	width: 10%;
-	background: #F43F5E;
-}
-
-.sb-5 {
-	width: 5%;
-	background: rgba(255, 255, 255, 0.2);
-}
-
-.legend-row {
+.stat-row {
 	display: flex;
-	flex-wrap: wrap;
-	gap: 16rpx 24rpx;
-}
-
-.legend-item {
-	display: flex;
-	align-items: center;
+	flex-direction: column;
 	gap: 8rpx;
+}
+
+.stat-info {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.stat-label {
 	font-size: 20rpx;
 	color: #94a3b8;
-	font-weight: 500;
+	font-weight: 600;
 }
 
-.dot {
-	width: 12rpx;
-	height: 12rpx;
-	border-radius: 50%;
+.stat-value {
+	font-size: 20rpx;
+	color: #F1F1F1;
+	font-weight: 700;
+}
+
+.progress-bg {
+	width: 100%;
+	height: 8rpx;
+	background: rgba(255, 255, 255, 0.05);
+	border-radius: 4rpx;
+	overflow: hidden;
+}
+
+.progress-fill {
+	height: 100%;
+	border-radius: 4rpx;
+	transition: width 0.6s ease;
+}
+
+.empty-state {
+	opacity: 0.3;
 }
 
 .participants-row {
@@ -167,12 +176,13 @@ export default {
 	align-items: center;
 	margin-top: 32rpx;
 	padding-top: 32rpx;
-	border-top: 1px dashed rgba(255, 255, 255, 0.05);
+	border-top: 1px solid rgba(255, 255, 255, 0.05);
 	justify-content: space-between;
 }
 
 .avatar-group {
 	display: flex;
+	padding-left: 16rpx;
 }
 
 .participant-avatar {
@@ -184,8 +194,21 @@ export default {
 	background: #222;
 }
 
-.participant-avatar:first-child {
+.avatar-group .participant-avatar:first-child {
 	margin-left: 0;
+}
+
+.empty-avatar {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: rgba(255, 255, 255, 0.05);
+}
+
+.e-text {
+	color: rgba(255, 255, 255, 0.2);
+	font-size: 20rpx;
+	font-weight: 700;
 }
 
 .link-more {

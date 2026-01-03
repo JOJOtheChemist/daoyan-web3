@@ -9,18 +9,18 @@
 			<text class="page-subtitle">发现精彩创投盛宴</text>
 		</view>
 
-		<!-- Filter Section (Tags) -->
-		<view class="filter-container">
-			<scroll-view class="filter-scroll" scroll-x="true" show-scrollbar="false">
-				<view 
-					v-for="(tag, index) in tags" 
-					:key="index" 
-					:class="['filter-tag', activeTag === index ? 'active' : '']"
-					@click="$emit('update:activeTag', index)"
-				>
-					{{ tag }}
-				</view>
-			</scroll-view>
+		<!-- Tabs Section (like Planet) -->
+		<view class="tabs-container">
+			<view 
+				v-for="(tag, index) in tags" 
+				:key="index"
+				class="tab-item"
+				:class="{ active: activeTag === index }"
+				@click="$emit('update:activeTag', index)"
+			>
+				<text class="tab-text">{{ tag }}</text>
+				<view class="active-indicator" v-if="activeTag === index"></view>
+			</view>
 		</view>
 	</view>
 </template>
@@ -39,9 +39,9 @@ export default {
 		}
 	},
 	data() {
-		const sys = uni.getSystemInfoSync();
+		const windowInfo = uni.getWindowInfo();
 		return {
-			statusBarHeight: sys.statusBarHeight + 20
+			statusBarHeight: (windowInfo.statusBarHeight || 0) + 20
 		}
 	}
 }
@@ -54,7 +54,7 @@ export default {
 	z-index: 100;
 	background: rgba(5, 5, 5, 0.2);
 	backdrop-filter: blur(20px);
-	padding: 12px 0 20px;
+	padding: 12px 20px;
 	border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
@@ -62,7 +62,7 @@ export default {
 	display: flex;
 	flex-direction: column;
 	margin-bottom: 16px;
-	padding: 0 20px 0 24px;
+	padding-left: 4px;
 }
 
 .main-title-row {
@@ -99,37 +99,39 @@ export default {
 	font-weight: 500;
 }
 
-.filter-container {
-	width: 100%;
+/* Tabs like Planet */
+.tabs-container {
+	display: flex;
+	gap: 24px;
+	align-items: center;
 }
 
-.filter-scroll {
-	white-space: nowrap;
-	padding: 0 20px;
-	box-sizing: border-box;
+.tab-item {
+	position: relative;
+	padding: 4px 0;
+	transition: all 0.3s ease;
 }
 
-.filter-tag {
-	display: inline-block;
-	padding: 10rpx 36rpx;
-	background: rgba(255, 255, 255, 0.05);
-	border: 1px solid rgba(255, 255, 255, 0.1);
-	border-radius: 999rpx;
-	font-size: 28rpx;
-	color: #9CA3AF;
-	margin-right: 18rpx;
-	transition: all 0.3s;
+.tab-text {
+	font-size: 17px;
+	color: #94a3b8;
+	font-weight: 600;
 }
 
-.filter-tag.active {
+.tab-item.active .tab-text {
+	color: #CCFF00; /* Glow Neon */
+	font-size: 18px;
+	font-weight: 800;
+}
+
+.active-indicator {
+	position: absolute;
+	bottom: -4px;
+	left: 0;
+	right: 0;
+	height: 3px;
 	background: #CCFF00;
-	color: #050505;
-	border-color: #CCFF00;
-	font-weight: 700;
-	box-shadow: 0 0 10px rgba(204, 255, 0, 0.3);
-}
-
-.filter-tag:last-child {
-	margin-right: 40rpx;
+	border-radius: 2px;
+	box-shadow: 0 0 10px rgba(204, 255, 0, 0.6);
 }
 </style>

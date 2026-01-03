@@ -1,3 +1,8 @@
+import { officialActivities } from '../static/activity-temp/official_activities.js';
+import guestAvatarMapping from './db-seed/data/guest-avatar-mapping.json';
+import guestProfilesFull from './db-seed/data/guest-profiles-full.json';
+import { dynamics as dynamicsData } from './db-seed/data/dynamics.js';
+
 /**
  * 数据库初始化测试数据工具
  */
@@ -470,6 +475,38 @@ export async function seedDatabase() {
         const resPartners = await db.collection('partners').add(partners);
         results.push({ collection: 'partners', success: true, count: partners.length });
 
+        // 6. 动态 (关联刚刚插入的嘉宾和活动)
+        await db.collection('dynamics').where('_id != ""').remove();
+
+        // 获取刚刚插入的活动 ID
+        const actRes = await db.collection('activities').get();
+        const insertedActs = actRes.result.data;
+
+        const dynamicsToInsert = [];
+        for (const item of dynamicsData) {
+            const guestIndex = guest_profiles.findIndex(g => g.name === item.guest_name);
+            if (guestIndex !== -1) {
+                const doc = {
+                    content: item.content,
+                    images: item.images,
+                    guest_id: guestIds[guestIndex],
+                    likes: item.likes || 0
+                };
+
+                // 关联活动 (如果有 linked_event_name)
+                if (item.linked_event_name) {
+                    const activity = insertedActs.find(a => a.title === item.linked_event_name);
+                    if (activity) doc.linked_event_id = activity._id;
+                }
+
+                dynamicsToInsert.push(doc);
+            }
+        }
+        if (dynamicsToInsert.length > 0) {
+            await db.collection('dynamics').add(dynamicsToInsert);
+            results.push({ collection: 'dynamics', success: true, count: dynamicsToInsert.length });
+        }
+
         return { success: true, results };
     } catch (e) {
         console.error('Seed Error:', e);
@@ -654,6 +691,314 @@ export async function updateCourses() {
         };
     } catch (e) {
         console.error('Update Courses Error:', e);
+        return { success: false, error: e.message };
+    }
+}
+
+/**
+ * 增量同步嘉宾身份标签
+ */
+export async function syncOfficialGuests(onProgress) {
+    try {
+        console.log('开始增量同步嘉宾身份标签...');
+
+        // 1. 提取所有唯一的嘉宾
+        const guestMap = new Map();
+        officialActivities.forEach(act => {
+            if (act.raw_guests) {
+                act.raw_guests.forEach(g => {
+                    if (g.name && !guestMap.has(g.name)) {
+                        guestMap.set(g.name, {
+                            name: g.name,
+                            title: g.title,
+                            identities: g.identities || []
+                        });
+                    }
+                });
+            }
+        });
+
+        const newGuests = Array.from(guestMap.values());
+        let updatedCount = 0;
+        const updatedNames = [];
+        const addedNames = [];
+
+        // 2. 遍历并更新或插入
+        for (const guest of newGuests) {
+            if (onProgress) onProgress(`正在处理: ${guest.name}...`);
+            const existing = await db.collection('guest_profiles')
+                .where({ name: guest.name })
+                .get();
+
+            if (existing.result.data.length > 0) {
+                // 更新已存在的嘉宾
+                const guestId = existing.result.data[0]._id;
+                await db.collection('guest_profiles').doc(guestId).update({
+                    identities: guest.identities,
+                    // 不强制更新 title，防止覆盖手动修改的好看的头衔
+                    // title: guest.title 
+                });
+                updatedCount++;
+                updatedNames.push(guest.name);
+            } else {
+                // 插入新嘉宾
+                await db.collection('guest_profiles').add({
+                    ...guest,
+                    type: 'expert',
+                    order: 50,
+                    avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(guest.name)}`,
+                    bio: guest.title // 默认用 title 做 bio
+                });
+                updatedCount++;
+                addedNames.push(guest.name);
+            }
+        }
+
+        return {
+            success: true,
+            count: updatedCount,
+            updatedGuests: updatedNames,
+            addedGuests: addedNames
+        };
+    } catch (e) {
+        console.error('Sync Guest Identities Error:', e);
+        return { success: false, error: e.message };
+    }
+}
+
+/**
+ * 模拟生成报名数据
+ */
+export async function seedRegistrations() {
+    try {
+        console.log('开始模拟生成报名数据...');
+
+        // 1. 先清空原有的报名信息
+        await db.collection('registrations').where({ _id: db.command.exists(true) }).remove();
+
+        // 2. 获取所有活动
+        const actRes = await db.collection('activities').get();
+        const activities = actRes.data;
+
+        const identities = ['投资人', '创业者', '行业专家', '运营者', '开发者', '自媒体', '设计师'];
+        let totalCount = 0;
+
+        for (const act of activities) {
+            // 为每个活动随机生成 30-80 条报名记录
+            const regCount = Math.floor(Math.random() * 50) + 30;
+            const registrations = [];
+
+            for (let i = 0; i < regCount; i++) {
+                registrations.push({
+                    activity_id: act._id,
+                    user_id: 'mock_user_' + Math.random().toString(36).substr(2, 9),
+                    identity: identities[Math.floor(Math.random() * identities.length)],
+                    status: 1
+                });
+            }
+
+            if (registrations.length > 0) {
+                await db.collection('registrations').add(registrations);
+                totalCount += registrations.length;
+            }
+        }
+
+        return {
+            success: true,
+            count: totalCount
+        };
+    } catch (e) {
+        console.error('Seed Registrations Error:', e);
+        return { success: false, error: e.message };
+    }
+}
+
+/**
+ * 更新嘉宾头像地址
+ * 根据 guest-avatar-mapping.json 更新数据库中的头像 URL
+ */
+export async function updateGuestAvatars(onProgress) {
+    try {
+        console.log('开始更新嘉宾头像地址...');
+        const mapping = guestAvatarMapping;
+        const guestNames = Object.keys(mapping);
+        let updatedCount = 0;
+        const updatedNames = [];
+
+        for (const name of guestNames) {
+            if (onProgress) onProgress(`正在更新 ${name} 的头像...`);
+
+            const avatarUrl = mapping[name];
+
+            // 查找嘉宾
+            const res = await db.collection('guest_profiles')
+                .where({ name: name })
+                .get();
+
+            if (res.result.data.length > 0) {
+                const guestId = res.result.data[0]._id;
+                await db.collection('guest_profiles').doc(guestId).update({
+                    avatar: avatarUrl
+                });
+                updatedCount++;
+                updatedNames.push(name);
+            }
+        }
+
+        return {
+            success: true,
+            count: updatedCount,
+            updatedNames: updatedNames
+        };
+    } catch (e) {
+        console.error('Update Guest Avatars Error:', e);
+        return { success: false, error: e.message };
+    }
+}
+
+/**
+ * 强制从全量档案表同步嘉宾信息
+ * 确保 guest-profiles-full.json 中的所有人都在数据库中有档案，并且信息是最新的
+ */
+export async function syncMappingGuests(onProgress) {
+    try {
+        console.log('开始从全量档案表同步嘉宾...');
+        const profiles = guestProfilesFull;
+        let addedCount = 0;
+        let updatedCount = 0;
+        const addedNames = [];
+
+        for (const profile of profiles) {
+            if (onProgress) onProgress(`正在同步: ${profile.name}...`);
+
+            // 查找嘉宾
+            const res = await db.collection('guest_profiles')
+                .where({ name: profile.name })
+                .get();
+
+            if (res.result.data.length === 0) {
+                // 不存在则创建
+                await db.collection('guest_profiles').add({
+                    ...profile,
+                    type: 'expert',
+                    order: 99,
+                    bio: profile.title // 默认 bio 同 title
+                });
+                addedCount++;
+                addedNames.push(profile.name);
+            } else {
+                // 已存在则选择性更新
+                const guest = res.result.data[0];
+                const guestId = guest._id;
+
+                const updateData = {};
+
+                // 1. 头像：始终尝试更新（如果是空或者我们有更好的）
+                if (!guest.avatar || (profile.avatar && guest.avatar !== profile.avatar)) {
+                    updateData.avatar = profile.avatar;
+                }
+
+                // 2. 身份：如果原来的没标签，或者我们的标签更丰富，就更新
+                const isDefaultIdentity = !guest.identities ||
+                    guest.identities.length === 0 ||
+                    guest.identities.every(id => id === '嘉宾' || id === 'guest');
+
+                if (isDefaultIdentity || (profile.identities && profile.identities.length > (guest.identities || []).length)) {
+                    updateData.identities = profile.identities;
+                }
+
+                // 3. 头衔和简介：如果现有的比我们的短（很有可能是被截断了），或者现有的只是默认值，就更新
+                const currentTitle = guest.title || '';
+                const newTitle = profile.title || '';
+                if (currentTitle === '中关村创坛嘉宾' || currentTitle === 'guest' || (newTitle.length > currentTitle.length && newTitle.includes(currentTitle.substring(0, 10)))) {
+                    updateData.title = newTitle;
+                    if (!guest.bio || guest.bio === '该嘉宾暂无详细介绍' || (guest.bio && guest.bio.length < newTitle.length)) {
+                        updateData.bio = newTitle;
+                    }
+                }
+
+                // 4. 纠正错误的 type 类型（有些地方误传了 Array）
+                if (Array.isArray(guest.type)) {
+                    updateData.type = guest.type[0] || 'expert';
+                }
+
+                if (Object.keys(updateData).length > 0) {
+                    await db.collection('guest_profiles').doc(guestId).update(updateData);
+                    updatedCount++;
+                }
+            }
+        }
+
+        return {
+            success: true,
+            addedCount,
+            updatedCount,
+            addedNames
+        };
+    } catch (e) {
+        console.error('Sync Mapping Guests Error:', e);
+        return { success: false, error: e.message };
+    }
+}
+
+/**
+ * 专门模拟生成动态数据
+ */
+export async function seedDynamics(onProgress) {
+    try {
+        console.log('开始同步动态数据...');
+        if (onProgress) onProgress('正在获取现有嘉宾资料...');
+
+        // 1. 获取所有嘉宾以匹配 ID
+        const guestRes = await db.collection('guest_profiles').limit(500).get();
+        const guests = guestRes.result.data;
+
+        if (!guests || guests.length === 0) {
+            throw new Error('嘉宾库为空，请先同步嘉宾');
+        }
+
+        // 2. 清空原有的动态
+        if (onProgress) onProgress('正在获取活动列表进行关联...');
+        const actRes = await db.collection('activities').get();
+        const activities = actRes.result.data;
+
+        if (onProgress) onProgress('正在清空旧动态...');
+        await db.collection('dynamics').where('_id != ""').remove();
+
+        const toInsert = [];
+        for (const item of dynamicsData) {
+            const guest = guests.find(g => g.name === item.guest_name);
+            if (guest) {
+                const doc = {
+                    content: item.content,
+                    images: item.images,
+                    guest_id: guest._id,
+                    likes: item.likes || 0
+                };
+
+                // 关联活动
+                if (item.linked_event_name) {
+                    const activity = activities.find(a => a.title === item.linked_event_name);
+                    if (activity) doc.linked_event_id = activity._id;
+                }
+
+                toInsert.push(doc);
+            } else {
+                console.warn(`未找到名为 ${item.guest_name} 的嘉宾，跳过此条动态`);
+            }
+        }
+
+        if (toInsert.length > 0) {
+            if (onProgress) onProgress(`正在插入 ${toInsert.length} 条动态...`);
+            await db.collection('dynamics').add(toInsert);
+        }
+
+        return {
+            success: true,
+            count: toInsert.length
+        };
+    } catch (e) {
+        console.error('Seed Dynamics Error:', e);
         return { success: false, error: e.message };
     }
 }

@@ -1,17 +1,22 @@
 <template>
   <view class="profile-card">
     <!-- 用户信息顶部 -->
-    <view class="v-top">
+    <view class="v-top" @click="handleProfileClick">
       <view class="avatar-box">
-        <image :src="userInfo.avatar" class="avatar" mode="aspectFill"></image>
-        <view class="pro-badge">{{ userInfo.level }}</view>
+        <image :src="userInfo.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=guest'" class="avatar" mode="aspectFill"></image>
+        <view class="pro-badge">{{ userInfo.level || 'GUEST' }}</view>
       </view>
       <view class="v-info">
         <view class="v-name">
-          {{ userInfo.name }}
-          <text class="v-badge">{{ userInfo.badge }}</text>
+          {{ userInfo.name || '点击登录' }}
+          <text v-if="userInfo.badge" class="v-badge">{{ userInfo.badge }}</text>
         </view>
-        <view class="v-bio">{{ userInfo.bio }}</view>
+        <view class="v-bio">{{ userInfo.bio || '登录后开启更多精彩功能 🚀' }}</view>
+        <!-- 认领入口 -->
+        <view v-if="userInfo.name && !userInfo.guest_id" class="claim-entry" @click.stop="goClaim">
+          <text class="claim-label">您还未认领正式嘉宾身份 </text>
+          <text class="claim-link">立即前往认领 →</text>
+        </view>
       </view>
     </view>
     
@@ -23,9 +28,10 @@
     <!-- 二维码邀请按钮 -->
     <view class="qr-btn" @click="handleQrClick">
       <view class="qr-icon-box">
-        <text class="qr-icon">⊞</text>
+        <image v-if="qrCode" :src="qrCode" class="qr-img" mode="aspectFill" />
+        <text v-else class="qr-icon">⊞</text>
       </view>
-      <text class="qr-text">邀请关注</text>
+      <text class="qr-text">{{ qrCode ? '点击预览' : '点击生成\n邀请码' }}</text>
     </view>
   </view>
 </template>
@@ -36,19 +42,28 @@ export default {
   props: {
     userInfo: {
       type: Object,
-      default: () => ({
-        avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=ZhangPM',
-        level: 'LV.5',
-        name: '张产品经理',
-        badge: 'PRO',
-        bio: 'AI 产品经理 / 关注线下活动增长 👾',
-        tags: ['优质体验官', '线下活跃', 'B端体验师']
-      })
+      default: () => ({})
+    },
+    qrCode: {
+      type: String,
+      default: ''
     }
   },
   methods: {
+    handleProfileClick() {
+      if (!this.userInfo.name) {
+        uni.navigateTo({
+          url: '/pages/login-entry/index'
+        })
+      }
+    },
     handleQrClick() {
       this.$emit('qr-click')
+    },
+    goClaim() {
+      uni.navigateTo({
+        url: '/pages/debug/guest-claim'
+      })
     }
   }
 }
@@ -128,7 +143,29 @@ export default {
   font-size: 24rpx;
   color: #9CA3AF;
   line-height: 1.5;
-  margin-bottom: 0;
+  margin-bottom: 8rpx;
+}
+
+.claim-entry {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  background: rgba(108, 93, 211, 0.1);
+  padding: 8rpx 16rpx;
+  border-radius: 8rpx;
+  border: 1px solid rgba(108, 93, 211, 0.3);
+  width: fit-content;
+}
+
+.claim-label {
+  font-size: 20rpx;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.claim-link {
+  font-size: 20rpx;
+  color: #6C5DD3;
+  font-weight: 700;
 }
 
 .v-tags {
@@ -168,6 +205,12 @@ export default {
   justify-content: center;
   transition: all 0.2s;
   border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.qr-img {
+  width: 100%;
+  height: 100%;
 }
 
 .qr-icon {
@@ -176,8 +219,10 @@ export default {
 }
 
 .qr-text {
-  font-size: 18rpx;
-  color: #9CA3AF;
+  font-size: 16rpx;
+  color: rgba(255, 255, 255, 0.4);
   font-weight: 600;
+  text-align: center;
+  line-height: 1.2;
 }
 </style>

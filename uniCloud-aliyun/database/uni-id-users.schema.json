@@ -1,0 +1,90 @@
+{
+    "bsonType": "object",
+    "required": [],
+    "permission": {
+        "read": "auth.uid == doc._id",
+        "create": false,
+        "update": "auth.uid == doc._id",
+        "delete": false
+    },
+    "properties": {
+        "_id": {
+            "description": "存储文档 ID（用户 ID）"
+        },
+        "username": {
+            "bsonType": "string",
+            "description": "用户名",
+            "trim": "both"
+        },
+        "nickname": {
+            "bsonType": "string",
+            "description": "用户昵称",
+            "trim": "both"
+        },
+        "avatar": {
+            "bsonType": "string",
+            "description": "用户头像",
+            "trim": "both"
+        },
+        "role": {
+            "bsonType": "array",
+            "items": {
+                "bsonType": "string"
+            },
+            "description": "用户角色"
+        },
+        "mobile": {
+            "bsonType": "string",
+            "description": "手机号码",
+            "pattern": "^\\+?[0-9-]{11,20}$"
+        },
+        "wx_openid": {
+            "bsonType": "object",
+            "description": "微信 openid",
+            "properties": {
+                "mp-weixin": {
+                    "bsonType": "string",
+                    "description": "微信小程序 openid"
+                }
+            }
+        },
+        "register_date": {
+            "bsonType": "timestamp",
+            "description": "注册时间"
+        },
+        "last_login_date": {
+            "bsonType": "timestamp",
+            "description": "最后登录时间"
+        },
+        "guest_id": {
+            "bsonType": "string",
+            "description": "关联的嘉宾库ID"
+        },
+        "inviter_uid": {
+            "bsonType": "array",
+            "items": {
+                "bsonType": "string"
+            },
+            "description": "推荐人用户ID"
+        },
+        "invite_qrcode": {
+            "bsonType": "object",
+            "description": "个人邀请二维码缓存",
+            "properties": {
+                "url": {
+                    "bsonType": "string"
+                },
+                "scene": {
+                    "bsonType": "string"
+                },
+                "created_at": {
+                    "bsonType": "double"
+                }
+            }
+        },
+        "my_invite_code": {
+            "bsonType": "string",
+            "description": "个人短邀请码"
+        }
+    }
+}

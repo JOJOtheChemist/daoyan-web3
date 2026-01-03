@@ -1,11 +1,13 @@
 <template>
   <view class="user-profile-card">
     <!-- 二维码邀请按钮 -->
+    <!-- 二维码邀请按钮 -->
     <view class="qr-btn" @click="handleQrClick">
       <view class="qr-icon-box">
-        <text class="qr-icon">⊞</text>
+        <image v-if="qrCode" :src="qrCode" class="qr-img" mode="aspectFill" />
+        <text v-else class="qr-icon">⊞</text>
       </view>
-      <text class="qr-text">邀请关注</text>
+      <text class="qr-text">{{ qrCode ? '点击预览' : '点击生成\n邀请码' }}</text>
     </view>
 
     <!-- 用户信息顶部 -->
@@ -18,6 +20,9 @@
         <view class="v-name">
           {{ userInfo.name }}
           <text v-if="userInfo.badge" class="v-badge">{{ userInfo.badge }}</text>
+        </view>
+        <view class="v-uid" v-if="userInfo.uid" style="font-size: 20rpx; color: rgba(255,255,255,0.4); margin-bottom: 8rpx;">
+          邀请码: {{ userInfo.uid.substring(userInfo.uid.length - 6).toUpperCase() }}
         </view>
         <view class="v-bio">{{ userInfo.bio }}</view>
         <view class="v-tags">
@@ -60,6 +65,10 @@ export default {
     isFollowed: {
       type: Boolean,
       default: false
+    },
+    qrCode: {
+      type: String,
+      default: ''
     }
   },
   methods: {
@@ -104,6 +113,12 @@ export default {
   align-items: center;
   justify-content: center;
   transition: all 0.2s;
+  overflow: hidden;
+}
+
+.qr-img {
+  width: 100%;
+  height: 100%;
 }
 
 .qr-icon-box:active {
@@ -117,9 +132,11 @@ export default {
 }
 
 .qr-text {
-  font-size: 18rpx;
+  font-size: 16rpx;
   color: rgba(255, 255, 255, 0.4);
   font-weight: 600;
+  text-align: center;
+  line-height: 1.2;
 }
 
 .v-top {

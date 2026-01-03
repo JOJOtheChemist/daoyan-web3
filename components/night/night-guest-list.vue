@@ -25,14 +25,12 @@
 				<view class="guest-header">
 					<image v-if="item.avatar" :src="item.avatar" class="guest-avatar" mode="aspectFill"></image>
 					<view class="guest-meta">
-						<text class="guest-name">{{ item.name }}</text>
 						<text class="guest-role">{{ item.title }}</text>
+						<text class="guest-name">{{ item.name }}</text>
+						<view class="identity-tags" v-if="item.identities && item.identities.length">
+							<text v-for="(tag, tidx) in item.identities" :key="tidx" class="id-tag">{{ tag }}</text>
+						</view>
 					</view>
-				</view>
-				<view class="guest-quote" v-if="item.quote">
-					<text class="quote-mark start">"</text>
-					<text class="quote-text">{{ item.quote }}</text>
-					<text class="quote-mark end">"</text>
 				</view>
 			</view>
 		</view>
@@ -106,54 +104,65 @@ export default {
 
 .guest-name {
 	font-size: 15px;
-	font-weight: 700;
+	font-weight: 800;
 	color: #F1F1F1;
 }
 
 .guest-role {
 	font-size: 11px;
-	color: #9ca3af;
-	margin-top: 2px;
+	font-weight: 700;
+	width: 100%;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+	color: #FFFFFF;
 }
 
-.guest-quote {
-	background-color: rgba(0, 0, 0, 0.3);
-	border-radius: 12px;
-	padding: 10px 12px;
+.text-neon { color: #D4FF00; }
+.text-cyan { color: #00F0FF; }
+.text-hot { color: #FF2E93; }
+
+.identity-tags {
 	display: flex;
-	position: relative;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 6px;
+	margin-bottom: 6px;
+	max-height: 36px; /* Limit to 2 lines */
 	overflow: hidden;
 }
 
-.quote-mark {
-	font-family: serif;
-	font-size: 18px;
+.id-tag {
+	font-size: 10px;
+	padding: 2px 8px;
+	background: rgba(204, 255, 0, 0.1);
 	color: #CCFF00;
-	line-height: 1;
-	opacity: 0.6;
-	height: 14px;
+	border: 1px solid rgba(204, 255, 0, 0.2);
+	border-radius: 4px;
+	font-weight: 500;
 }
 
-.quote-mark.start {
-	margin-right: 4px;
-	align-self: flex-start;
+.guest-info-body {
+	background-color: rgba(0, 0, 0, 0.3);
+	border-radius: 12px;
+	padding: 8px 12px;
+	display: flex;
 }
 
-.quote-mark.end {
-	margin-left: 4px;
-	align-self: flex-end;
-	margin-top: 4px;
-}
-
-.quote-text {
+.info-text {
 	font-size: 11px;
 	color: #d1d5db;
-	line-height: 1.6;
+	line-height: 1.5;
 	flex: 1;
 	display: -webkit-box;
 	-webkit-box-orient: vertical;
 	-webkit-line-clamp: 3;
 	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 /* Skeleton Styles */

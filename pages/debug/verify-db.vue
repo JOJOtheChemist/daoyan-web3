@@ -8,6 +8,15 @@
 				{{ checking ? '检查中...' : '🔍 检查数据库状态' }}
 			</button>
 			
+			<button class="check-btn" @click="testGuestProfile" style="margin-top: 10px; background: #6C5DD3;">
+				🔍 测试 getGuestProfile 云函数
+			</button>
+			
+			<view v-if="testResult" class="status-results">
+				<view class="status-title">云函数测试结果：</view>
+				<text style="color: #fff; font-size: 12px; white-space: pre-wrap;">{{ testResult }}</text>
+			</view>
+			
 			<view v-if="dbStatus" class="status-results">
 				<view class="status-title">数据库状态：</view>
 				<view v-for="(table, name) in dbStatus" :key="name" class="status-item">
@@ -28,6 +37,15 @@
 				</view>
 			</view>
 			
+			<view v-if="dynamicsDetail && dynamicsDetail.length > 0" class="partners-detail">
+				<view class="detail-title">Dynamics 详情 (Top 5)：</view>
+				<view v-for="(item, index) in dynamicsDetail" :key="index" class="partner-detail-item" style="flex-direction: column; align-items: flex-start;">
+					<text class="partner-name">ID: {{ item._id }}</text>
+					<text class="partner-name">Content: {{ item.content ? item.content.substring(0, 20) + '...' : 'No Content' }}</text>
+					<text class="partner-name">Created At: {{ item.created_at || 'MISSING' }} (Type: {{ typeof item.created_at }})</text>
+				</view>
+			</view>
+			
 			<button class="back-btn" @click="goBack">返回</button>
 		</view>
 	</view>
@@ -41,7 +59,11 @@ export default {
 		return {
 			checking: false,
 			dbStatus: null,
-			partnersDetail: null
+			partnersDetail: null,
+			dbStatus: null,
+			partnersDetail: null,
+			dynamicsDetail: null,
+			testResult: null
 		};
 	},
 	methods: {
@@ -51,7 +73,7 @@ export default {
 			this.partnersDetail = null;
 			
 			try {
-				const collections = ['partners', 'guest_profiles', 'activities', 'products', 'courses'];
+				const collections = ['partners', 'guest_profiles', 'activities', 'products', 'courses', 'dynamics'];
 				const status = {};
 				
 				for (const collectionName of collections) {
@@ -66,9 +88,14 @@ export default {
 				// 获取 partners 详情
 				const partnersRes = await db.collection('partners').get();
 				this.partnersDetail = partnersRes.data;
+
+				// 获取 dynamics 详情 (新增)
+				const dynamicsRes = await db.collection('dynamics').limit(5).get();
+				this.dynamicsDetail = dynamicsRes.data;
 				
 				console.log('Database Status:', status);
 				console.log('Partners Detail:', partnersRes.data);
+				console.log('Dynamics Detail:', dynamicsRes.data);
 				
 				uni.showToast({
 					title: '检查完成',
@@ -83,6 +110,27 @@ export default {
 				});
 			} finally {
 				this.checking = false;
+			}
+		},
+		
+		async testGuestProfile() {
+			this.testResult = 'Asking Cloud for Guest Profile...';
+			try {
+				// Get a guest ID first
+				const db = uniCloud.database();
+				const guests = await db.collection('guest_profiles').limit(1).get();
+				if (guests.result.data.length === 0) {
+					this.testResult = 'No guests found in DB to test with.';
+					return;
+				}
+				const guestId = guests.result.data[0]._id;
+				this.testResult += '\nUsing ID: ' + guestId;
+				
+				const appMain = uniCloud.importObject('app-main');
+				const res = await appMain.getGuestProfile({ id: guestId });
+				this.testResult += '\nResult: ' + JSON.stringify(res, null, 2);
+			} catch (e) {
+				this.testResult += '\nError: ' + e.message;
 			}
 		},
 		

@@ -8,89 +8,33 @@
     <night-activity-header :active-tag.sync="activeTag" :tags="tags" />
     
     <view class="container">
-      <!-- 2. Vertical Activity List -->
-      <view class="activity-list">
-        <!-- Activity Card 1 -->
-        <view class="activity-card" @click="goToActivityDetail">
-          <view class="activity-img-wrap activity-bg-1">
-            <view class="status-badge">热卖中</view>
-          </view>
-          <view class="activity-info">
-            <view class="info-top">
-              <text class="activity-title">未来创造者：沉浸式光影展</text>
-              <text class="date">12.28 周六 · 北京 798 艺术区</text>
-            </view>
-            <view class="price-row">
-              <view class="price-wrap">
-                <text class="price-symbol">¥</text>
-                <text class="price-value">199</text>
-              </view>
-              <button class="btn-action">立即抢票</button>
-            </view>
-          </view>
+      <!-- Loading State -->
+      <view v-if="loading" class="loading-container">
+        <view class="dot-spin">
+          <view class="dot"></view>
+          <view class="dot"></view>
+          <view class="dot"></view>
         </view>
-
-        <!-- Activity Card 2 -->
-        <view class="activity-card" @click="goToActivityDetail">
-          <view class="activity-img-wrap activity-bg-2">
-            <view class="status-badge bg-lime">免费</view>
-          </view>
-          <view class="activity-info">
-            <view class="info-top">
-              <text class="activity-title">Web3 & AI 跨界私享酒会</text>
-              <text class="date">12.29 周日 · 上海 滨江中心</text>
-            </view>
-            <view class="price-row">
-              <view class="price-wrap">
-                <text class="price-value text-lime">FREE</text>
-              </view>
-              <button class="btn-action btn-lime">预约报名</button>
-            </view>
-          </view>
-        </view>
-
-        <!-- Activity Card 3 -->
-        <view class="activity-card" @click="goToEventReview">
-          <view class="activity-img-wrap activity-bg-3">
-            <view class="status-badge">快闪</view>
-          </view>
-          <view class="activity-info">
-            <view class="info-top">
-              <text class="activity-title">创坛圣诞特别企划：Hack Night</text>
-              <text class="date">12.25 今天 · 全球线上直播</text>
-            </view>
-            <view class="price-row">
-              <view class="price-wrap">
-                <text class="price-symbol">¥</text>
-                <text class="price-value">99</text>
-              </view>
-              <button class="btn-action">精彩回顾</button>
-            </view>
-          </view>
-        </view>
-
-        <!-- Activity Card 4 -->
-        <view class="activity-card" @click="goToActivityDetail">
-          <view class="activity-img-wrap activity-bg-4">
-            <view class="status-badge">招募中</view>
-          </view>
-          <view class="activity-info">
-            <view class="info-top">
-              <text class="activity-title">2025 全球青年黑客松 - 深圳站</text>
-              <text class="date">01.15 开启 · 前海深港基金小镇</text>
-            </view>
-            <view class="price-row">
-              <view class="price-wrap">
-                <text class="price-value">申请制</text>
-              </view>
-              <button class="btn-action">立即申请</button>
-            </view>
-          </view>
-        </view>
+        <text class="loading-text">正在加载活动...</text>
+      </view>
+      
+      <!-- Activity List using Card Component -->
+      <view v-else class="activity-list">
+        <night-planet-flow-card-event 
+          v-for="activity in formattedActivities" 
+          :key="activity.id" 
+          :item="activity"
+          :is-large="true"
+        />
+      </view>
+      
+      <!-- Empty State -->
+      <view v-if="!loading && formattedActivities.length === 0" class="empty-state">
+        <text class="empty-text">暂无活动</text>
       </view>
       
       <!-- List Footer -->
-      <view class="list-footer">
+      <view v-if="!loading && formattedActivities.length > 0" class="list-footer">
         <text class="footer-text">已经到底啦，更多精彩敬请期待</text>
       </view>
     </view>
@@ -103,31 +47,187 @@
 <script>
 import NightActivityHeader from '@/components/night/night-activity-header.vue'
 import NightBottomBar from '@/components/night/night-bottom-bar.vue'
+import NightPlanetFlowCardEvent from '@/components/night/night-planet-flow-card-event.vue'
 
 export default {
   components: {
     NightActivityHeader,
-    NightBottomBar
+    NightBottomBar,
+    NightPlanetFlowCardEvent
   },
   data() {
     return {
       activeTag: 0,
-      tags: ['全部', '热门', '免费', '黑客松', '私享会', '精彩回顾']
+      tags: ['即将开始', '已结束'],
+      activities: [],
+      loading: true,
+      
+      // Pagination
+      page: 1,
+      pageSize: 10,
+      hasMore: true,
+      loadingMore: false
+    }
+  },
+  computed: {
+    formattedActivities() {
+      // We still need 'now' for display logic (e.g. status text) even if DB filtered
+      const now = new Date()
+      
+      return this.activities.map(activity => ({
+        id: activity._id,
+        type: 'event',
+        title: activity.title,
+        image: activity.cover_image,
+        tag: this.getStatusText(activity, now),
+        tagColor: this.isEnded(activity, now) ? 'rgba(148, 163, 184, 0.8)' : 'rgba(16, 185, 129, 0.8)',
+        date: this.formatDate(activity),
+        location: activity.location && activity.location.name ? activity.location.name : '线上',
+        priceInfo: activity.price > 0 ? `¥${activity.price}` : '免费',
+        btnText: this.getButtonText(activity, now),
+        isHot: activity.tags && activity.tags.includes('热门')
+      }))
+    }
+  },
+  watch: {
+    activeTag() {
+      // Reset and reload when tag changes
+      this.resetAndLoad()
     }
   },
   onShow() {
     uni.hideTabBar()
   },
+  created() {
+    this.resetAndLoad()
+  },
+  onReachBottom() {
+    if (this.hasMore && !this.loading && !this.loadingMore) {
+      this.loadActivities(false)
+    }
+  },
   methods: {
-    goToActivityDetail() {
-      uni.navigateTo({
-        url: '/pages/activity-detail/activity-detail'
-      })
+    resetAndLoad() {
+      this.activities = []
+      this.page = 1
+      this.hasMore = true
+      this.loading = true
+      this.loadActivities(true)
     },
-    goToEventReview() {
-      uni.navigateTo({
-        url: '/pages/event-review/index'
-      })
+
+    async loadActivities(isReset = false) {
+      if (!this.hasMore && !isReset) return
+      
+      if (isReset) {
+        this.loading = true
+      } else {
+        this.loadingMore = true
+      }
+      
+      console.log(`开始加载活动: Tab=${this.activeTag}, Page=${this.page}`)
+      
+      try {
+        const db = uniCloud.database()
+        const _ = db.command
+        const now = Date.now()
+        
+        let collection = db.collection('activities').where({
+          status: 1
+        })
+        
+        // Filter logic based on tab
+        if (this.activeTag === 0) {
+          // 即将开始 (Upcoming + In Progress)
+          // strict logic: end_date >= now OR (no end_date AND start_date >= now)
+          // Simplified: end_date > now. If end_date is missing, usually we assume it ends soon after start.
+          // Let's trust 'end_date' is populated (we saw the fix script). 
+          // If not, we might miss some, but the fix script runs on upload.
+          collection = collection.where({
+             end_date: _.gt(now)
+          }).orderBy('start_date', 'asc') // Soonest first
+        } else {
+          // 已结束 (Ended)
+          collection = collection.where({
+             end_date: _.lte(now)
+          }).orderBy('end_date', 'desc') // Most recently ended first
+        }
+        
+        const res = await collection
+          .skip((this.page - 1) * this.pageSize)
+          .limit(this.pageSize)
+          .get()
+        
+        const newItems = res.result.data
+        console.log(`加载成功，本次数量: ${newItems.length}`)
+        
+        if (isReset) {
+          this.activities = newItems
+        } else {
+          this.activities = [...this.activities, ...newItems]
+        }
+        
+        // Check if we have more
+        this.hasMore = newItems.length === this.pageSize
+        if (this.hasMore) {
+          this.page++
+        }
+        
+      } catch (e) {
+        console.error('活动加载失败:', e)
+        uni.showToast({
+          title: '加载失败',
+          icon: 'none'
+        })
+      } finally {
+        this.loading = false
+        this.loadingMore = false
+      }
+    },
+    
+    isUpcoming(activity, now) {
+      if (!activity.start_date) return false
+      const startDate = new Date(activity.start_date)
+      return startDate > now
+    },
+    
+    isEnded(activity, now) {
+      // Used for display logic
+      if (!activity.end_date && !activity.start_date) return false
+      const endDate = activity.end_date ? new Date(activity.end_date) : new Date(activity.start_date)
+      return endDate < now
+    },
+    
+    getStatusText(activity, now) {
+      if (this.isEnded(activity, now)) {
+        return '已结束'
+      } else if (this.isUpcoming(activity, now)) {
+        if (activity.tags && activity.tags.includes('热门')) {
+          return '热卖中'
+        }
+        return '报名中'
+      }
+      return '进行中'
+    },
+    
+    getButtonText(activity, now) {
+      if (this.isEnded(activity, now)) {
+        return '精彩回顾'
+      } else if (this.isUpcoming(activity, now)) {
+        return activity.price > 0 ? '立即报名' : '预约报名'
+      }
+      return '查看详情'
+    },
+    
+    formatDate(activity) {
+      if (!activity.start_date) return '待定'
+      
+      const date = new Date(activity.start_date)
+      const month = date.getMonth() + 1
+      const day = date.getDate()
+      const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+      const weekday = weekdays[date.getDay()]
+      
+      return `${month}.${day} ${weekday}`
     }
   }
 }
@@ -194,112 +294,65 @@ page {
   z-index: 5;
 }
 
-/* Activity List & Cards */
+/* Activity List \u0026 Cards */
 .activity-list {
   display: flex;
   flex-direction: column;
-  gap: 32rpx;
+  gap: 16px;
 }
 
-.activity-card {
-  background: #121212;
-  border-radius: 40rpx;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+/* Loading State */
+.loading-container {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  padding: 120rpx 0;
+  gap: 24rpx;
 }
 
-.activity-img-wrap {
-  width: 100%;
-  height: 320rpx;
-  position: relative;
+.dot-spin {
+  display: flex;
+  gap: 12rpx;
 }
 
-.status-badge {
-  position: absolute;
-  top: 24rpx;
-  left: 24rpx;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(8rpx);
-  color: white;
-  font-size: 22rpx;
-  padding: 8rpx 20rpx;
-  border-radius: 999rpx;
-  font-weight: 600;
+.dot {
+  width: 12rpx;
+  height: 12rpx;
+  background: #CCFF00;
+  border-radius: 50%;
+  animation: bounce 0.6s infinite alternate;
 }
 
-.bg-lime { background-color: #CCFF00; color: #050505; }
-
-/* Gradients matching home page cards */
-.activity-bg-1 { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
-.activity-bg-2 { background: linear-gradient(135deg, #30cfd0 0%, #330867 100%); }
-.activity-bg-3 { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); }
-.activity-bg-4 { background: linear-gradient(135deg, #FF6B6B 0%, #556270 100%); }
-
-.activity-info {
-  padding: 32rpx;
+.dot:nth-child(2) {
+  animation-delay: 0.2s;
+  background: #4ade80;
 }
 
-.info-top {
-  margin-bottom: 24rpx;
+.dot:nth-child(3) {
+  animation-delay: 0.4s;
+  background: #3b82f6;
 }
 
-.activity-title {
-  font-size: 34rpx;
-  font-weight: 700;
-  color: #FFFFFF;
-  margin-bottom: 12rpx;
-  display: block;
+@keyframes bounce {
+  to { transform: translateY(-12rpx); }
 }
 
-.date {
+.loading-text {
   font-size: 24rpx;
   color: #6B7280;
 }
 
-.price-row {
+/* Empty State */
+.empty-state {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: center;
+  padding: 120rpx 0;
 }
 
-.price-wrap {
-  display: flex;
-  align-items: baseline;
-}
-
-.price-symbol {
-  font-size: 24rpx;
-  font-weight: 700;
-  color: #FFFFFF;
-  margin-right: 4rpx;
-}
-
-.price-value {
-  font-size: 40rpx;
-  font-weight: 900;
-  color: #FFFFFF;
-}
-
-.text-lime { color: #CCFF00; }
-
-.btn-action {
-  margin: 0;
-  background: #1E1E1E;
-  color: #FFFFFF;
-  font-size: 26rpx;
-  font-weight: 700;
-  padding: 16rpx 40rpx;
-  border-radius: 999rpx;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  line-height: normal;
-}
-
-.btn-lime {
-  background: #CCFF00;
-  color: #050505;
-  border: none;
+.empty-text {
+  font-size: 28rpx;
+  color: #6B7280;
 }
 
 .list-footer {

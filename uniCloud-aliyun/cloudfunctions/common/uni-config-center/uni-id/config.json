@@ -1,0 +1,26 @@
+{
+    "passwordSecret": "antigravity-secret-pw-2026",
+    "tokenSecret": "antigravity-secret-token-2026",
+    "tokenExpiresIn": 7200,
+    "tokenExpiresThreshold": 600,
+    "passwordErrorLimit": 6,
+    "passwordErrorLockTime": 3600,
+    "passwordErrorRetryTime": 600,
+    "autoSetFinished": false,
+    "app-weixin": {
+        "oauth": {
+            "weixin": {
+                "appid": "wx57bdd59a7a3a3e9f",
+                "appsecret": "de106a6f68e226e62d2271ed0b655b18"
+            }
+        }
+    },
+    "mp-weixin": {
+        "oauth": {
+            "weixin": {
+                "appid": "wx57bdd59a7a3a3e9f",
+                "appsecret": "de106a6f68e226e62d2271ed0b655b18"
+            }
+        }
+    }
+}

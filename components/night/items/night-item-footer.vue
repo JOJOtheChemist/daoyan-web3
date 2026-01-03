@@ -30,9 +30,22 @@
 export default {
 	name: 'NightItemFooter',
 	props: {
-		userAvatar: String,
-		userName: String,
-		time: String,
+		userId: {
+			type: [String, Number],
+			default: ''
+		},
+		userAvatar: {
+			type: String,
+			default: ''
+		},
+		userName: {
+			type: String,
+			default: ''
+		},
+		time: {
+			type: String,
+			default: ''
+		},
 		showUser: {
 			type: Boolean,
 			default: true
@@ -56,7 +69,7 @@ export default {
 	methods: {
 		goToProfile() {
 			uni.navigateTo({
-				url: '/pages/user-profile/user-profile'
+				url: '/pages/user-profile/user-profile' + (this.userId ? '?id=' + this.userId : '')
 			});
 		},
 		handleLike() {

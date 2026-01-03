@@ -11,10 +11,10 @@
     <view class="container">
       <!-- 用户信息卡片区域 -->
       <view class="header-card">
-        <ProfileCard :userInfo="userInfo" @qr-click="handleQrClick" />
+        <ProfileCard :userInfo="userInfo" :qrCode="myQrCode" @qr-click="handleQrClick" />
         <ContactList :contacts="contacts" @contact-click="handleContactClick" />
         <StatsRow :stats="stats" @stat-click="handleStatClick" />
-        <WalletCard :vipInfo="vipInfo" :wallet="wallet" @exchange-click="handleExchange" @withdraw-click="handleWithdraw" />
+        <WalletCard :vipInfo="vipInfo" :wallet="wallet" @exchange-click="handleExchange" @withdraw-click="handleWithdraw" @test-pay="handleTestPay" />
       </view>
 
       <!-- 吸顶切换栏 -->
@@ -120,12 +120,12 @@ export default {
     return {
       currentTab: 0,
       userInfo: {
-        avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=ZhangPM',
-        level: 'LV.5',
-        name: '张产品经理',
-        badge: 'PRO',
-        bio: 'AI 产品经理 / 关注线下活动增长 👾',
-        tags: ['优质体验官', '线下活跃', 'B端体验师']
+        avatar: '',
+        level: '',
+        name: '',
+        badge: '',
+        bio: '',
+        tags: []
       },
       contacts: [
         { icon: '📧', label: 'zhang@ai.com' },
@@ -138,10 +138,10 @@ export default {
         { icon: '🔄', label: '更新Logo' }
       ],
       stats: [
-        { value: '12', label: '参与活动' },
-        { value: '8', label: '支持产品' },
-        { value: '142', label: '关注' },
-        { value: '8.9k', label: '粉丝' }
+        { value: '0', label: '参与活动' },
+        { value: '0', label: '支持产品' },
+        { value: '0', label: '关注' },
+        { value: '0', label: '粉丝' }
       ],
       vipInfo: {
         type: 'PRO 会员',
@@ -152,6 +152,7 @@ export default {
         points: '3,420',
         earnings: '840'
       },
+      myQrCode: '', // [NEW] Store QR Code URL
       tabs: [
         { label: '动态', badge: 0 },
         { label: '待办', badge: 3 },
@@ -219,13 +220,7 @@ export default {
           reviewed: true
         }
       ],
-      wishList: [
-        { icon: '🤖', name: 'ChatGPT+', category: 'AI 软件' },
-        { icon: '🎨', name: 'Midjourney', category: 'AI 软件' },
-        { icon: '🐰', name: 'Rabbit R1', category: 'AI 硬件' },
-        { icon: '🧠', name: 'Claude AI', category: 'AI 软件' },
-        { icon: '📍', name: 'AI Pin', category: 'AI 硬件' }
-      ],
+      wishList: [],
       learningData: {
         icon: '🎓',
         title: '未来品牌视觉实战课',
@@ -289,8 +284,70 @@ export default {
   },
   onShow() {
     uni.hideTabBar()
+    this.loadUserInfo()
   },
   methods: {
+    async loadUserInfo() {
+      const token = uni.getStorageSync('uni_id_token')
+      if (!token) {
+        this.userInfo = { avatar: '', level: '', name: '', badge: '', bio: '', tags: [] }
+        return
+      }
+
+      try {
+        const userCenter = uniCloud.importObject('user-center')
+        const res = await userCenter.getMyProfile()
+        if (res.code === 0) {
+          const user = res.data
+          this.userInfo = {
+            uid: user._id,
+            guest_id: user.guest_id, // 保存关联ID
+            avatar: user.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + user._id,
+            name: user.nickname || '创客',
+            level: user.guest_id ? 'PRO' : 'LV.1', // 认领后的等级显示为 PRO
+            badge: user.role && user.role.includes('admin') ? 'ADMIN' : (user.guest_id ? 'EXPERT' : 'USER'),
+            bio: user.bio || '探索科技与创新的未来 ✨',
+            tags: user.identities && user.identities.length > 0 ? user.identities : ['创享家']
+          }
+
+          // 映射实时统计数据
+          if (user.stats) {
+            this.stats[0].value = user.stats.activityCount || 0
+            this.stats[1].value = user.stats.productCount || 0
+            
+            // 映射收藏产品
+            if (user.stats.favProducts) {
+              this.wishList = user.stats.favProducts.map(p => ({
+                id: p._id,
+                icon: p.icon || '🚀',
+                name: p.name,
+                category: p.tags && p.tags.length > 0 ? p.tags[0] : '产品'
+              }))
+            }
+          }
+
+          // 更新缓存
+          uni.setStorageSync('userInfo', user)
+        }
+      } catch (e) {
+        console.error('[profile] 加载信息失败:', e)
+        // 回退到本地缓存显示
+        const storedInfo = uni.getStorageSync('userInfo')
+        if (storedInfo) {
+          this.loadUserInfoFromCache(storedInfo)
+        }
+      }
+    },
+    loadUserInfoFromCache(storedInfo) {
+      this.userInfo = {
+        avatar: storedInfo.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + storedInfo.uid,
+        name: storedInfo.nickname || '创客',
+        level: storedInfo.guest_id ? 'PRO' : 'LV.1',
+        badge: storedInfo.role && storedInfo.role.includes('admin') ? 'ADMIN' : (storedInfo.guest_id ? 'EXPERT' : 'USER'),
+        bio: storedInfo.bio || '探索科技与创新的未来 ✨',
+        tags: (storedInfo.identities && storedInfo.identities.length > 0) ? storedInfo.identities : ['创享家']
+      }
+    },
     handleTabChange(index) {
       this.currentTab = index
       // 如果切换到待办，清除红点
@@ -298,11 +355,58 @@ export default {
         this.tabs[1].badge = 0
       }
     },
-    handleQrClick() {
-      uni.showToast({
-        title: '展示二维码',
-        icon: 'none'
-      })
+    async handleQrClick() {
+      // 如果已经有二维码，则预览
+      if (this.myQrCode) {
+        uni.previewImage({
+            urls: [this.myQrCode],
+            current: this.myQrCode
+        })
+        return
+      }
+
+      console.log('点击了邀请按钮 (ProfileTab)')
+      uni.showLoading({ title: '生成中...', mask: true })
+      try {
+        const userCenter = uniCloud.importObject('user-center')
+        // 增加超时处理
+        const res = await Promise.race([
+            userCenter.getInviteQrcode(),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('请求超时')), 15000))
+        ])
+        
+        console.log('user-center 返回:', res)
+        uni.hideLoading()
+        
+        if (res.code === 0) {
+            if (res.data && res.data.qrcode_url) {
+                const url = res.data.qrcode_url
+                if (!url.startsWith('http')) {
+                    uni.showModal({ title: '错误', content: '返回的二维码地址无效: ' + url, showCancel: false })
+                    return
+                }
+                
+                // [NEW] 保存到本地变量， ProfileCard 会自动更新显示
+                this.myQrCode = url
+                uni.showToast({ title: '已生成，点击可预览', icon: 'success' })
+                
+            } else {
+                console.error('数据异常:', res)
+                uni.showModal({ title: '失败', content: '未获取到二维码URL', showCancel: false })
+            }
+        } else {
+            console.error('业务错误:', res.message)
+            uni.showModal({ title: '生成失败', content: res.message || '未知错误', showCancel: false })
+        }
+      } catch (e) {
+        uni.hideLoading()
+        console.error('QR Code Error:', e)
+        uni.showModal({
+            title: '请求异常',
+            content: e.message || JSON.stringify(e),
+            showCancel: false
+        })
+      }
     },
     handleContactClick({ index, label }) {
       if (index === 0) {
@@ -365,10 +469,12 @@ export default {
       })
     },
     handleWishClick(index) {
-      uni.showToast({
-        title: `查看 ${this.wishList[index].name}`,
-        icon: 'none'
-      })
+      const product = this.wishList[index]
+      if (product && product.id) {
+        uni.navigateTo({
+          url: `/pages/product-detail/product-detail?id=${product.id}`
+        })
+      }
     },
     handleLearningClick() {
       uni.showToast({
@@ -395,6 +501,61 @@ export default {
       })
       this.requestList.splice(index, 1)
       this.tabs[1].badge = this.requestList.length
+    },
+    async handleTestPay() {
+      console.log('Profile: handleTestPay triggered')
+      uni.showToast({ title: '开始请求...', icon: 'none' })
+      try {
+        const orderCenter = uniCloud.importObject('order-center')
+        const res = await orderCenter.createRechargeOrder({ amount: 0.1 })
+        
+        console.log('createRechargeOrder res:', res)
+        uni.hideLoading()
+
+        if (res.code !== 0) {
+          uni.showModal({
+            title: '创建订单失败',
+            content: res.message || '未知错误',
+            showCancel: false
+          })
+          return
+        }
+
+        // 发起支付
+        // 注意：uni-pay 返回的数据结构通常是 { orderInfo: ... } 或者直接是参数
+        // 这里假设返回的是 { data: { orderInfo: ... } }，具体看 uni-pay 文档和版本
+        // 通常如果是小程序，uni-pay 返回的应该是可以直接用于 requestPayment 的参数
+        const paymentData = res.data.orderInfo || res.data
+
+        uni.requestPayment({
+          provider: 'wxpay',
+          ...paymentData,
+          success: (payRes) => {
+             console.log('支付成功:', payRes)
+             uni.showToast({ title: '支付成功', icon: 'success' })
+             this.loadUserInfo() // 刷新余额
+          },
+          fail: (err) => {
+             console.error('支付失败:', err)
+             if (err.errMsg.indexOf('cancel') === -1) {
+                uni.showModal({
+                    title: '支付失败',
+                    content: '错误信息: ' + (err.errMsg || JSON.stringify(err)),
+                    showCancel: false
+                })
+             }
+          }
+        })
+
+      } catch (e) {
+        uni.hideLoading()
+        console.error('请求异常:', e)
+        uni.showModal({
+           title: '系统错误',
+           content: e.message || '请求失败',
+           showCancel: false
+        })
+      }
     }
   }
 }

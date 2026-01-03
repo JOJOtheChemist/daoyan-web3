@@ -1,0 +1,15 @@
+{
+    "wxpay": {
+        "enable": true,
+        "appId": "wx57bdd59a7a3a3e9f",
+        "mchId": "1735122771",
+        "key": "BeijingBuwendongxi20260101Uowai0",
+        "v3Key": "BeijingBuwendongxi20260101Uowai1",
+        "pfx": "cert/apiclient_cert.p12",
+        "appCertPath": "cert/apiclient_cert.pem",
+        "appPrivateKeyPath": "cert/apiclient_key.pem"
+    },
+    "alipay": {
+        "enable": false
+    }
+}

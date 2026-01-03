@@ -1,4 +1,9 @@
 {
-    "name": "order-center",
-    "extensions": []
+  "name": "order-center",
+  "extensions": {},
+  "dependencies": {
+    "uni-pay": "file:../../common/uni-pay",
+    "uni-config-center": "file:../../common/uni-config-center",
+    "auth-utils": "file:../../common/auth-utils"
+  }
 }

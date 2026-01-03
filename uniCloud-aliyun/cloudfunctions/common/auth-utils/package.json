@@ -1,0 +1,6 @@
+{
+    "name": "auth-utils",
+    "version": "1.0.0",
+    "description": "建骞认证工具公共模块",
+    "main": "index.js"
+}
