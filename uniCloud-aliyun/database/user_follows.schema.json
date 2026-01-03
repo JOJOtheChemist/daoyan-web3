@@ -1,0 +1,63 @@
+{
+    "bsonType": "object",
+    "required": [
+        "follower_id",
+        "following_id"
+    ],
+    "permission": {
+        "read": true,
+        "create": "auth.uid != null",
+        "update": false,
+        "delete": "auth.uid == doc.follower_id"
+    },
+    "properties": {
+        "_id": {
+            "description": "ID，系统自动生成"
+        },
+        "follower_id": {
+            "bsonType": "string",
+            "description": "关注者用户ID",
+            "foreignKey": "uni-id-users._id"
+        },
+        "following_id": {
+            "bsonType": "string",
+            "description": "被关注的用户ID或嘉宾ID"
+        },
+        "following_type": {
+            "bsonType": "string",
+            "description": "被关注者类型: user | guest",
+            "defaultValue": "user"
+        },
+        "created_at": {
+            "bsonType": "timestamp",
+            "description": "关注时间",
+            "defaultValue": {
+                "$env": "now"
+            }
+        }
+    },
+    "indexes": [
+        {
+            "name": "unique_follow",
+            "unique": true,
+            "keys": {
+                "follower_id": 1,
+                "following_id": 1,
+                "following_type": 1
+            }
+        },
+        {
+            "name": "idx_follower",
+            "keys": {
+                "follower_id": 1
+            }
+        },
+        {
+            "name": "idx_following",
+            "keys": {
+                "following_id": 1,
+                "following_type": 1
+            }
+        }
+    ]
+}

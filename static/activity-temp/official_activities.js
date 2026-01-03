@@ -1006,7 +1006,7 @@ export const officialActivities = [
         ]
       },
       {
-        "name": "STOR",
+        "name": "STDR",
         "title": "高级工程师，中国通信学会会员，在内计算布道师，华为云开发者专家(AI方向)，专注于LLM应用……",
         "identities": [
           "行业专家",
@@ -2486,14 +2486,14 @@ export const officialActivities = [
         ]
       },
       {
-        "name": "Wu Hai Bo",
+        "name": "吴海波",
         "title": "Mahsulot-tyopiya mutaxassisi, Promptbook muallifi, Vibe Coding ta'sirini yaratgan, shuningdek, shaxsiy o'quvchilarini qutqarishga harakat qilgan guruh",
         "identities": [
           "嘉宾"
         ]
       },
       {
-        "name": "Susu",
+        "name": "苏苏",
         "title": "Xitoy Ilmi Akademiyasi Huqiu doktorligi, AQShda LLM tadqiqotchisi",
         "identities": [
           "嘉宾"
@@ -2606,8 +2606,22 @@ export const officialActivities = [
     },
     "raw_guests": [
       {
-        "name": "Yang Jingwei",
+        "name": "杨经纬",
         "title": "Comate AI IDE raisi, Baidu Ingenerik Effektiviyoti Departamenti U Frontend IBt bo‘limi i‘shchi Comate AI IDE hamda Wenxin Kuaima platformasi, Comate Stack AI-ta’limlat ishchi vazifasi kabt birlashtirgan frontend IBt guruhini boshlardi. U dasturiy ta’mot IBt intellektualizatsiyasi....",
+        "identities": [
+          "嘉宾"
+        ]
+      },
+      {
+        "name": "Haha Du",
+        "title": "嘉宾",
+        "identities": [
+          "嘉宾"
+        ]
+      },
+      {
+        "name": "Ma Runyi",
+        "title": "嘉宾",
         "identities": [
           "嘉宾"
         ]

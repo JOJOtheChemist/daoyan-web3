@@ -1,0 +1,80 @@
+{
+    "bsonType": "object",
+    "required": [
+        "activity_id",
+        "user_id",
+        "status",
+        "created_at"
+    ],
+    "permission": {
+        "read": true,
+        "create": true,
+        "update": true,
+        "delete": true
+    },
+    "properties": {
+        "_id": {
+            "description": "ID，系统自动生成"
+        },
+        "activity_id": {
+            "bsonType": "string",
+            "description": "关联活动ID",
+            "foreignKey": "activities._id"
+        },
+        "user_id": {
+            "bsonType": "string",
+            "description": "用户ID或GuestID",
+            "foreignKey": "uni-id-users._id"
+        },
+        "is_guest": {
+            "bsonType": "boolean",
+            "description": "是否为虚拟嘉宾",
+            "defaultValue": false
+        },
+        "role": {
+            "bsonType": "string",
+            "description": "参与角色: audience | speaker | volunteer | organizer",
+            "defaultValue": "audience"
+        },
+        "status": {
+            "bsonType": "string",
+            "description": "状态: pending | paid | checked_in | cancelled",
+            "defaultValue": "pending"
+        },
+        "payment_id": {
+            "bsonType": "string",
+            "description": "关联支付订单ID (如有)"
+        },
+        "check_in_time": {
+            "bsonType": "timestamp",
+            "description": "签到时间"
+        },
+        "created_at": {
+            "bsonType": "timestamp",
+            "forceDefaultValue": {
+                "$env": "now"
+            }
+        }
+    },
+    "indexes": [
+        {
+            "keys": {
+                "activity_id": 1,
+                "user_id": 1
+            },
+            "unique": true
+        },
+        {
+            "keys": {
+                "user_id": 1,
+                "created_at": -1
+            }
+        },
+        {
+            "keys": {
+                "activity_id": 1,
+                "role": 1
+            }
+        }
+    ]
+}

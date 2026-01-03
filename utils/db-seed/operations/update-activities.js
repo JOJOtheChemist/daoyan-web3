@@ -34,14 +34,25 @@ export async function updateActivities() {
             const alexId = alex ? alex._id : guestIds[guestIds.length - 2];
             const sarahId = sarah ? sarah._id : guestIds[guestIds.length - 1];
 
-            // 循环遍历活动和专家,确保覆盖
+            // 优化分配逻辑：确保每位嘉宾至少参加一个活动
+            // 1. 先把每人分配到一个随机活动
+            const guestActivityMap = new Map();
+            guestIds.forEach(gid => {
+                const randomActIndex = Math.floor(Math.random() * activities.length);
+                if (!guestActivityMap.has(randomActIndex)) guestActivityMap.set(randomActIndex, []);
+                guestActivityMap.get(randomActIndex).push(gid);
+            });
+
+            // 2. 遍历活动,填充 speakers
             activities.forEach((activity, index) => {
-                // 默认随机分配
-                const count = Math.floor(Math.random() * 3) + 1;
-                const activitySpeakers = [];
-                for (let i = 0; i < count; i++) {
-                    const guestIndex = (index + i * 2) % guestIds.length;
-                    activitySpeakers.push(guestIds[guestIndex]);
+                let activitySpeakers = guestActivityMap.get(index) || [];
+
+                // 补充随机嘉宾,让每个活动看起来热闹点 (至少3人)
+                while (activitySpeakers.length < 3) {
+                    const randomGuest = guestIds[Math.floor(Math.random() * guestIds.length)];
+                    if (!activitySpeakers.includes(randomGuest)) {
+                        activitySpeakers.push(randomGuest);
+                    }
                 }
 
                 // 强制分配 Alex 到前两个活动 (2026年,未来)

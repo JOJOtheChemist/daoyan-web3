@@ -1,39 +1,40 @@
 <template>
 	<view class="debug-page">
 		<view class="card">
-			<view class="title">数据库管理工具</view>
+			<view class="title">数据修复工具箱 🧰</view>
 			<view class="desc">
-				用于同步本地 Mock 数据到云端数据库，或生成模拟统计数据进行测试。
+				(已精简) 仅包含当前问题修复所需的关键工具。
 			</view>
 			
 			<view class="button-group">
-				<view class="section-title">全量初始化</view>
-				<button class="seed-btn" :loading="loading" @click="handleSeed('normal')">
-					{{ loading ? '上传中...' : '上传基础测试数据' }}
+				<view class="section-title">1. 数据清洗与修复</view>
+				
+				<button class="seed-btn" style="background-color: #FF3B30; color: white;" :loading="loading" @click="handleCleanDuplicates">
+					合并重复嘉宾数据 🧹
 				</button>
-				<button class="seed-btn real-btn" :loading="loading" @click="handleSeed('real')">
-					{{ loading ? '上传中...' : '上传真人测试数据 📸' }}
+				
+				<button class="seed-btn" style="background-color: #34C759; color: white;" :loading="loading" @click="handleFixTypes">
+					格式修复 (Type转数组 + Order补全)
 				</button>
+				
+				<button class="seed-btn" style="background-color: #5856D6; color: white;" :loading="loading" @click="handleSyncSourceActivities">
+					� 关联修复 (从官方活动表匹配嘉宾)
+				</button>
+                
+                <button class="seed-btn" style="background-color: #007AFF; color: white;" :loading="loading" @click="handleLinkPosters">
+                	🖼️ 独立修复活动海报
+                </button>
 			</view>
 
-			<view class="button-group">
-				<view class="section-title">动态数据同步</view>
-				<button class="seed-btn identity-btn" :loading="loading" @click="handleSyncGuests">
-					{{ loading ? '更新中...' : '同步嘉宾身份标签 🏷️' }}
-				</button>
-				<button class="seed-btn avatar-btn" :loading="loading" @click="handleUpdateGuestAvatars">
-					{{ loading ? '更新中...' : '更新嘉宾头像地址 🖼️' }}
-				</button>
-				<button class="seed-btn sync-mapping-btn" :loading="loading" @click="handleSyncMappingGuests">
-					{{ loading ? '同步中...' : '强制从映射表创建嘉宾 👥' }}
-				</button>
-				<button class="seed-btn reg-btn" :loading="loading" @click="handleSeedRegistrations">
-					{{ loading ? '生成中...' : '模拟生成报名统计 📊' }}
-				</button>
-				<button class="seed-btn identity-btn" style="background-color: #3A41C6; color: white;" :loading="loading" @click="handleSeedDynamics">
-					{{ loading ? '同步中...' : '同步星球动态数据 🌌' }}
-				</button>
-			</view>
+            <view class="button-group">
+                <view class="section-title">2. 诊断工具 (Job)</view>
+                 <view class="search-box">
+                 	<input class="input" v-model="searchKeyword" placeholder="输入嘉宾名字 (如 Job)" />
+                 	<button class="seed-btn small-btn" style="background-color: #FF9500; color: white;" :loading="loading" @click="handleCheckGuest">
+                 		🔍 侦探模式：查询数据
+                 	</button>
+                 </view>
+            </view>
 			
 			<view v-if="results.length > 0 || logs.length > 0" class="results-container">
 				<view class="result-header">
@@ -62,43 +63,69 @@
 </template>
 
 <script>
-	import { seedDatabase, updatePartners, updateExperts, updateActivities, updateProducts, updateCourses, syncOfficialGuests, seedRegistrations, updateGuestAvatars, syncMappingGuests, seedDynamics } from '@/utils/db-seed.js';
-	import { seedRealDatabase } from '@/utils/db-seed-real.js';
+	import { removeDuplicateGuests, checkGuestData, fixGuestTypes, syncActivitiesFromSource, linkActivityPostersOnly } from '@/utils/db-seed.js';
 
 	export default {
 		data() {
 			return {
 				loading: false,
 				results: [],
-				logs: []
+				logs: [],
+                searchKeyword: 'Job'
 			}
 		},
 		methods: {
 			addLog(msg, type = 'info') {
 				this.logs.unshift({ msg, type, time: new Date().toLocaleTimeString() });
 			},
-			async handleSeed(type) {
+			async handleCheckGuest() {
+				if (this.loading) return;
+				this.loading = true;
+				this.results = [];
+				this.logs = [];
+                const keyword = this.searchKeyword || 'Job';
+				this.addLog(`正在查询数据库中所有类似 "${keyword}" 的数据...`);
+				
+				try {
+					const res = await checkGuestData(keyword, (msg) => this.addLog(msg));
+					if (res.success) {
+						if (res.count === 0) {
+							this.addLog('未找到任何相关数据！', 'error');
+						} else {
+							this.addLog(`共找到 ${res.count} 条数据:`, 'success');
+							res.guests.forEach(g => {
+								this.addLog(`[${g.id}] ${g.name} | Type: ${g.type} | Order: ${g.order}`);
+							});
+						}
+					} else {
+						this.addLog('查询失败: ' + res.error, 'error');
+					}
+				} catch (e) {
+					this.addLog('异常: ' + e.message, 'error');
+				} finally {
+					this.loading = false;
+				}
+			},
+			async handleFixTypes() {
 				if (this.loading) return;
 				
-				const isReal = type === 'real';
 				uni.showModal({
-					title: isReal ? '确认上传真人数据' : '确认上传',
-					content: isReal ? '此操作将重置数据库并上传包含高清摄影图片的测试数据，是否继续？' : '此操作将重置数据库并添加基础测试数据，是否继续？',
+					title: '确认修复数据',
+					content: '此操作将确保所有嘉宾 Type 为数组，并补全 Order 字段。',
 					success: async (res) => {
 						if (res.confirm) {
 							this.loading = true;
 							this.results = [];
 							this.logs = [];
-							this.addLog(`开始全量初始化 (${type})...`);
+							this.addLog('开始修复数据类型...');
 							
 							try {
-								const seedRes = isReal ? await seedRealDatabase() : await seedDatabase();
-								if (seedRes.success) {
-									this.results = seedRes.results;
-									this.addLog('数据上传完成', 'success');
-									uni.showToast({ title: '已完成', icon: 'success' });
+								const fixRes = await fixGuestTypes((msg) => this.addLog(msg));
+								if (fixRes.success) {
+									this.addLog(`修复完成，共修正了 ${fixRes.count} 条记录`, 'success');
+									uni.showToast({ title: '修复完成', icon: 'success' });
 								} else {
-									this.addLog('上传失败: ' + seedRes.error, 'error');
+									this.addLog('修复失败: ' + fixRes.error, 'error');
 								}
 							} catch (e) {
 								this.addLog('异常: ' + e.message, 'error');
@@ -109,181 +136,91 @@
 					}
 				});
 			},
-			async handleSyncGuests() {
+			async handleSyncSourceActivities() {
+                if (this.loading) return;
+                
+                uni.showModal({
+                    title: '确认关联修复',
+                    content: '系统将读取官方活动列表 (official_activities.js)，根据“活动标题”和“嘉宾名字”匹配现有数据，并更新关联关系。不会新建数据。',
+                    success: async (res) => {
+                        if (res.confirm) {
+                            this.loading = true;
+                            this.logs = [];
+                            this.addLog('正在启动全量同步...');
+                            
+                            try {
+                                const res = await syncActivitiesFromSource((msg) => this.addLog(msg));
+                                if (res.success) {
+                                    this.addLog(`关联修复完成!`, 'success');
+                                    this.addLog(` - 匹配到的嘉宾: ${res.matchedGuestCount} 人次`, 'success');
+                                    this.addLog(` - 更新的活动: ${res.updatedCount} 个`, 'success');
+                                    uni.showToast({ title: '同步完成', icon: 'success' });
+                                } else {
+                                    this.addLog('同步失败: ' + res.error, 'error');
+                                }
+                            } catch (e) {
+                                this.addLog('异常: ' + e.message, 'error');
+                            } finally {
+                                this.loading = false;
+                            }
+                        }
+                    }
+                });
+            },
+            async handleLinkPosters() {
+                if (this.loading) return;
+                
+                uni.showModal({
+                    title: '确认修复海报',
+                    content: '仅关联海报图片，不修改活动或嘉宾信息。',
+                    success: async (res) => {
+                        if (res.confirm) {
+                            this.loading = true;
+                            this.logs = [];
+                            this.addLog('正在启动海报关联...');
+                            
+                            try {
+                                const res = await linkActivityPostersOnly((msg) => this.addLog(msg));
+                                if (res.success) {
+                                    this.addLog(`海报修复完成! 共更新 ${res.count} 个活动`, 'success');
+                                    uni.showToast({ title: '修复完成', icon: 'success' });
+                                } else {
+                                    this.addLog('修复失败: ' + res.error, 'error');
+                                }
+                            } catch (e) {
+                                this.addLog('异常: ' + e.message, 'error');
+                            } finally {
+                                this.loading = false;
+                            }
+                        }
+                    }
+                });
+            },
+			async handleCleanDuplicates() {
 				if (this.loading) return;
 				
 				uni.showModal({
-					title: '确认同步嘉宾',
-					content: '系统将从本地配置提取最新的身份标签并增量更新到云端，是否继续？',
+					title: '确认合并重复项',
+					content: '合并同名嘉宾，保留最早记录，自动迁移活动关联。',
 					success: async (res) => {
 						if (res.confirm) {
 							this.loading = true;
 							this.results = [];
 							this.logs = [];
-							this.addLog('正在解析本地官方活动配置...');
+							this.addLog('正在扫描并合并重复数据...');
 							
 							try {
-								const seedRes = await syncOfficialGuests((msg) => this.addLog(msg));
+								const seedRes = await removeDuplicateGuests((msg) => this.addLog(msg));
 								if (seedRes.success) {
 									this.results = [{
 										collection: 'guest_profiles',
 										success: true,
-										count: seedRes.count
+										count: seedRes.removedCount
 									}];
-									
-									if (seedRes.updatedGuests?.length) {
-										this.addLog(`已更新 ${seedRes.updatedGuests.length} 位嘉宾: ${seedRes.updatedGuests.join(', ')}`, 'success');
-									}
-									if (seedRes.addedGuests?.length) {
-										this.addLog(`新增 ${seedRes.addedGuests.length} 位嘉宾: ${seedRes.addedGuests.join(', ')}`, 'success');
-									}
-									if (!seedRes.updatedGuests?.length && !seedRes.addedGuests?.length) {
-										this.addLog('未检测到任何变化');
-									}
+									this.addLog(`合并完成！清理了 ${seedRes.removedCount} 条重复数据，修正了 ${seedRes.updatedActivityCount} 个活动关联。`, 'success');
+									uni.showToast({ title: '清理完成', icon: 'success' });
 								} else {
-									this.addLog('更新失败: ' + seedRes.error, 'error');
-								}
-							} catch (e) {
-								this.addLog('网络或数据库异常', 'error');
-							} finally {
-								this.loading = false;
-							}
-						}
-					}
-				});
-			},
-			async handleSeedRegistrations() {
-				if (this.loading) return;
-				
-				uni.showModal({
-					title: '确认模拟报名',
-					content: '此操作将为所有活动随机生成报名记录（嘉宾自动计入），用于测试动态统计图表。',
-					success: async (res) => {
-						if (res.confirm) {
-							this.loading = true;
-							this.results = [];
-							this.logs = [];
-							this.addLog('正在生成随机报名记录...');
-							
-							try {
-								const seedRes = await seedRegistrations();
-								if (seedRes.success) {
-									this.results = [{
-										collection: 'registrations',
-										success: true,
-										count: seedRes.count
-									}];
-									this.addLog(`成功为活动生成了 ${seedRes.count} 条模拟报名记录`, 'success');
-								} else {
-									this.addLog('生成失败: ' + seedRes.error, 'error');
-								}
-							} catch (e) {
-								this.addLog('操作异常', 'error');
-							} finally {
-								this.loading = false;
-							}
-						}
-					}
-				});
-			},
-			async handleUpdateGuestAvatars() {
-				if (this.loading) return;
-				
-				uni.showModal({
-					title: '确认更新头像',
-					content: '系统将根据最新的映射表更新所有嘉宾的头像 CDN 地址，是否继续？',
-					success: async (res) => {
-						if (res.confirm) {
-							this.loading = true;
-							this.results = [];
-							this.logs = [];
-							this.addLog('开始更新嘉宾头像路径...');
-							
-							try {
-								const seedRes = await updateGuestAvatars((msg) => this.addLog(msg));
-								if (seedRes.success) {
-									this.results = [{
-										collection: 'guest_profiles',
-										success: true,
-										count: seedRes.count
-									}];
-									this.addLog(`成功更新了 ${seedRes.count} 位嘉宾的头像地址`, 'success');
-									uni.showToast({ title: '更新完成', icon: 'success' });
-								} else {
-									this.addLog('更新失败: ' + seedRes.error, 'error');
-								}
-							} catch (e) {
-								this.addLog('操作异常: ' + e.message, 'error');
-							} finally {
-								this.loading = false;
-							}
-						}
-					}
-				});
-			},
-			async handleSyncMappingGuests() {
-				if (this.loading) return;
-				
-				uni.showModal({
-					title: '确认同步嘉宾',
-					content: '系统将遍历头像映射表，确保所有在表中的嘉宾都在数据库中有档案，不存在的将自动创建。是否继续？',
-					success: async (res) => {
-						if (res.confirm) {
-							this.loading = true;
-							this.results = [];
-							this.logs = [];
-							this.addLog('正在比对映射表与数据库嘉宾档案...');
-							
-							try {
-								const seedRes = await syncMappingGuests((msg) => this.addLog(msg));
-								if (seedRes.success) {
-									this.results = [{
-										collection: 'guest_profiles',
-										success: true,
-										count: seedRes.addedCount + seedRes.updatedCount
-									}];
-									this.addLog(`同步完成！新增 ${seedRes.addedCount} 人，更新 ${seedRes.updatedCount} 人。`, 'success');
-									if (seedRes.addedNames && seedRes.addedNames.length > 0) {
-										this.addLog(`新增名单: ${seedRes.addedNames.join(', ')}`, 'info');
-									}
-									uni.showToast({ title: '同步完成', icon: 'success' });
-								} else {
-									this.addLog('同步失败: ' + seedRes.error, 'error');
-								}
-							} catch (e) {
-								this.addLog('操作异常: ' + e.message, 'error');
-							} finally {
-								this.loading = false;
-							}
-						}
-					}
-				});
-			},
-			async handleSeedDynamics() {
-				if (this.loading) return;
-				
-				uni.showModal({
-					title: '确认同步动态',
-					content: '此操作将重置星球动态数据，并关联现有嘉宾档案。是否继续？',
-					success: async (res) => {
-						if (res.confirm) {
-							this.loading = true;
-							this.results = [];
-							this.logs = [];
-							this.addLog('正在准备同步动态数据...');
-							
-							try {
-								const seedRes = await seedDynamics((msg) => this.addLog(msg));
-								if (seedRes.success) {
-									this.results = [{
-										collection: 'dynamics',
-										success: true,
-										count: seedRes.count
-									}];
-									this.addLog(`成功同步了 ${seedRes.count} 条动态数据`, 'success');
-									uni.showToast({ title: '同步完成', icon: 'success' });
-								} else {
-									this.addLog('同步失败: ' + seedRes.error, 'error');
+									this.addLog('操作失败: ' + seedRes.error, 'error');
 								}
 							} catch (e) {
 								this.addLog('操作异常: ' + e.message, 'error');
@@ -359,27 +296,23 @@
 	opacity: 0.8;
 }
 
-.real-btn { background: linear-gradient(to right, #2D3436, #000); }
+.search-box {
+    display: flex;
+    gap: 16rpx;
+}
 
-.identity-btn { 
-	background: #CCFF00; 
-	color: #050505;
-	border: none;
+.input {
+    flex: 1;
+    height: 100rpx;
+    background: #222;
+    border-radius: 24rpx;
+    padding: 0 24rpx;
+    color: white;
+    font-size: 28rpx;
 }
-.reg-btn {
-	background: rgba(204, 255, 0, 0.1);
-	color: #CCFF00;
-	border: 1px solid rgba(204, 255, 0, 0.2);
-}
-.avatar-btn {
-	background: #3A41C6;
-	color: #FFF;
-	border: none;
-}
-.sync-mapping-btn {
-	background: #FF3B30;
-	color: #FFF;
-	border: none;
+
+.small-btn {
+    width: 200rpx;
 }
 
 .results-container {

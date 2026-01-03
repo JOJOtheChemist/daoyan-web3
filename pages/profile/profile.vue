@@ -1,12 +1,7 @@
 <template>
   <view class="page">
     <!-- Background Accents -->
-    <view class="bg-accents">
-      <view class="accent-dot dot-0"></view>
-      <view class="accent-dot dot-1"></view>
-      <view class="accent-dot dot-2"></view>
-      <view class="accent-dot dot-3"></view>
-    </view>
+    <BackgroundAccents />
     
     <view class="container">
       <!-- 用户信息卡片区域 -->
@@ -22,48 +17,23 @@
 
       <!-- 动态面板 -->
       <view v-if="currentTab === 0" class="panel">
-        <view class="section-title">
-          <text>即将参加</text>
-          <text class="view-all">查看全部</text>
-        </view>
-        
-        <view class="ticket-wrapper">
-          <scroll-view class="ticket-scroll" scroll-x :show-scrollbar="false">
-            <view class="ticket-container">
-              <TicketCard 
-                v-for="(ticket, index) in upcomingTickets" 
-                :key="index" 
-                :ticket="ticket" 
-                @qr-click="handleTicketQrClick"
-              />
-            </view>
-          </scroll-view>
-        </view>
-
-        <ProgressCard :progress="progressData" />
-
-        <view class="section-title">
-          <text>已参加的活动 ({{ historyList.length }})</text>
-        </view>
-        
-        <HistoryList 
-          :historyList="historyList" 
-          @review-click="handleReview" 
+        <ProfileHomeTab 
+          :projects="projects"
+          :upcomingTickets="upcomingTickets"
+          :progressData="progressData"
+          :historyList="historyList"
+          :wishList="wishList"
+          :learningData="learningData"
+          @project-click="handleProjectClick"
+          @bp-request="handleBpRequest"
+          @roadshow-request="handleRoadshow"
+          @business-request="handleBusiness"
+          @qr-click="handleTicketQrClick"
+          @review-click="handleReview"
           @photos-click="handleViewPhotos"
+          @wish-click="handleWishClick"
+          @learning-click="handleLearningClick"
         />
-
-        <view class="section-title">
-          <text>心愿单 & 收藏</text>
-        </view>
-        <WishList :wishList="wishList" @wish-click="handleWishClick" />
-
-        <view style="height: 48rpx;"></view>
-
-        <view class="section-title">
-          <text>学习进度</text>
-          <text class="view-all">ING</text>
-        </view>
-        <LearningCard :learning="learningData" @click="handleLearningClick" />
       </view>
 
       <!-- 待办面板 -->
@@ -90,15 +60,21 @@ import ContactList from '@/components/profile/ContactList.vue'
 import StatsRow from '@/components/profile/StatsRow.vue'
 import WalletCard from '@/components/profile/WalletCard.vue'
 import StickyTabs from '@/components/profile/StickyTabs.vue'
-import TicketCard from '@/components/profile/TicketCard.vue'
-import ProgressCard from '@/components/profile/ProgressCard.vue'
-import HistoryList from '@/components/profile/HistoryList.vue'
-import WishList from '@/components/profile/WishList.vue'
-import LearningCard from '@/components/profile/LearningCard.vue'
 import RequestList from '@/components/profile/RequestList.vue'
 import ReviewList from '@/components/profile/ReviewList.vue'
 import NightBottomBar from '@/components/night/night-bottom-bar.vue'
+import ProfileHomeTab from '@/components/profile/ProfileHomeTab.vue'
+import BackgroundAccents from '@/components/common/BackgroundAccents.vue'
 import { updatePartners } from '@/utils/db-seed.js'
+import { 
+  processIdentityTags,
+  mapProjects,
+  mapFavoriteProducts,
+  handleQrCodePreview,
+  generateInviteQrCode,
+  loadProfileFromCache,
+  saveProfileToCache
+} from '@/utils/profileHelpers.js'
 
 export default {
   components: {
@@ -107,14 +83,11 @@ export default {
     StatsRow,
     WalletCard,
     StickyTabs,
-    TicketCard,
-    ProgressCard,
-    HistoryList,
-    WishList,
-    LearningCard,
     RequestList,
     ReviewList,
-    NightBottomBar
+    NightBottomBar,
+    ProfileHomeTab,
+    BackgroundAccents
   },
   data() {
     return {
@@ -127,6 +100,7 @@ export default {
         bio: '',
         tags: []
       },
+      projects: [], // [NEW] Managed Projects
       contacts: [
         { icon: '📧', label: 'zhang@ai.com' },
         { icon: '🌐', label: '个人站' },
@@ -299,53 +273,59 @@ export default {
         const res = await userCenter.getMyProfile()
         if (res.code === 0) {
           const user = res.data
+          // 使用 helper 函数处理身份显示
+          const { badge, tags } = processIdentityTags(user)
+
           this.userInfo = {
             uid: user._id,
-            guest_id: user.guest_id, // 保存关联ID
+            guest_id: user.guest_id,
             avatar: user.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + user._id,
             name: user.nickname || '创客',
-            level: user.guest_id ? 'PRO' : 'LV.1', // 认领后的等级显示为 PRO
-            badge: user.role && user.role.includes('admin') ? 'ADMIN' : (user.guest_id ? 'EXPERT' : 'USER'),
+            level: user.guest_id ? 'PRO' : 'LV.1',
+            badge,
             bio: user.bio || '探索科技与创新的未来 ✨',
-            tags: user.identities && user.identities.length > 0 ? user.identities : ['创享家']
+            tags
           }
 
           // 映射实时统计数据
           if (user.stats) {
             this.stats[0].value = user.stats.activityCount || 0
             this.stats[1].value = user.stats.productCount || 0
+            this.stats[2].value = user.stats.followingCount || 0
+            this.stats[3].value = user.stats.followersCount || 0
             
-            // 映射收藏产品
+            // 使用 helper 函数映射收藏产品
             if (user.stats.favProducts) {
-              this.wishList = user.stats.favProducts.map(p => ({
-                id: p._id,
-                icon: p.icon || '🚀',
-                name: p.name,
-                category: p.tags && p.tags.length > 0 ? p.tags[0] : '产品'
-              }))
+              this.wishList = mapFavoriteProducts(user.stats.favProducts)
             }
           }
 
-          // 更新缓存
-          uni.setStorageSync('userInfo', user)
+          // 使用 helper 函数映射主理项目
+          this.projects = mapProjects(user.projects || [])
+
+          // 使用 helper 函数更新缓存
+          saveProfileToCache('userInfo', user)
         }
       } catch (e) {
         console.error('[profile] 加载信息失败:', e)
-        // 回退到本地缓存显示
-        const storedInfo = uni.getStorageSync('userInfo')
+        // 使用 helper 函数从本地缓存加载
+        const storedInfo = loadProfileFromCache('userInfo')
         if (storedInfo) {
           this.loadUserInfoFromCache(storedInfo)
         }
       }
     },
     loadUserInfoFromCache(storedInfo) {
+      // 使用 helper 函数处理身份显示
+      const { badge, tags } = processIdentityTags(storedInfo)
+
       this.userInfo = {
         avatar: storedInfo.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + storedInfo.uid,
         name: storedInfo.nickname || '创客',
         level: storedInfo.guest_id ? 'PRO' : 'LV.1',
-        badge: storedInfo.role && storedInfo.role.includes('admin') ? 'ADMIN' : (storedInfo.guest_id ? 'EXPERT' : 'USER'),
+        badge,
         bio: storedInfo.bio || '探索科技与创新的未来 ✨',
-        tags: (storedInfo.identities && storedInfo.identities.length > 0) ? storedInfo.identities : ['创享家']
+        tags
       }
     },
     handleTabChange(index) {
@@ -356,56 +336,17 @@ export default {
       }
     },
     async handleQrClick() {
-      // 如果已经有二维码，则预览
+      // 使用 helper 函数预览二维码
       if (this.myQrCode) {
-        uni.previewImage({
-            urls: [this.myQrCode],
-            current: this.myQrCode
-        })
+        handleQrCodePreview(this.myQrCode)
         return
       }
 
-      console.log('点击了邀请按钮 (ProfileTab)')
-      uni.showLoading({ title: '生成中...', mask: true })
-      try {
-        const userCenter = uniCloud.importObject('user-center')
-        // 增加超时处理
-        const res = await Promise.race([
-            userCenter.getInviteQrcode(),
-            new Promise((_, reject) => setTimeout(() => reject(new Error('请求超时')), 15000))
-        ])
-        
-        console.log('user-center 返回:', res)
-        uni.hideLoading()
-        
-        if (res.code === 0) {
-            if (res.data && res.data.qrcode_url) {
-                const url = res.data.qrcode_url
-                if (!url.startsWith('http')) {
-                    uni.showModal({ title: '错误', content: '返回的二维码地址无效: ' + url, showCancel: false })
-                    return
-                }
-                
-                // [NEW] 保存到本地变量， ProfileCard 会自动更新显示
-                this.myQrCode = url
-                uni.showToast({ title: '已生成，点击可预览', icon: 'success' })
-                
-            } else {
-                console.error('数据异常:', res)
-                uni.showModal({ title: '失败', content: '未获取到二维码URL', showCancel: false })
-            }
-        } else {
-            console.error('业务错误:', res.message)
-            uni.showModal({ title: '生成失败', content: res.message || '未知错误', showCancel: false })
-        }
-      } catch (e) {
-        uni.hideLoading()
-        console.error('QR Code Error:', e)
-        uni.showModal({
-            title: '请求异常',
-            content: e.message || JSON.stringify(e),
-            showCancel: false
-        })
+      // 使用 helper 函数生成邀请二维码
+      const result = await generateInviteQrCode()
+      if (result.success && result.qrCode) {
+        this.myQrCode = result.qrCode
+        uni.showToast({ title: '已生成，点击可预览', icon: 'success' })
       }
     },
     handleContactClick({ index, label }) {
@@ -556,6 +497,20 @@ export default {
            showCancel: false
         })
       }
+    },
+    handleProjectClick(project) {
+        uni.navigateTo({
+            url: `/pages/product-detail/product-detail?id=${project.id}`
+        })
+    },
+    handleBpRequest(project) {
+        uni.showToast({ title: 'BP 请求已发送', icon: 'success' })
+    },
+    handleRoadshow(project) {
+        uni.showToast({ title: '路演预约已发送', icon: 'success' })
+    },
+    handleBusiness(project) {
+        uni.showToast({ title: '商务请求已发送', icon: 'success' })
     }
   }
 }
@@ -574,59 +529,6 @@ page {
   overflow: hidden;
 }
 
-.bg-accents {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.accent-dot {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.3;
-}
-
-.dot-0 {
-  width: 600rpx;
-  height: 600rpx;
-  background: #6C5DD3; /* Purple Glow */
-  top: -100rpx;
-  left: -200rpx;
-  opacity: 0.25;
-}
-
-.dot-1 {
-  width: 500rpx;
-  height: 500rpx;
-  background: #CCFF00; /* Neon Lime */
-  top: -50rpx;
-  right: -100rpx;
-  opacity: 0.2;
-}
-
-.dot-2 {
-  width: 600rpx;
-  height: 600rpx;
-  background: #FF2E93; /* Hot Pink */
-  top: 35%;
-  left: -250rpx;
-  opacity: 0.25;
-}
-
-.dot-3 {
-  width: 450rpx;
-  height: 450rpx;
-  background: #00F0FF; /* Cyan */
-  bottom: 5%;
-  right: -100rpx;
-  opacity: 0.2;
-}
-
 .container {
   width: 100%;
   max-width: 750rpx;
@@ -643,41 +545,6 @@ page {
   box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.3);
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-.section-title {
-  font-size: 28rpx;
-  font-weight: 800;
-  color: rgba(241, 241, 241, 0.7);
-  margin-bottom: 24rpx;
-  display: flex;
-  justify-content: space-between;
-}
-
-.view-all {
-  font-size: 24rpx;
-  color: #CCFF00;
-  font-weight: 600;
-}
-
-.ticket-wrapper {
-  position: relative;
-  margin: 0 -40rpx;
-  padding: 0 40rpx;
-}
-
-.ticket-scroll {
-  white-space: nowrap;
-  padding: 0 40rpx 32rpx 40rpx;
-  margin: 0 -40rpx 24rpx -40rpx;
-  /* 使用 mask-image 实现左右渐变消失，而不受背景色影响，也不会产生黑边 */
-  -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
-  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
-}
-
-.ticket-container {
-  display: inline-flex;
-  gap: 20rpx;
 }
 
 .panel {

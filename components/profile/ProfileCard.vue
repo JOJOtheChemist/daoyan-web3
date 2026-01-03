@@ -178,11 +178,11 @@ export default {
 
 .v-tag {
   font-size: 20rpx;
-  background: #1E1E1E;
-  color: #D1D5DB;
+  background: rgba(204, 255, 0, 0.1);
+  color: #CCFF00;
   padding: 4rpx 16rpx;
   border-radius: 12rpx;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(204, 255, 0, 0.2);
 }
 
 .qr-btn {

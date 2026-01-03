@@ -4,10 +4,10 @@
     <!-- 二维码邀请按钮 -->
     <view class="qr-btn" @click="handleQrClick">
       <view class="qr-icon-box">
-        <image v-if="qrCode" :src="qrCode" class="qr-img" mode="aspectFill" />
+        <image v-if="qrCode" :src="qrCode" class="qr-img" mode="aspectFill" @error="handleQrError" />
         <text v-else class="qr-icon">⊞</text>
       </view>
-      <text class="qr-text">{{ qrCode ? '点击预览' : '点击生成\n邀请码' }}</text>
+      <text class="qr-text">{{ qrCode ? '查看二维码' : '点击生成\n邀请码' }}</text>
     </view>
 
     <!-- 用户信息顶部 -->
@@ -80,6 +80,11 @@ export default {
     },
     handleChat() {
       this.$emit('chat-click')
+    },
+    handleQrError(e) {
+      console.error('QR Image Load Error:', e)
+      // If image fails to load, maybe it's an invalid URL, clear it
+      // this.$emit('update:qrCode', '') 
     }
   }
 }
@@ -215,11 +220,11 @@ export default {
 
 .v-tag {
   font-size: 20rpx;
-  background: rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.7);
+  background: rgba(204, 255, 0, 0.1);
+  color: #CCFF00;
   padding: 6rpx 16rpx;
   border-radius: 12rpx;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(204, 255, 0, 0.2);
 }
 
 .v-actions {
@@ -251,9 +256,9 @@ export default {
   color: #000;
 }
 
-.btn-followed {
-  background: rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.8);
+.btn-follow-main.btn-followed {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: rgba(255, 255, 255, 0.6) !important;
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
