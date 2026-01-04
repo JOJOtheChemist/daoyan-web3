@@ -79,7 +79,7 @@ export default {
 	backdrop-filter: blur(20px);
 	border: 1px solid rgba(255, 255, 255, 0.05);
 	border-radius: 48rpx;
-	padding: 48rpx 40rpx;
+	padding: 48rpx 40rpx 32rpx;
 	margin-bottom: 24rpx;
 }
 
@@ -212,7 +212,7 @@ export default {
 }
 
 .notice-list {
-	margin-bottom: 24rpx;
+	margin-bottom: 0;
 }
 
 .notice-item {
@@ -222,6 +222,10 @@ export default {
 	font-size: 24rpx;
 	color: #94a3b8;
 	line-height: 1.6;
+}
+
+.notice-item:last-child {
+	margin-bottom: 0;
 }
 
 .n-dot {
