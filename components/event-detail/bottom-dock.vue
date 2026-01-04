@@ -1,13 +1,27 @@
 <template>
 	<view class="bottom-dock" v-if="activity">
-		<view class="dock-info">
-			<text class="dock-price">{{ formatPrice(activity) }}</text>
-			<text class="dock-desc">{{ formatStatusDesc(activity) }}</text>
+		<!-- Left: Stats -->
+		<view class="stats-group">
+			<view class="stat-item">
+				<text class="stat-label">浏览</text>
+				<text class="stat-num">{{ formatCount(activity.total_views) }}</text>
+			</view>
+			<button class="stat-item share-btn" open-type="share">
+				<text class="stat-label">转发</text>
+				<text class="stat-num">{{ formatCount(activity.share_views) }}</text>
+			</button>
 		</view>
-		<button class="btn-main" @tap="onRegister" :disabled="activity.status !== 1">
-			{{ formatAction(activity) }}
-			<text class="btn-arrow" v-if="activity.status === 1">→</text>
-		</button>
+
+		<!-- Right: Action -->
+		<view class="action-group">
+			<view class="price-info">
+				<text class="dock-price">{{ formatPrice(activity) }}</text>
+			</view>
+			<button class="btn-main" @tap="onRegister" :disabled="activity.status !== 1">
+				{{ formatAction(activity) }}
+				<text class="btn-arrow" v-if="activity.status === 1">→</text>
+			</button>
+		</view>
 	</view>
 </template>
 
@@ -31,17 +45,16 @@ export default {
 			if (item.price === 0) return '免费'
 			return `${item.currency === 'POINTS' ? '' : '¥'}${item.price}${item.currency === 'POINTS' ? ' 积分' : ''}`
 		},
-		formatStatusDesc(item) {
-			if (!item) return ''
-			if (item.status === 3) return '活动已圆满结束'
-			if (item.status === 2) return '名额已满'
-			return '火热报名中'
-		},
 		formatAction(item) {
 			if (!item) return ''
 			if (item.status === 3) return '已结束'
 			if (item.status === 2) return '已售罄'
 			return item.price === 0 ? '立即报名' : '抢购门票'
+		},
+		formatCount(num) {
+			if (!num) return '0'
+			if (num > 999) return '999+'
+			return num.toString()
 		}
 	}
 }
@@ -53,9 +66,9 @@ export default {
 	bottom: 48rpx;
 	left: 32rpx;
 	right: 32rpx;
-	background: rgba(18, 18, 18, 0.8);
+	background: rgba(18, 18, 18, 0.85); /* Slightly darker for contrast */
 	backdrop-filter: blur(40rpx);
-	padding: 16rpx 16rpx 16rpx 40rpx;
+	padding: 12rpx 16rpx 12rpx 24rpx; /* Adjusted padding */
 	border-radius: 198rpx;
 	display: flex;
 	justify-content: space-between;
@@ -64,6 +77,7 @@ export default {
 	border: 1px solid rgba(255, 255, 255, 0.1);
 	animation: slideUp 0.6s 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 	opacity: 0;
+	box-shadow: 0 10rpx 30rpx rgba(0,0,0,0.3);
 }
 
 @keyframes slideUp {
@@ -77,9 +91,53 @@ export default {
 	}
 }
 
-.dock-info {
+.stats-group {
+	display: flex;
+	gap: 24rpx;
+	align-items: center;
+}
+
+.stat-item {
+	display: flex;
+	align-items: center;
+	gap: 8rpx;
+}
+
+.share-btn {
+	background: transparent;
+	padding: 0;
+	margin: 0;
+	line-height: inherit;
+	border: none;
+}
+
+.share-btn::after {
+	border: none;
+}
+
+.stat-label {
+	font-size: 22rpx;
+	color: #94a3b8;
+	margin-right: 4rpx;
+}
+
+.stat-num {
+	font-size: 26rpx;
+	color: #F1F1F1;
+	font-weight: 600;
+	font-family: 'DIN Alternate', sans-serif; /* Creating that technical number look */
+}
+
+.action-group {
+	display: flex;
+	align-items: center;
+	gap: 20rpx;
+}
+
+.price-info {
 	display: flex;
 	flex-direction: column;
+	align-items: flex-end;
 }
 
 .dock-price {
@@ -88,24 +146,19 @@ export default {
 	font-size: 32rpx;
 }
 
-.dock-desc {
-	color: #94a3b8;
-	font-size: 20rpx;
-}
-
 .btn-main {
 	background: #CCFF00;
 	color: #050505;
 	border: none;
-	height: 88rpx;
-	padding: 0 56rpx;
+	height: 80rpx; /* Slightly smaller to fit */
+	padding: 0 40rpx;
 	border-radius: 198rpx;
-	font-size: 28rpx;
+	font-size: 26rpx;
 	font-weight: 800;
 	display: flex;
 	align-items: center;
-	gap: 12rpx;
-	margin-right: 8rpx;
+	gap: 8rpx;
+	margin: 0; /* Remove default margin */
 	transition: all 0.2s ease;
 }
 
@@ -114,12 +167,8 @@ export default {
 	transform: scale(0.96);
 }
 
-.btn-main::after {
-	border: none;
-}
-
 .btn-arrow {
-	font-size: 32rpx;
+	font-size: 30rpx;
 	font-weight: 900;
 }
 </style>

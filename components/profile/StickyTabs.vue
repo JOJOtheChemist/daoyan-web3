@@ -51,7 +51,7 @@ export default {
   position: sticky;
   top: 20rpx;
   z-index: 100;
-  margin-bottom: 40rpx;
+  margin-bottom: 8rpx;
 }
 
 .tabs-container {

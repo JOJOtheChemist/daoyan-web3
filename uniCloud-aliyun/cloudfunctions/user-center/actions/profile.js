@@ -103,9 +103,10 @@ module.exports = {
         }
 
         // [NEW] 获取我主理的项目 (Projects)
-        // 查找 founds 包含 uid 或 guest_id 的产品
+        // 查找 founders 包含 uid/guest_id 或 creator_id 等于 uid 的产品
         let projectConditions = [
-            { founders: auth.uid }
+            { founders: auth.uid },
+            { creator_id: auth.uid }
         ]
         if (user.guest_id) {
             projectConditions.push({ founders: user.guest_id })
@@ -134,6 +135,7 @@ module.exports = {
         if (auth.uid === inviterId) return { code: -1, message: '不能邀请自己' }
 
         const db = uniCloud.database()
+        const dbCmd = db.command
         const usersCollection = db.collection('uni-id-users')
 
         // 1. 检查当前用户是否已有邀请人
@@ -165,11 +167,23 @@ module.exports = {
             create_date: Date.now()
         })
 
+        // 5. 奖励邀请人1000积分（新增）
+        const inviteRewardPoints = 1000
+        await db.collection('guest_profiles')
+            .where({ _id: inviterId })
+            .update({
+                points: dbCmd.inc(inviteRewardPoints)
+            })
+
         console.log(`[user-center] 成功绑定邀请关系: ${inviterId} -> ${auth.uid}`)
+        console.log(`[user-center] 邀请人 ${inviterId} 获得 ${inviteRewardPoints} 积分`)
 
         return {
             code: 0,
-            message: '绑定成功'
+            message: '绑定成功',
+            data: {
+                points_awarded: inviteRewardPoints
+            }
         }
     },
 

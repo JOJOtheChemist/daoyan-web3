@@ -1,0 +1,647 @@
+<template>
+	<view class="add-project-page">
+		<!-- 背景装饰 -->
+		<view class="fixed-bg">
+			<view class="bg-orb bg-orb-1"></view>
+			<view class="bg-orb bg-orb-2"></view>
+		</view>
+		
+		<!-- 头部 -->
+		<view class="header">
+			<view class="back-btn" @click="goBack">
+				<text class="back-icon">←</text>
+			</view>
+			<view class="header-title">添加主理项目</view>
+		</view>
+		
+		<!-- 内容区域 -->
+		<scroll-view scroll-y class="content-scroll" :enhanced="true" :show-scrollbar="false">
+			<view class="content">
+				<view class="intro-section">
+					<view class="intro-title">发布您的 AI 产品</view>
+					<view class="intro-desc">填报您的项目信息，直达资方与合作伙伴<br/>审核通过后将展示在 AI 产品库中</view>
+				</view>
+				
+				<view class="form-section">
+					<!-- 基本信息 -->
+					<view class="form-group">
+						<view class="form-label">产品名称 <text class="required">*</text></view>
+						<view class="input-container">
+							<input 
+								class="form-input" 
+								v-model="formData.name" 
+								placeholder="产品/项目名称"
+								placeholder-class="input-placeholder"
+							/>
+						</view>
+					</view>
+					
+					<view class="form-group">
+						<view class="form-label">一句话简述 <text class="required">*</text></view>
+						<view class="input-container">
+							<input 
+								class="form-input" 
+								v-model="formData.introduction" 
+								placeholder="用一句话描述产品核心价值 (50字以内)"
+								placeholder-class="input-placeholder"
+								maxlength="50"
+							/>
+						</view>
+					</view>
+					
+					<view class="form-group">
+						<view class="form-label">产品详述 <text class="required">*</text></view>
+						<view class="input-container">
+							<textarea 
+								class="form-textarea" 
+								v-model="formData.description" 
+								placeholder="请详细描述产品的功能、目标用户和核心优势..."
+								placeholder-class="input-placeholder"
+								maxlength="1000"
+								auto-height
+							/>
+							<view class="char-count">{{ formData.description.length }}/1000</view>
+						</view>
+					</view>
+
+					<view class="form-group">
+						<view class="form-label">核心特性 (最多 4 项)</view>
+						<view class="form-tips-label">突出的亮点特性，将以结构化形式展示</view>
+						<view class="features-list">
+							<view v-for="(feature, index) in formData.features" :key="index" class="feature-edit-item">
+								<view class="feature-item-header">
+									<text class="feature-index">特性 {{ index + 1 }}</text>
+									<text class="remove-feature" @click="removeFeature(index)">删除</text>
+								</view>
+								<view class="feature-item-inputs">
+									<input class="small-input title-input" v-model="feature.title" placeholder="特性标题 (如: 毫秒级视觉结算)" maxlength="12"/>
+									<textarea class="small-textarea" v-model="feature.description" placeholder="特性详细描述 (如: 0.5秒内识别菜品并计价)" maxlength="60" auto-height />
+									<view class="style-selector">
+										<text class="style-label">展示风格：</text>
+										<view class="style-options">
+											<view class="style-opt opt-purple" :class="{active: feature.style === 'fb-purple'}" @click="feature.style = 'fb-purple'">商务紫</view>
+											<view class="style-opt opt-green" :class="{active: feature.style === 'fb-green'}" @click="feature.style = 'fb-green'">科技绿</view>
+										</view>
+									</view>
+								</view>
+							</view>
+							<view v-if="formData.features.length < 4" class="add-feature-btn" @click="addFeature">
+								<text>+ 添加特性亮点</text>
+							</view>
+						</view>
+					</view>
+					
+					<!-- 标签选择 -->
+					<view class="form-group">
+						<view class="form-label">产品类型 <text class="required">*</text></view>
+						<view class="tag-selector">
+							<view 
+								v-for="tag in availableTags" 
+								:key="tag"
+								class="tag-item"
+								:class="{ active: formData.tags.includes(tag) }"
+								@click="toggleTag(tag)"
+							>
+								{{ tag }}
+							</view>
+						</view>
+					</view>
+					
+					<!-- 封面图提交 -->
+					<view class="form-group">
+						<view class="form-label">产品封面 <text class="required">*</text></view>
+						<view class="form-tips-label">建议尺寸 16:9，JPG/PNG 格式，自动压缩</view>
+						<view class="image-uploader">
+							<view class="upload-btn" v-if="!formData.cover_image" @click="chooseCover">
+								<view class="plus-icon">+</view>
+								<text class="upload-txt">上传封面</text>
+							</view>
+							<view class="image-preview" v-else>
+								<image :src="formData.cover_image" mode="aspectFill" @click="previewCover"></image>
+								<view class="delete-btn" @click.stop="removeCover">×</view>
+							</view>
+						</view>
+					</view>
+
+					<!-- Logo图提交 -->
+					<view class="form-group">
+						<view class="form-label">产品Logo (可选)</view>
+						<view class="form-tips-label">建议尺寸 1:1，JPG/PNG 格式，自动压缩</view>
+						<view class="image-uploader">
+							<view class="upload-btn logo-btn" v-if="!formData.logo_image" @click="chooseLogo">
+								<view class="plus-icon">+</view>
+								<text class="upload-txt">上传Logo</text>
+							</view>
+							<view class="image-preview logo-preview" v-else>
+								<image :src="formData.logo_image" mode="aspectFill" @click="previewLogo"></image>
+								<view class="delete-btn" @click.stop="removeLogo">×</view>
+							</view>
+						</view>
+					</view>
+
+					<!-- BP/PDF 提交 -->
+					<view class="form-group">
+						<view class="form-label">BP 文件 / 产品介绍 (可选)</view>
+						<view class="form-tips-label">支持 PDF 格式，最大 15MB</view>
+						<view class="file-uploader">
+							<view class="upload-btn file-btn" v-if="!formData.bp_file_url" @click="chooseFile">
+								<text class="upload-txt">选择 PDF 文件</text>
+							</view>
+							<view class="file-info" v-else>
+								<view class="file-icon-box">PDF</view>
+								<text class="file-name">{{ formData.bp_file_name }}</text>
+								<view class="remove-file" @click="removeFile">删除</view>
+							</view>
+						</view>
+					</view>
+				</view>
+				
+				<!-- 提交按钮 -->
+				<view class="submit-section">
+					<button class="submit-btn" :disabled="!isFormValid" @click="handleSubmit">
+						<text class="submit-text">提交申请并展示</text>
+					</button>
+					<view class="tips">提交后将进入审核流，预计 1-2 个工作日内完成审核</view>
+				</view>
+			</view>
+		</scroll-view>
+	</view>
+</template>
+
+<script>
+	export default {
+		data() {
+			return {
+				formData: {
+					name: '',
+					introduction: '',
+					description: '',
+					tags: [],
+					cover_image: '',
+					logo_image: '',
+					bp_file_url: '',
+					bp_file_name: '',
+					features: []
+				},
+				availableTags: ['Software', 'Hardware', 'Plugin', 'Service'],
+				isSubmitting: false
+			}
+		},
+		computed: {
+			isFormValid() {
+				return this.formData.name.trim() !== '' && 
+					   this.formData.introduction.trim() !== '' && 
+					   this.formData.description.trim() !== '' &&
+					   this.formData.tags.length > 0 &&
+					   this.formData.cover_image !== '' &&
+					   !this.isSubmitting;
+			}
+		},
+		methods: {
+			goBack() {
+				uni.navigateBack()
+			},
+			toggleTag(tag) {
+				const index = this.formData.tags.indexOf(tag);
+				if (index > -1) {
+					this.formData.tags.splice(index, 1);
+				} else {
+					this.formData.tags.push(tag);
+				}
+			},
+			
+			// 图片相关 - 封面
+			async chooseCover() {
+				uni.chooseImage({
+					count: 1,
+					sizeType: ['original'],
+					success: async (res) => {
+						let tempPath = res.tempFilePaths[0];
+						uni.showLoading({ title: '压缩上传中...' });
+						try {
+							// 压缩图片
+							const compressRes = await uni.compressImage({
+								src: tempPath,
+								quality: 80
+							});
+							tempPath = compressRes.tempFilePath;
+							
+							// 上传到云存储
+							const result = await uniCloud.uploadFile({
+								filePath: tempPath,
+								cloudPath: `product-covers/${Date.now()}-${Math.floor(Math.random()*1000)}.jpg`
+							});
+							this.formData.cover_image = result.fileID;
+							uni.showToast({ title: '上传成功', icon: 'success' });
+						} catch (e) {
+							console.error('封面上传失败:', e);
+							uni.showToast({ title: '上传失败', icon: 'none' });
+						} finally {
+							uni.hideLoading();
+						}
+					}
+				});
+			},
+			removeCover() {
+				this.formData.cover_image = '';
+			},
+			previewCover() {
+				uni.previewImage({
+					urls: [this.formData.cover_image]
+				});
+			},
+			
+			// Logo图片
+			async chooseLogo() {
+				uni.chooseImage({
+					count: 1,
+					sizeType: ['original'],
+					success: async (res) => {
+						let tempPath = res.tempFilePaths[0];
+						uni.showLoading({ title: '压缩上传中...' });
+						try {
+							// 压缩图片
+							const compressRes = await uni.compressImage({
+								src: tempPath,
+								quality: 80
+							});
+							tempPath = compressRes.tempFilePath;
+							
+							// 上传到云存储
+							const result = await uniCloud.uploadFile({
+								filePath: tempPath,
+								cloudPath: `product-logos/${Date.now()}-${Math.floor(Math.random()*1000)}.jpg`
+							});
+							this.formData.logo_image = result.fileID;
+							uni.showToast({ title: 'Logo上传成功', icon: 'success' });
+						} catch (e) {
+							console.error('Logo上传失败:', e);
+							uni.showToast({ title: '上传失败', icon: 'none' });
+						} finally {
+							uni.hideLoading();
+						}
+					}
+				});
+			},
+			removeLogo() {
+				this.formData.logo_image = '';
+			},
+			previewLogo() {
+				uni.previewImage({
+					urls: [this.formData.logo_image]
+				});
+			},
+
+			// 文件相关
+			chooseFile() {
+				// 微信小程序可以使用 wx.chooseMessageFile
+				// #ifdef MP-WEIXIN
+				wx.chooseMessageFile({
+					count: 1,
+					type: 'file',
+					extension: ['pdf'],
+					success: async (res) => {
+						const file = res.tempFiles[0];
+						
+						// 检查文件大小 (15MB = 15 * 1024 * 1024)
+						const maxSize = 15 * 1024 * 1024;
+						if (file.size > maxSize) {
+							uni.showModal({
+								title: '文件过大',
+								content: `文件大小 ${(file.size / 1024 / 1024).toFixed(2)}MB，超过15MB限制。请压缩后重试。`,
+								showCancel: false
+							});
+							return;
+						}
+						
+						uni.showLoading({ title: '上传文件中...' });
+						try {
+							const result = await uniCloud.uploadFile({
+								filePath: file.path,
+								cloudPath: `product-bp/${Date.now()}-${file.name}`
+							});
+							this.formData.bp_file_url = result.fileID;
+							this.formData.bp_file_name = file.name;
+							uni.showToast({ title: '上传成功', icon: 'success' });
+						} catch (e) {
+							console.error('BP文件上传失败:', e);
+							uni.showToast({ title: '上传失败', icon: 'none' });
+						} finally {
+							uni.hideLoading();
+						}
+					}
+				});
+				// #endif
+				
+				// #ifndef MP-WEIXIN
+				uni.showToast({ title: '当前平台暂不支持文件选择', icon: 'none' });
+				// #endif
+			},
+			removeFile() {
+				this.formData.bp_file_url = '';
+				this.formData.bp_file_name = '';
+			},
+			addFeature() {
+				if (this.formData.features.length >= 4) return;
+				this.formData.features.push({
+					title: '',
+					description: '',
+					style: 'fb-purple'
+				});
+			},
+			removeFeature(index) {
+				this.formData.features.splice(index, 1);
+			},
+
+			async handleSubmit() {
+				if (!this.isFormValid) return;
+				
+				this.isSubmitting = true;
+				uni.showLoading({ title: '提交中...' });
+				
+				const db = uniCloud.database();
+				try {
+					await db.collection('products').add({
+						...this.formData,
+						status: 0, // 待审核
+						created_at: Date.now()
+					});
+					
+					uni.hideLoading();
+					uni.showModal({
+						title: '提交成功',
+						content: '您的产品已提交审核，请耐心等待。',
+						showCancel: false,
+						success: () => {
+							uni.navigateBack();
+						}
+					});
+				} catch (err) {
+					uni.hideLoading();
+					uni.showModal({
+						title: '提交失败',
+						content: err.message || '请检查网络重试',
+						showCancel: false
+					});
+				} finally {
+					this.isSubmitting = false;
+				}
+			}
+		}
+	}
+</script>
+
+<style>
+	page {
+		background-color: #050505;
+		height: 100vh;
+	}
+</style>
+
+<style scoped>
+	.add-project-page {
+		display: flex;
+		flex-direction: column;
+		height: 100vh;
+		background-color: #050505;
+		color: #FFF;
+	}
+
+	.content-scroll {
+		flex: 1;
+	}
+	
+	.content {
+		padding: 0 32rpx 100rpx;
+	}
+
+	.fixed-bg {
+		position: fixed;
+		top: 0; left: 0; right: 0; bottom: 0;
+		z-index: 0;
+		pointer-events: none;
+	}
+	
+	.bg-orb {
+		position: absolute;
+		width: 600rpx; height: 600rpx;
+		border-radius: 50%;
+		filter: blur(150rpx);
+		opacity: 0.1;
+	}
+	
+	.bg-orb-1 { background: #CCFF00; top: 5%; right: -250rpx; }
+	.bg-orb-2 { background: #3A41C6; bottom: 10%; left: -300rpx; }
+	
+	.header {
+		position: relative; z-index: 10;
+		display: flex; align-items: center;
+		padding: 30rpx 32rpx;
+		background: rgba(10, 10, 10, 0.9);
+		backdrop-filter: blur(30rpx);
+		border-bottom: 1rpx solid rgba(255, 255, 255, 0.05);
+	}
+	
+	.back-btn {
+		width: 72rpx; height: 72rpx;
+		display: flex; align-items: center; justify-content: center;
+		background: rgba(255, 255, 255, 0.05);
+		border-radius: 50%;
+	}
+	
+	.back-icon { font-size: 40rpx; color: #CCFF00; }
+	.header-title { flex: 1; text-align: center; font-size: 34rpx; font-weight: 700; color: #FFF; margin-right: 72rpx; }
+	
+	.intro-section {
+		margin-top: 40rpx;
+		padding: 44rpx 32rpx;
+		background: rgba(255, 255, 255, 0.02);
+		border: 1rpx solid rgba(204, 255, 0, 0.1);
+		border-radius: 40rpx;
+		text-align: center;
+	}
+	
+	.intro-title { font-size: 36rpx; font-weight: 800; color: #CCFF00; margin-bottom: 12rpx; }
+	.intro-desc { font-size: 24rpx; color: rgba(255, 255, 255, 0.4); line-height: 1.6; }
+	
+	.form-section { margin-top: 56rpx; }
+	.form-group { margin-bottom: 56rpx; }
+	
+	.form-label {
+		font-size: 28rpx;
+		color: rgba(255, 255, 255, 0.9);
+		margin-bottom: 24rpx;
+		font-weight: 600;
+		display: flex;
+		align-items: center;
+	}
+	
+	.required { color: #FF4D4D; margin-left: 8rpx; }
+	
+	.form-input {
+		width: 100%;
+		height: 96rpx;
+		padding: 0 32rpx;
+		background: rgba(255, 255, 255, 0.03);
+		border: 1rpx solid rgba(255, 255, 255, 0.08);
+		border-radius: 20rpx;
+		color: #FFF;
+		font-size: 28rpx;
+		box-sizing: border-box;
+		transition: all 0.3s;
+	}
+	.form-input:focus { border-color: rgba(204, 255, 0, 0.5); background: rgba(255, 255, 255, 0.05); }
+
+	.form-textarea {
+		width: 100%;
+		min-height: 180rpx;
+		padding: 32rpx;
+		background: rgba(255, 255, 255, 0.03);
+		border: 1rpx solid rgba(255, 255, 255, 0.08);
+		border-radius: 20rpx;
+		color: #FFF;
+		font-size: 28rpx;
+		line-height: 1.6;
+		box-sizing: border-box;
+	}
+
+	.char-count { text-align: right; font-size: 20rpx; color: rgba(255, 255, 255, 0.2); margin-top: 8rpx; }
+
+	.tag-selector { display: flex; flex-wrap: wrap; gap: 16rpx; }
+	.tag-item {
+		padding: 10rpx 28rpx;
+		background: rgba(255, 255, 255, 0.04);
+		border: 1rpx solid rgba(255, 255, 255, 0.08);
+		border-radius: 99rpx;
+		font-size: 22rpx;
+		color: rgba(255, 255, 255, 0.5);
+		transition: all 0.3s;
+	}
+	.tag-item.active {
+		background: rgba(204, 255, 0, 0.1);
+		border-color: rgba(204, 255, 0, 0.6);
+		color: #CCFF00;
+		font-weight: 600;
+	}
+
+	.form-tips-label { font-size: 22rpx; color: rgba(255, 255, 255, 0.3); margin-bottom: 20rpx; margin-top: -12rpx; }
+
+	/* 图片上传 */
+	.image-uploader { width: 100%; }
+	.upload-btn {
+		width: 240rpx; height: 160rpx;
+		border: 1rpx dashed rgba(255, 255, 255, 0.2);
+		background: rgba(255, 255, 255, 0.02);
+		border-radius: 20rpx;
+		display: flex; flex-direction: column; align-items: center; justify-content: center;
+		transition: all 0.3s;
+	}
+	.plus-icon { font-size: 40rpx; color: rgba(255, 255, 255, 0.3); font-weight: 300; }
+	.upload-txt { font-size: 20rpx; color: rgba(255, 255, 255, 0.4); margin-top: 4rpx; }
+	
+	.image-preview { width: 240rpx; height: 160rpx; border-radius: 20rpx; overflow: hidden; position: relative; }
+	.image-preview image { width: 100%; height: 100%; }
+	.delete-btn { position: absolute; top: 0; right: 0; width: 44rpx; height: 44rpx; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; font-size: 32rpx; border-bottom-left-radius: 12rpx; color: #FFF; }
+
+/* Logo上传特有样式 */
+.logo-btn { width: 160rpx; height: 160rpx; }
+.logo-preview { width: 160rpx; height: 160rpx; border-radius: 20rpx; }
+
+	/* 文件上传 */
+	.file-btn { width: 100%; height: 100rpx; flex-direction: row; gap: 12rpx; border-style: solid; border-width: 1rpx; background: rgba(204, 255, 0, 0.05); border-color: rgba(204, 255, 0, 0.2); }
+	.file-info {
+		padding: 24rpx 32rpx;
+		background: rgba(255, 255, 255, 0.04);
+		border: 1rpx solid rgba(255, 255, 255, 0.1);
+		border-radius: 20rpx;
+		display: flex; justify-content: space-between; align-items: center;
+	}
+	.file-icon-box {
+		padding: 2rpx 8rpx;
+		background: #CCFF00;
+		color: #000;
+		font-size: 18rpx;
+		font-weight: 800;
+		border-radius: 4rpx;
+		margin-right: 16rpx;
+	}
+	.file-name { font-size: 26rpx; color: rgba(255, 255, 255, 0.8); flex: 1; margin-right: 20rpx; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.remove-file { font-size: 24rpx; color: #FF4D4D; }
+
+	/* 特性列表编辑 */
+	.feature-edit-item {
+		background: rgba(255, 255, 255, 0.05);
+		border-radius: 24rpx;
+		padding: 24rpx;
+		margin-bottom: 24rpx;
+		border: 1rpx solid rgba(255, 255, 255, 0.1);
+	}
+	.feature-item-header {
+		display: flex;
+		justify-content: space-between;
+		margin-bottom: 20rpx;
+	}
+	.feature-index { font-size: 22rpx; color: #CCFF00; font-weight: 700; }
+	.remove-feature { font-size: 22rpx; color: #FF4D4D; padding: 4rpx 12rpx; background: rgba(255, 77, 77, 0.1); border-radius: 8rpx; }
+	
+	.feature-item-inputs { display: flex; flex-direction: column; gap: 16rpx; }
+	.row { display: flex; gap: 16rpx; }
+	.small-input {
+		flex: 1;
+		height: 80rpx;
+		background: rgba(255, 255, 255, 0.05);
+		border: 1rpx solid rgba(255, 255, 255, 0.1);
+		border-radius: 12rpx;
+		padding: 0 20rpx;
+		font-size: 24rpx;
+		color: #FFF;
+	}
+	.icon-input { flex: 0 0 160rpx; text-align: center; }
+	.small-textarea {
+		width: 100%;
+		background: rgba(255, 255, 255, 0.05);
+		border: 1rpx solid rgba(255, 255, 255, 0.1);
+		border-radius: 12rpx;
+		padding: 16rpx 20rpx;
+		font-size: 24rpx;
+		color: rgba(255, 255, 255, 0.8);
+		min-height: 100rpx;
+	}
+	
+	.style-selector { display: flex; align-items: center; gap: 16rpx; margin: 8rpx 0; }
+	.style-label { font-size: 22rpx; color: rgba(255, 255, 255, 0.4); }
+	.style-options { display: flex; gap: 12rpx; }
+	.style-opt {
+		font-size: 20rpx;
+		padding: 6rpx 20rpx;
+		border-radius: 99rpx;
+		border: 1rpx solid transparent;
+		transition: all 0.2s;
+	}
+	.opt-purple { background: rgba(108, 93, 211, 0.1); color: #6C5DD3; border-color: rgba(108, 93, 211, 0.3); }
+	.opt-purple.active { background: #6C5DD3; color: #FFF; }
+	.opt-green { background: rgba(204, 255, 0, 0.1); color: #CCFF00; border-color: rgba(204, 255, 0, 0.3); }
+	.opt-green.active { background: #CCFF00; color: #000; }
+	
+	.add-feature-btn {
+		width: 100%;
+		height: 88rpx;
+		border: 1rpx dashed rgba(204, 255, 0, 0.3);
+		border-radius: 20rpx;
+		background: rgba(204, 255, 0, 0.02);
+		display: flex; align-items: center; justify-content: center;
+		font-size: 26rpx; color: #CCFF00;
+	}
+
+	.submit-section { margin-top: 60rpx; }
+	.submit-btn {
+		width: 100%; height: 100rpx;
+		background: #CCFF00;
+		border-radius: 50rpx;
+		display: flex; align-items: center; justify-content: center;
+		box-shadow: 0 10rpx 30rpx rgba(204, 255, 0, 0.2);
+	}
+	.submit-btn[disabled] { opacity: 0.5; box-shadow: none; }
+	.submit-text { color: #000; font-size: 32rpx; font-weight: 700; }
+	.tips { text-align: center; font-size: 22rpx; color: rgba(255, 255, 255, 0.3); margin-top: 30rpx; line-height: 1.5; }
+</style>

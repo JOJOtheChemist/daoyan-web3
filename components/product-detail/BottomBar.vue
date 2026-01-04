@@ -10,6 +10,9 @@
       <view class="icon-box" @tap="handleShare">
         <text>🔗</text>
       </view>
+      <view v-if="bpFileUrl" class="icon-box bp-btn" @tap="handleViewBP">
+        <text>BP</text>
+      </view>
     </view>
     <view class="main-cta" @tap="handleCTA">
       <text>立即体验产品</text>
@@ -25,6 +28,10 @@ export default {
     liked: {
       type: Boolean,
       default: false
+    },
+    bpFileUrl: {
+      type: String,
+      default: ''
     }
   },
   methods: {
@@ -38,6 +45,9 @@ export default {
     handleCTA() {
       this.$emit('cta-click');
       uni.showToast({ title: '跳转产品页面...', icon: 'none' });
+    },
+    handleViewBP() {
+      this.$emit('view-bp');
     }
   }
 }
@@ -84,6 +94,14 @@ export default {
 
 .icon-box.active {
   background: rgba(239, 68, 68, 0.2);
+}
+
+.icon-box.bp-btn {
+  background: rgba(204, 255, 0, 0.2);
+  color: #CCFF00;
+  font-size: 20rpx;
+  font-weight: 800;
+  border: 1px solid rgba(204, 255, 0, 0.3);
 }
 
 .main-cta {

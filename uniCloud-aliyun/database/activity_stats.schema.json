@@ -1,0 +1,60 @@
+{
+    "bsonType": "object",
+    "required": [
+        "activity_id"
+    ],
+    "properties": {
+        "_id": {
+            "description": "统计记录ID"
+        },
+        "activity_id": {
+            "bsonType": "string",
+            "description": "活动ID（作为主键使用）"
+        },
+        "total_views": {
+            "bsonType": "int",
+            "description": "总浏览量",
+            "defaultValue": 0
+        },
+        "share_views": {
+            "bsonType": "int",
+            "description": "通过转发的浏览量",
+            "defaultValue": 0
+        },
+        "total_registrations": {
+            "bsonType": "int",
+            "description": "总报名数",
+            "defaultValue": 0
+        },
+        "share_registrations": {
+            "bsonType": "int",
+            "description": "通过转发的报名数",
+            "defaultValue": 0
+        },
+        "unique_viewers": {
+            "bsonType": "int",
+            "description": "独立访客数",
+            "defaultValue": 0
+        },
+        "updated_at": {
+            "bsonType": "timestamp",
+            "description": "最后更新时间",
+            "forceDefaultValue": {
+                "$env": "now"
+            }
+        },
+        "created_at": {
+            "bsonType": "timestamp",
+            "description": "创建时间",
+            "forceDefaultValue": {
+                "$env": "now"
+            }
+        }
+    },
+    "permission": {
+        "read": true,
+        "create": "auth.uid != null",
+        "update": "auth.uid != null",
+        "delete": false
+    }
+}

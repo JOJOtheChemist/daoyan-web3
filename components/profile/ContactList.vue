@@ -2,11 +2,11 @@
   <view class="contact-wrapper">
     <scroll-view :class="['contact-scroll', alignLeft ? 'align-left' : '', noXPadding ? 'no-x-padding' : '']" scroll-x enhanced :show-scrollbar="false">
       <view v-if="showWechat" :class="['contact-pill', transparentBg ? 'glass-pill' : '', 'cp-wechat']" @click="handleContactClick(0, '微信 ID')">
-        <text>💬</text> 微信 <text class="cp-lock-icon">🔒</text>
+        微信 <text class="cp-lock-icon"></text>
       </view>
       
       <view :class="['contact-pill', transparentBg ? 'glass-pill' : '']" v-for="(contact, index) in contacts" :key="index" @click="handleContactClick(showWechat ? index + 1 : index, contact.label)">
-        <text>{{ contact.icon }}</text> {{ contact.label }}
+        <text v-if="contact.icon && contact.icon.length <= 2">{{ contact.icon }}</text> {{ contact.label }}
       </view>
     </scroll-view>
     <view v-if="!alignLeft && !transparentBg" class="shadow-left"></view>
@@ -21,13 +21,13 @@ export default {
     contacts: {
       type: Array,
       default: () => [
-        { icon: '📧', label: 'zhang@ai.com' },
-        { icon: '🌐', label: '个人站' },
-        { icon: '𝕏', label: 'Twitter' },
-        { icon: '📱', label: '小红书' },
-        { icon: '🎵', label: '抖音' },
-        { icon: '👾', label: 'GitHub' },
-        { icon: '💼', label: 'LinkedIn' }
+        { icon: '', label: 'zhang@ai.com' },
+        { icon: '', label: '个人站' },
+        { icon: '', label: 'Twitter' },
+        { icon: '', label: '小红书' },
+        { icon: '', label: '抖音' },
+        { icon: '', label: 'GitHub' },
+        { icon: '', label: 'LinkedIn' }
       ]
     },
     showWechat: {
@@ -59,6 +59,9 @@ export default {
 .contact-wrapper {
   position: relative;
   overflow: hidden;
+  background: transparent;
+  margin: 0;
+  z-index: 1;
 }
 
 .contact-scroll {
@@ -67,7 +70,7 @@ export default {
   overflow-x: auto;
   white-space: nowrap;
   white-space: nowrap;
-  padding: 0 40rpx 12rpx 40rpx;
+  padding: 0 40rpx 8rpx 40rpx;
 }
 
 .contact-scroll.no-x-padding {
@@ -83,9 +86,9 @@ export default {
   position: absolute;
   left: 0;
   top: 0;
-  bottom: 12rpx;
+  bottom: 8rpx;
   width: 60rpx;
-  background: linear-gradient(to right, rgba(18, 18, 18, 1), rgba(18, 18, 18, 0));
+  background: linear-gradient(to right, #121212, transparent);
   pointer-events: none;
   z-index: 1;
 }
@@ -94,9 +97,9 @@ export default {
   position: absolute;
   right: 0;
   top: 0;
-  bottom: 12rpx;
+  bottom: 8rpx;
   width: 60rpx;
-  background: linear-gradient(to left, rgba(18, 18, 18, 1), rgba(18, 18, 18, 0));
+  background: linear-gradient(to left, #121212, transparent);
   pointer-events: none;
   z-index: 1;
 }
@@ -134,8 +137,12 @@ export default {
 }
 
 .cp-lock-icon {
-  font-size: 20rpx;
-  margin-left: 4rpx;
+  width: 12rpx;
+  height: 12rpx;
+  background: currentColor;
+  border-radius: 50%;
+  margin-left: 8rpx;
+  opacity: 0.5;
 }
 
 

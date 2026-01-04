@@ -72,6 +72,109 @@ module.exports = {
     },
 
     /**
+     * 添加产品（用户主理项目提交）
+     * @param {Object} productData - 产品数据
+     */
+    async addProduct(productData) {
+        const db = uniCloud.database()
+        const { authenticate } = require('auth-utils')
+
+        // 验证用户身份 (使用项目自定义的 auth-utils)
+        const auth = authenticate(this)
+        if (!auth) {
+            return {
+                code: 401,
+                message: '未登录，请先登录'
+            }
+        }
+
+        try {
+            const uid = auth.uid
+
+            // 验证必填字段 (logo_image为可选)
+            const requiredFields = ['name', 'introduction', 'description', 'tags', 'cover_image']
+            for (const field of requiredFields) {
+                if (!productData[field] ||
+                    (Array.isArray(productData[field]) && productData[field].length === 0) ||
+                    (typeof productData[field] === 'string' && productData[field].trim() === '')) {
+                    return {
+                        code: -1,
+                        message: `缺少必填字段: ${field}`
+                    }
+                }
+            }
+
+            // 构建产品数据
+            const product = {
+                ...productData,
+                creator_id: uid,  // 关联创建者
+                status: 0,  // 0: 待审核, 1: 已通过, 2: 已拒绝
+                created_at: Date.now(),
+                updated_at: Date.now()
+            }
+
+            // 添加到数据库
+            const result = await db.collection('products').add(product)
+
+            return {
+                code: 0,
+                message: '提交成功，等待审核',
+                data: {
+                    id: result.id
+                }
+            }
+        } catch (error) {
+            console.error('添加产品失败:', error)
+            return {
+                code: -1,
+                message: error.message || '提交失败，请稍后重试'
+            }
+        }
+    },
+
+    /**
+     * 审核产品（管理员功能）
+     * @param {String} productId - 产品ID
+     * @param {Number} status - 审核状态 (1=通过, 2=拒绝)
+     */
+    async auditProduct({ productId, status }) {
+        const db = uniCloud.database()
+
+        if (!productId) {
+            return {
+                code: -1,
+                message: '产品ID不能为空'
+            }
+        }
+
+        if (![1, 2].includes(status)) {
+            return {
+                code: -1,
+                message: '无效的审核状态'
+            }
+        }
+
+        try {
+            // 直接使用 JQL 更新，绕过客户端权限限制
+            await db.collection('products').doc(productId).update({
+                status: status,
+                audit_at: Date.now()
+            })
+
+            return {
+                code: 0,
+                message: status === 1 ? '审核通过' : '已拒绝'
+            }
+        } catch (error) {
+            console.error('审核产品失败:', error)
+            return {
+                code: -1,
+                message: error.message || '审核失败'
+            }
+        }
+    },
+
+    /**
      * 云端初始化/重置产品数据 (解决客户端权限或异步关联问题)
      */
     async cloudSeedProducts() {

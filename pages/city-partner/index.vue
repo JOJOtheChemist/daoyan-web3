@@ -18,7 +18,6 @@
 		<scroll-view scroll-y class="content-scroll" :enhanced="true" :show-scrollbar="false">
 			<view class="content">
 				<view class="intro-section">
-					<view class="intro-icon">🏙️</view>
 					<view class="intro-title">共建城市主理人</view>
 					<view class="intro-desc">如果您拥有一线城市的场地资源、创投圈人脉或独特的社群影响力，欢迎申请成为"中关村创坛"城市主理人。</view>
 				</view>

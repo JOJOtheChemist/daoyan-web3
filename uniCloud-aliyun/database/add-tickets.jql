@@ -1,0 +1,42 @@
+const db = uniCloud.database()
+const _ = db.command
+
+// Update the first activity to have the requested ticket types
+const res = await db.collection('activities').limit(1).get()
+if (res.data.length > 0) {
+    const activityId = res.data[0]._id
+    await db.collection('activities').doc(activityId).update({
+        ticket_types: [
+            {
+                name: "积分兑换",
+                price: 3990,
+                currency: "POINTS",
+                description: "使用 3990 积分即可兑换入场券"
+            },
+            {
+                name: "学生票",
+                price: 0,
+                currency: "CNY",
+                is_student: true,
+                description: "专为在校学生准备的免费票（需查验学生证）"
+            },
+            {
+                name: "嘉宾票",
+                price: 0,
+                currency: "CNY",
+                is_guest: true,
+                description: "特邀嘉宾专属免费入场"
+            },
+            {
+                name: "VIP年票",
+                price: 0.1,
+                currency: "CNY",
+                require_vip: false,
+                description: "如果是VIP则免费（¥0），非VIP测试费用 ¥0.1"
+            }
+        ]
+    })
+    console.log('Successfully updated activity ' + activityId + ' with ticket types.')
+} else {
+    console.log('No activities found to update.')
+}

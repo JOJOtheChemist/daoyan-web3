@@ -21,8 +21,7 @@
       <view class="showcase-content">
         <view class="intro-wrapper">
           <view :class="['intro-container', expanded ? 'expanded' : '']">
-            <!-- 核心特征 -->
-            <view class="feature-section">
+            <view class="feature-section" v-if="features && features.length > 0">
               <text class="feature-section-title">核心特征</text>
               <view class="feature-grid">
                 <view 
@@ -31,10 +30,10 @@
                   :class="['feature-box', feature.style]"
                 >
                   <view v-if="feature.badge" class="fb-badge">{{ feature.badge }}</view>
-                  <view>
+                  <view class="fb-content">
                     <view class="fb-title-row">
                       <text class="fb-title">{{ feature.title }}</text>
-                      <text class="fb-icon">{{ feature.icon }}</text>
+                      <text v-if="feature.icon" class="fb-icon">{{ feature.icon }}</text>
                     </view>
                     <text class="fb-sub">{{ feature.description }}</text>
                   </view>
@@ -69,10 +68,10 @@ export default {
     features: {
       type: Array,
       default: () => [
-        { title: '矢量直出', icon: '✏️', description: 'SVG 格式，节点可调，告别位图锯齿。', style: 'fb-purple', badge: 'HOT' },
-        { title: '风格统一', icon: '🎨', description: '上传品牌规范，一键统一全套素材色调。', style: 'fb-green' },
-        { title: 'Figma 互通', icon: '🔌', description: '插件直连，素材拖拽即用，无缝协作。', style: 'fb-green' },
-        { title: '4K 超清', icon: '💎', description: '支持海报级分辨率导出，细节纤毫毕现。', style: 'fb-purple', badge: 'NEW' }
+        { title: '高效结算', description: '毫秒级自动计价，大幅提升食堂通过效率。', style: 'fb-purple' },
+        { title: '数据追踪', description: '实时监控食材消耗，智能优化备菜计划。', style: 'fb-green' },
+        { title: '多维支付', description: '支持人脸、扫码等多种支付方式，无感结账。', style: 'fb-green' },
+        { title: '营养健康', description: '为用户提供精准营养分析，助力科学膳食。', style: 'fb-purple' }
       ]
     },
     introduction: {
@@ -268,6 +267,7 @@ export default {
 
 .fb-icon {
   font-size: 28rpx;
+  margin-left: auto;
 }
 
 .fb-sub {

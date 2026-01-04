@@ -136,29 +136,69 @@
 				"navigationStyle": "custom",
 				"backgroundColor": "#050505"
 			}
+		},
+		{
+			"path": "pages/profile/membership-pay",
+			"style": {
+				"navigationBarTitleText": "创坛会员",
+				"navigationStyle": "custom",
+				"backgroundColor": "#050505"
+			}
+		},
+		{
+			"path": "uni_modules/uni-pay/pages/success/success",
+			"style": {
+				"backgroundColor": "#F8F8F8",
+				"navigationBarTitleText": "支付成功"
+			}
+		},
+		{
+			"path": "uni_modules/uni-pay/pages/ad-interactive-webview/ad-interactive-webview",
+			"style": {
+				"backgroundColor": "#F8F8F8",
+				"navigationBarTitleText": "ad"
+			}
+		},
+		{
+			"path": "pages/profile/add-project",
+			"style": {
+				"navigationBarTitleText": "添加主理项目",
+				"navigationStyle": "custom",
+				"backgroundColor": "#050505"
+			}
+		},
+		{
+			"path": "pages/admin/admin-home",
+			"style": {
+				"navigationBarTitleText": "管理与介绍",
+				"navigationStyle": "custom",
+				"backgroundColor": "#050505"
+			}
+		},
+		{
+			"path": "pages/admin/project-audit",
+			"style": {
+				"navigationBarTitleText": "项目审核",
+				"navigationStyle": "custom",
+				"backgroundColor": "#050505"
+			}
+		},
+		{
+			"path": "pages/bp-viewer/bp-viewer",
+			"style": {
+				"navigationBarTitleText": "BP文档",
+				"navigationStyle": "custom",
+				"backgroundColor": "#000000"
+			}
+		},
+		{
+			"path": "uni_modules/uni-pay/pages/pay-desk/pay-desk",
+			"style": {
+				"backgroundColor": "#F8F8F8",
+				"navigationBarTitleText": "收银台"
+			}
 		}
-	,{
-    "path": "uni_modules/uni-pay/pages/success/success",
-    "style": {
-        "backgroundColor": "#F8F8F8",
-        "navigationBarTitleText": "支付成功"
-    }
-}
-,{
-    "path": "uni_modules/uni-pay/pages/ad-interactive-webview/ad-interactive-webview",
-    "style": {
-        "backgroundColor": "#F8F8F8",
-        "navigationBarTitleText": "ad"
-    }
-}
-,{
-    "path": "uni_modules/uni-pay/pages/pay-desk/pay-desk",
-    "style": {
-        "backgroundColor": "#F8F8F8",
-        "navigationBarTitleText": "收银台"
-    }
-}
-],
+	],
 	"easycom": {
 		"autoscan": true,
 		"custom": {}

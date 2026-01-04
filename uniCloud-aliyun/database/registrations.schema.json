@@ -35,8 +35,30 @@
         "status": {
             "bsonType": "int",
             "title": "报名状态",
-            "description": "0=取消, 1=有效, 2=已核销",
+            "description": "0=取消/未支付, 1=有效, 2=已核销",
             "defaultValue": 1
+        },
+        "ticket_type_name": {
+            "bsonType": "string",
+            "title": "所选门票"
+        },
+        "amount": {
+            "bsonType": "number",
+            "title": "实付金额/积分"
+        },
+        "currency": {
+            "bsonType": "string",
+            "title": "支付货币"
+        },
+        "payment_id": {
+            "bsonType": "string",
+            "title": "关联支付订单ID"
+        },
+        "payment_status": {
+            "bsonType": "int",
+            "title": "支付状态",
+            "description": "0=未支付, 1=已支付, 2=异常",
+            "defaultValue": 0
         },
         "created_at": {
             "bsonType": "timestamp",

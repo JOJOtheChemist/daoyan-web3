@@ -1,0 +1,76 @@
+{
+    "bsonType": "object",
+    "required": [
+        "requester_id",
+        "project_id",
+        "owner_id"
+    ],
+    "permission": {
+        "read": "doc.requester_id == auth.uid || doc.owner_id == auth.uid",
+        "create": "auth.uid != null",
+        "update": "doc.owner_id == auth.uid",
+        "delete": "doc.requester_id == auth.uid || doc.owner_id == auth.uid"
+    },
+    "properties": {
+        "_id": {
+            "description": "BP访问请求ID"
+        },
+        "requester_id": {
+            "bsonType": "string",
+            "title": "申请人ID",
+            "description": "申请查看BP的用户ID",
+            "foreignKey": "uni-id-users._id"
+        },
+        "project_id": {
+            "bsonType": "string",
+            "title": "项目ID",
+            "description": "被申请查看的项目ID",
+            "foreignKey": "products._id"
+        },
+        "owner_id": {
+            "bsonType": "string",
+            "title": "项目所有者ID",
+            "description": "项目所有者的用户ID",
+            "foreignKey": "uni-id-users._id"
+        },
+        "status": {
+            "bsonType": "int",
+            "title": "请求状态",
+            "description": "0=待处理, 1=已批准, 2=已拒绝, 3=已查看",
+            "enum": [
+                0,
+                1,
+                2,
+                3
+            ],
+            "defaultValue": 0
+        },
+        "request_message": {
+            "bsonType": "string",
+            "title": "申请留言",
+            "description": "申请人的留言（可选）"
+        },
+        "created_at": {
+            "bsonType": "timestamp",
+            "title": "申请时间",
+            "forceDefaultValue": {
+                "$env": "now"
+            }
+        },
+        "updated_at": {
+            "bsonType": "timestamp",
+            "title": "更新时间",
+            "description": "批准或拒绝的时间"
+        },
+        "expires_at": {
+            "bsonType": "timestamp",
+            "title": "访问过期时间",
+            "description": "批准后30天过期"
+        },
+        "viewed_at": {
+            "bsonType": "timestamp",
+            "title": "查看时间",
+            "description": "首次查看BP的时间"
+        }
+    }
+}

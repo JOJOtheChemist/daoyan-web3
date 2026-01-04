@@ -6,10 +6,10 @@
     <view class="container">
       <!-- 用户信息卡片区域 -->
       <view class="header-card">
-        <ProfileCard :userInfo="userInfo" :qrCode="myQrCode" @qr-click="handleQrClick" />
+        <ProfileCard :userInfo="userInfo" :qrCode="myQrCode" :isMember="isMember" @qr-click="handleQrClick" />
         <ContactList :contacts="contacts" @contact-click="handleContactClick" />
         <StatsRow :stats="stats" @stat-click="handleStatClick" />
-        <WalletCard :vipInfo="vipInfo" :wallet="wallet" @exchange-click="handleExchange" @withdraw-click="handleWithdraw" @test-pay="handleTestPay" />
+        <WalletCard :vipInfo="vipInfo" :wallet="wallet" :isMember="isMember" @exchange-click="handleExchange" @withdraw-click="handleWithdraw" />
       </view>
 
       <!-- 吸顶切换栏 -->
@@ -33,6 +33,8 @@
           @photos-click="handleViewPhotos"
           @wish-click="handleWishClick"
           @learning-click="handleLearningClick"
+          @add-project="handleAddProject"
+          @admin-action="handleAdminAction"
         />
       </view>
 
@@ -73,8 +75,21 @@ import {
   handleQrCodePreview,
   generateInviteQrCode,
   loadProfileFromCache,
-  saveProfileToCache
+  saveProfileToCache,
+  loadMembershipStatus
 } from '@/utils/profileHelpers.js'
+
+// BP Request Manager
+import { 
+  requestBpAccess,
+  approveBpRequest,
+  rejectBpRequest,
+  declineBpRequest,
+  viewBpDocument,
+  loadPendingBpRequests,
+  loadMyBpRequests,
+  checkBpAccessStatus
+} from '@/composables/useBpRequest.js'
 
 export default {
   components: {
@@ -92,6 +107,7 @@ export default {
   data() {
     return {
       currentTab: 0,
+      isMember: false,
       userInfo: {
         avatar: '',
         level: '',
@@ -102,14 +118,14 @@ export default {
       },
       projects: [], // [NEW] Managed Projects
       contacts: [
-        { icon: '📧', label: 'zhang@ai.com' },
-        { icon: '🌐', label: '个人站' },
-        { icon: '𝕏', label: 'Twitter' },
-        { icon: '📱', label: '小红书' },
-        { icon: '🎵', label: '抖音' },
-        { icon: '👾', label: 'GitHub' },
-        { icon: '💼', label: 'LinkedIn' },
-        { icon: '🔄', label: '更新Logo' }
+        { icon: 'Mail', label: 'zhang@ai.com' },
+        { icon: 'Web', label: '个人站' },
+        { icon: 'Twitter', label: 'Twitter' },
+        { icon: 'Note', label: '小红书' },
+        { icon: 'Video', label: '抖音' },
+        { icon: 'GitHub', label: 'GitHub' },
+        { icon: 'LinkedIn', label: 'LinkedIn' },
+        { icon: 'Refresh', label: '更新Logo' }
       ],
       stats: [
         { value: '0', label: '参与活动' },
@@ -118,9 +134,9 @@ export default {
         { value: '0', label: '粉丝' }
       ],
       vipInfo: {
-        type: 'PRO 会员',
-        expireDate: '2024.12.31',
-        renewTag: '早鸟 8 折'
+        type: '',
+        expireDate: '',
+        renewTag: ''
       },
       wallet: {
         points: '3,420',
@@ -196,46 +212,12 @@ export default {
       ],
       wishList: [],
       learningData: {
-        icon: '🎓',
+        icon: 'DEGREE',
         title: '未来品牌视觉实战课',
         level: '进阶',
         progress: 75
       },
-      requestList: [
-        {
-          avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Investor1',
-          name: '王合伙 · 红杉资本',
-          role: '投资总监 · 关注 AI/Web3',
-          time: '10分钟前',
-          icon: '📑',
-          title: '申请获取融资 BP',
-          desc: '来源：DreamCanvas 产品页',
-          rejectText: '忽略',
-          approveText: '同意并发送'
-        },
-        {
-          avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Investor2',
-          name: 'Jason Ma',
-          role: '腾讯投资 · 分析师',
-          time: '2小时前',
-          icon: '📅',
-          title: '预约路演会议',
-          desc: '期望时间：下周三 14:00',
-          rejectText: '婉拒',
-          approveText: '确认排期'
-        },
-        {
-          avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Founder2',
-          name: 'Lisa',
-          role: 'DesignTool 创始人',
-          time: '昨天',
-          icon: '💬',
-          title: '请求交换联系方式',
-          desc: '留言：希望能聊聊 API 合作',
-          rejectText: '忽略',
-          approveText: '同意互换'
-        }
-      ],
+      requestList: [],
       reviewList: [
         {
           targetIcon: 'https://api.dicebear.com/7.x/identicon/svg?seed=Mid',
@@ -259,6 +241,7 @@ export default {
   onShow() {
     uni.hideTabBar()
     this.loadUserInfo()
+    this.loadBpRequests() // 加载BP请求
   },
   methods: {
     async loadUserInfo() {
@@ -281,9 +264,9 @@ export default {
             guest_id: user.guest_id,
             avatar: user.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + user._id,
             name: user.nickname || '创客',
-            level: user.guest_id ? 'PRO' : 'LV.1',
+            level: 'LV.1', // 默认等级
             badge,
-            bio: user.bio || '探索科技与创新的未来 ✨',
+            bio: user.bio || '探索科技与创新的未来',
             tags
           }
 
@@ -305,6 +288,12 @@ export default {
 
           // 使用 helper 函数更新缓存
           saveProfileToCache('userInfo', user)
+
+          // [NEW] 加载会员状态
+          this.checkMembership()
+          
+          // [NEW] 检查BP访问状态 (用于调试自己申请自己)
+          this.checkBpAccessStatus()
         }
       } catch (e) {
         console.error('[profile] 加载信息失败:', e)
@@ -322,10 +311,32 @@ export default {
       this.userInfo = {
         avatar: storedInfo.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + storedInfo.uid,
         name: storedInfo.nickname || '创客',
-        level: storedInfo.guest_id ? 'PRO' : 'LV.1',
+        level: 'LV.1', // 默认等级
         badge,
-        bio: storedInfo.bio || '探索科技与创新的未来 ✨',
+        bio: storedInfo.bio || '探索科技与创新的未来',
         tags
+      }
+      this.checkMembership()
+    },
+    async checkMembership() {
+      const res = await loadMembershipStatus()
+      if (res.success) {
+        this.isMember = res.isMember
+        // 动态更新等级显示和会员信息
+        if (this.isMember) {
+          this.userInfo.level = 'PRO'
+          this.vipInfo = {
+            type: 'PRO 会员',
+            expireDate: res.expiredAt ? new Date(res.expiredAt).toLocaleDateString() : '永久',
+            renewTag: '会员权益中'
+          }
+        } else {
+          this.vipInfo = {
+            type: '普通用户',
+            expireDate: '-',
+            renewTag: '限时 0.1 元'
+          }
+        }
       }
     },
     handleTabChange(index) {
@@ -423,79 +434,93 @@ export default {
         icon: 'none'
       })
     },
-    handleIgnoreRequest(index) {
+    async handleIgnoreRequest(index) {
+      const request = this.requestList[index]
+      if (!request) return
+
+      // 如果是查看BP的请求（我申请别人的）
+      if (request.type === 'bp_view') {
+        // 如果是已批准的请求，调用婉拒接口
+        if (request.status === 1 && request.isViewAction) {
+          try {
+            const result = await declineBpRequest(request.requestId)
+            if (result.success) {
+              this.requestList.splice(index, 1)
+              this.tabs[1].badge = this.requestList.filter(r => !r.isRead).length
+            }
+          } catch (e) {
+            console.error('婉拒失败', e)
+          }
+        } else {
+          // 其他状态直接从列表移除
+          this.requestList.splice(index, 1)
+          this.tabs[1].badge = this.requestList.filter(r => !r.isRead).length
+        }
+        return
+      }
+
+      // 如果是已处理的别人申请我的请求，直接移除
+      if (request.status !== 0) {
+        this.requestList.splice(index, 1)
+        this.tabs[1].badge = this.requestList.filter(r => !r.isRead).length
+        return
+      }
+
+      // 如果是待处理的别人申请我的请求，忽略 = 拒绝
       uni.showModal({
-        title: '确认',
-        content: '确定要忽略这个请求吗？',
-        success: (res) => {
+        title: '拒绝申请',
+        content: '确定要拒绝对方的申请吗？',
+        success: async (res) => {
           if (res.confirm) {
-            this.requestList.splice(index, 1)
-            this.tabs[1].badge = this.requestList.length
+            try {
+                const result = await rejectBpRequest(request.requestId)
+                if (result.success) {
+                    this.requestList.splice(index, 1)
+                    this.tabs[1].badge = this.requestList.filter(r => !r.isRead).length
+                }
+            } catch (e) {
+                console.error('拒绝失败', e)
+            }
           }
         }
       })
     },
-    handleApproveRequest(index) {
-      uni.showToast({
-        title: '已同意请求',
-        icon: 'success'
-      })
-      this.requestList.splice(index, 1)
-      this.tabs[1].badge = this.requestList.length
-    },
-    async handleTestPay() {
-      console.log('Profile: handleTestPay triggered')
-      uni.showToast({ title: '开始请求...', icon: 'none' })
+    async handleApproveRequest(index) {
+      const request = this.requestList[index]
+      if (!request || !request.requestId) {
+        uni.showToast({ title: '请求信息无效', icon: 'none' })
+        return
+      }
+
+      // 如果是查看BP的请求（我申请查看别人的）
+      if (request.type === 'bp_view') {
+        if (request.isViewAction) {
+           // 调用查看逻辑
+           await viewBpDocument(request.projectId)
+           // 查看后立即从列表移除，标记为已读
+           this.requestList.splice(index, 1)
+           this.tabs[1].badge = this.requestList.filter(r => !r.isRead).length
+        }
+        return
+      }
+
       try {
-        const orderCenter = uniCloud.importObject('order-center')
-        const res = await orderCenter.createRechargeOrder({ amount: 0.1 })
-        
-        console.log('createRechargeOrder res:', res)
-        uni.hideLoading()
+        const userCenter = uniCloud.importObject('user-center')
+        const res = await userCenter.handleBpRequest({
+          request_id: request.requestId,
+          action: 'approve'
+        })
 
-        if (res.code !== 0) {
-          uni.showModal({
-            title: '创建订单失败',
-            content: res.message || '未知错误',
-            showCancel: false
-          })
-          return
+        if (res.code === 0) {
+          uni.showToast({ title: '已批准访问请求', icon: 'success' })
+          this.requestList.splice(index, 1)
+          this.tabs[1].badge = this.requestList.filter(r => !r.isRead).length
+        } else {
+          uni.showToast({ title: res.message || '操作失败', icon: 'none' })
         }
-
-        // 发起支付
-        // 注意：uni-pay 返回的数据结构通常是 { orderInfo: ... } 或者直接是参数
-        // 这里假设返回的是 { data: { orderInfo: ... } }，具体看 uni-pay 文档和版本
-        // 通常如果是小程序，uni-pay 返回的应该是可以直接用于 requestPayment 的参数
-        const paymentData = res.data.orderInfo || res.data
-
-        uni.requestPayment({
-          provider: 'wxpay',
-          ...paymentData,
-          success: (payRes) => {
-             console.log('支付成功:', payRes)
-             uni.showToast({ title: '支付成功', icon: 'success' })
-             this.loadUserInfo() // 刷新余额
-          },
-          fail: (err) => {
-             console.error('支付失败:', err)
-             if (err.errMsg.indexOf('cancel') === -1) {
-                uni.showModal({
-                    title: '支付失败',
-                    content: '错误信息: ' + (err.errMsg || JSON.stringify(err)),
-                    showCancel: false
-                })
-             }
-          }
-        })
-
-      } catch (e) {
-        uni.hideLoading()
-        console.error('请求异常:', e)
-        uni.showModal({
-           title: '系统错误',
-           content: e.message || '请求失败',
-           showCancel: false
-        })
+      } catch (error) {
+        console.error('[profile] 批准请求失败:', error)
+        uni.showToast({ title: '操作失败，请重试', icon: 'none' })
       }
     },
     handleProjectClick(project) {
@@ -503,14 +528,114 @@ export default {
             url: `/pages/product-detail/product-detail?id=${project.id}`
         })
     },
-    handleBpRequest(project) {
-        uni.showToast({ title: 'BP 请求已发送', icon: 'success' })
+    async handleBpRequest(project) {
+      // 在个人主页的项目卡片，也是发送申请（不是直接查看）
+      if (!project.id) {
+        uni.showToast({ title: '项目信息不完整', icon: 'none' })
+        return
+      }
+
+      // 检查当前状态
+      const currentStatus = project.bpStatus || 'none'
+      
+      if (currentStatus === 'approved') {
+        // 已批准，直接查看
+        const result = await viewBpDocument(project.id)
+        return
+      } else if (currentStatus === 'pending') {
+        // 已申请，提示用户
+        uni.showModal({
+          title: '请勿重复申请',
+          content: '您已提交过申请，请耐心等待对方处理。',
+          showCancel: false
+        })
+        return
+      } else if (currentStatus === 'no-bp') {
+         uni.showToast({ title: '暂无BP文件', icon: 'none' })
+         return
+      }
+
+      // 使用统一的BP请求逻辑
+      const result = await requestBpAccess(project.id, project.name)
+      
+      // 如果申请成功，刷新BP请求列表 和 状态
+      if (result.success) {
+        // 更新本地状态
+        this.$set(project, 'bpStatus', 'pending')
+        this.loadBpRequests()
+      }
     },
     handleRoadshow(project) {
         uni.showToast({ title: '路演预约已发送', icon: 'success' })
     },
     handleBusiness(project) {
         uni.showToast({ title: '商务请求已发送', icon: 'success' })
+    },
+    handleAddProject() {
+      uni.navigateTo({
+        url: '/pages/profile/add-project'
+      })
+    },
+    handleAdminAction(action) {
+      if (action === 'go-admin-home') {
+        uni.navigateTo({
+          url: '/pages/admin/admin-home'
+        })
+      }
+    },
+
+    // BP请求相关方法
+    async loadBpRequests() {
+      try {
+        // 并行加载：别人申请我的(pending) + 我申请别人的(history)
+        const [pendingRequests, myRequests] = await Promise.all([
+            loadPendingBpRequests(),
+            loadMyBpRequests()
+        ])
+        
+        // 过滤我的请求：只显示已批准或被拒绝的，或者所有
+        // 用户需求：如果已同意的话，就是已同意，然后被同意看bp了，也显示在那里
+        // loadMyBpRequests 已经格式化好了
+        
+        // 合并列表
+        this.requestList = [...pendingRequests, ...myRequests]
+        // 只计算未读的请求数量
+        this.tabs[1].badge = this.requestList.filter(r => !r.isRead).length
+      } catch (error) {
+        console.error('[profile] 加载BP请求失败:', error)
+      }
+    },
+
+    // 检查BP访问状态
+    async checkBpAccessStatus() {
+      if (!this.projects || this.projects.length === 0) {
+        return
+      }
+
+      try {
+        const projectIds = this.projects.map(p => p.id).filter(id => id)
+        if (projectIds.length === 0) {
+          return
+        }
+
+        const userCenter = uniCloud.importObject('user-center')
+        // 注意：这里复用了 helper 中的逻辑，但我们需要批量查
+        // user-center Actions 中已经有了 checkBpAccessStatus 支持批量
+        const res = await userCenter.checkBpAccessStatus({ project_ids: projectIds })
+
+        if (res.code === 0 && res.data) {
+           // 更新 projects 中的 bpStatus
+           this.projects.forEach(project => {
+             const statusInfo = res.data[project.id]
+             if (statusInfo) {
+               // 使用 Vue.set 确保响应式
+               this.$set(project, 'bpStatus', statusInfo.status || 'none')
+             }
+           })
+        }
+      } catch (error) {
+        console.error('[profile] 检查BP访问状态失败:', error)
+      }
     }
   }
 }
@@ -533,18 +658,44 @@ page {
   width: 100%;
   max-width: 750rpx;
   margin: 0 auto;
-  padding: 40rpx;
+  padding: 0 40rpx 8rpx 40rpx;
 }
 
 .header-card {
   background: #121212;
   border-radius: 48rpx;
   padding: 0;
-  margin-top: 120rpx;
-  margin-bottom: 40rpx;
+  margin-top: 100rpx;
+  margin-bottom: 8rpx;
   box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.3);
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.05);
+  position: relative;
+}
+
+.stats-row {
+  display: flex;
+  padding: 0 40rpx 8rpx 40rpx;
+  border-top: 2rpx dashed rgba(255, 255, 255, 0.05);
+  border-bottom: 2rpx dashed rgba(255, 255, 255, 0.05);
+  margin: 0;
+  background: transparent;
+  position: relative;
+  z-index: 1;
+}
+
+
+.header-card::after {
+  content: '';
+  position: absolute;
+  bottom: -50rpx;
+  right: -50rpx;
+  width: 250rpx;
+  height: 250rpx;
+  background: radial-gradient(circle, rgba(204, 255, 0, 0.08) 0%, transparent 70%);
+  filter: blur(50rpx);
+  pointer-events: none;
+  z-index: 0;
 }
 
 .panel {

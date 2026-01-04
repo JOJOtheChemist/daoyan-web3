@@ -10,8 +10,9 @@
         <view class="v-name">
           {{ userInfo.name || '点击登录' }}
           <text v-if="userInfo.badge" class="v-badge">{{ userInfo.badge }}</text>
+          <text v-if="isMember" class="vip-badge">VIP 会员</text>
         </view>
-        <view class="v-bio">{{ userInfo.bio || '登录后开启更多精彩功能 🚀' }}</view>
+        <view class="v-bio">{{ userInfo.bio || '登录后开启更多精彩功能' }}</view>
         <!-- 认领入口 -->
         <view v-if="userInfo.name && !userInfo.guest_id" class="claim-entry" @click.stop="goClaim">
           <text class="claim-label">您还未认领正式嘉宾身份 </text>
@@ -29,7 +30,7 @@
     <view class="qr-btn" @click="handleQrClick">
       <view class="qr-icon-box">
         <image v-if="qrCode" :src="qrCode" class="qr-img" mode="aspectFill" />
-        <text v-else class="qr-icon">⊞</text>
+        <view v-else class="qr-icon-simple"></view>
       </view>
       <text class="qr-text">{{ qrCode ? '点击预览' : '点击生成\n邀请码' }}</text>
     </view>
@@ -47,6 +48,10 @@ export default {
     qrCode: {
       type: String,
       default: ''
+    },
+    isMember: {
+      type: Boolean,
+      default: false
     }
   },
   methods: {
@@ -64,6 +69,11 @@ export default {
       uni.navigateTo({
         url: '/pages/debug/guest-claim'
       })
+    },
+    goMembership() {
+      uni.navigateTo({
+        url: '/pages/profile/membership-pay'
+      })
     }
   }
 }
@@ -71,19 +81,20 @@ export default {
 
 <style scoped>
 .profile-card {
-  background: #121212;
+  background: transparent;
   border-radius: 48rpx 48rpx 0 0;
-  padding: 48rpx 40rpx 16rpx 40rpx;
+  padding: 40rpx 40rpx 8rpx 40rpx;
   margin-bottom: 0;
   box-shadow: none;
   position: relative;
+  z-index: 1;
 }
 
 .v-top {
   display: flex;
   gap: 24rpx;
   align-items: flex-start;
-  margin-bottom: 20rpx;
+  margin-bottom: 8rpx;
   padding-right: 120rpx;
 }
 
@@ -139,11 +150,52 @@ export default {
   border: 1px solid rgba(204, 255, 0, 0.3);
 }
 
+.vip-badge {
+  background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+  color: #000000;
+  font-size: 18rpx;
+  padding: 4rpx 10rpx;
+  border-radius: 6rpx;
+  font-weight: 800;
+  margin-left: 10rpx;
+  box-shadow: 0 0 10rpx rgba(255, 215, 0, 0.4);
+}
+
 .v-bio {
   font-size: 24rpx;
   color: #9CA3AF;
   line-height: 1.5;
   margin-bottom: 8rpx;
+}
+
+.vip-entry {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  background: rgba(204, 255, 0, 0.1);
+  padding: 8rpx 16rpx;
+  border-radius: 8rpx;
+  border: 1px solid rgba(204, 255, 0, 0.3);
+  width: fit-content;
+  margin-bottom: 12rpx;
+}
+
+.vip-label {
+  font-size: 20rpx;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.vip-link {
+  font-size: 20rpx;
+  color: #CCFF00;
+  font-weight: 700;
+}
+
+.qr-icon-simple {
+  width: 40rpx;
+  height: 40rpx;
+  border: 4rpx solid #CCFF00;
+  border-radius: 8rpx;
 }
 
 .claim-entry {

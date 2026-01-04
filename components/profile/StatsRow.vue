@@ -36,10 +36,13 @@ export default {
 <style scoped>
 .stats-row {
   display: flex;
-  padding: 32rpx 40rpx;
+  padding: 0 40rpx 8rpx 40rpx;
   border-top: 2rpx dashed rgba(255, 255, 255, 0.05);
   border-bottom: 2rpx dashed rgba(255, 255, 255, 0.05);
   margin: 0;
+  background: transparent;
+  position: relative;
+  z-index: 1;
 }
 
 .stat-item {

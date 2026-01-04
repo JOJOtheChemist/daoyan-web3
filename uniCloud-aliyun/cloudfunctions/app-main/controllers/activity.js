@@ -99,6 +99,25 @@ module.exports = {
                 console.error('Fetch stats error:', statsErr);
             }
 
+            // 获取浏览量统计
+            try {
+                const viewStatsRes = await db.collection('activity_stats')
+                    .where({ activity_id: id })
+                    .get()
+
+                if (viewStatsRes.data && viewStatsRes.data.length > 0) {
+                    activity.total_views = viewStatsRes.data[0].total_views || 0
+                    activity.share_views = viewStatsRes.data[0].share_views || 0
+                } else {
+                    activity.total_views = 0
+                    activity.share_views = 0
+                }
+            } catch (viewStatsErr) {
+                console.error('Fetch view stats error:', viewStatsErr)
+                activity.total_views = 0
+                activity.share_views = 0
+            }
+
             return {
                 code: 0,
                 data: activity

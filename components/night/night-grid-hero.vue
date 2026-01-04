@@ -57,12 +57,7 @@
 		},
 		methods: {
 			goToDetail() {
-				// Navigate to detail page
-				uni.showToast({
-					title: '跳转详情页...',
-					icon: 'none'
-				})
-				// uni.navigateTo({ url: '/pages/night-party/detail' })
+				uni.navigateTo({ url: '/pages/admin/admin-home' })
 			},
 			handleShare() {
 				uni.showToast({

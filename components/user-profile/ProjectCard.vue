@@ -12,8 +12,13 @@
       <view class="pj-desc">{{ project.description }}</view>
     </view>
     <view class="pj-actions">
-      <button class="pj-btn btn-bp" @click.stop="handleBpRequest">
-        获取 BP
+      <button 
+        class="pj-btn btn-bp" 
+        :class="bpButtonClass"
+        :disabled="bpButtonDisabled"
+        @click.stop="handleBpRequest"
+      >
+        {{ bpButtonText }}
       </button>
       <button class="pj-btn btn-roadshow" @click.stop="handleRoadshow">
         预约路演
@@ -38,6 +43,32 @@ export default {
         description: '专为设计师打造的 AI 灵感生成工作台。',
         iconBg: '#E0C3FC'
       })
+    },
+    bpStatus: {
+      type: String,
+      default: 'none', // none, pending, approved, no-bp
+      validator: (value) => ['none', 'pending', 'approved', 'no-bp'].includes(value)
+    }
+  },
+  computed: {
+    bpButtonText() {
+      const statusMap = {
+        'none': '申请查看 BP',
+        'pending': '已申请 BP',
+        'approved': '查看 BP',
+        'no-bp': '暂无 BP'
+      }
+      return statusMap[this.bpStatus] || '申请查看 BP'
+    },
+    bpButtonClass() {
+      return {
+        'btn-bp-pending': this.bpStatus === 'pending',
+        'btn-bp-approved': this.bpStatus === 'approved',
+        'btn-bp-disabled': this.bpStatus === 'no-bp'
+      }
+    },
+    bpButtonDisabled() {
+      return this.bpStatus === 'pending' || this.bpStatus === 'no-bp'
     }
   },
   methods: {
@@ -160,6 +191,24 @@ export default {
   color: #fff;
 }
 
+.btn-bp-pending {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.btn-bp-approved {
+  border-color: rgba(204, 255, 0, 0.4);
+  background: rgba(204, 255, 0, 0.15);
+  color: #CCFF00;
+}
+
+.btn-bp-disabled {
+  border-color: rgba(255, 255, 255, 0.05);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.3);
+}
+
 .btn-roadshow {
   border-color: rgba(108, 93, 211, 0.4);
   background: rgba(108, 93, 211, 0.15);
@@ -169,5 +218,10 @@ export default {
 .pj-btn:active {
   transform: scale(0.98);
   opacity: 0.8;
+}
+
+.pj-btn:disabled {
+  transform: none;
+  opacity: 0.6;
 }
 </style>

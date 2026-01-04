@@ -61,9 +61,18 @@
 			</view>
 		</template>
 		
-		<!-- BP Pool (activeTab 2) - Placeholder -->
-		<view v-else-if="activeTab === 2" class="placeholder-view">
-			<text class="placeholder-text">BP库 即将上线</text>
+		<!-- BP Pool (activeTab 2) -->
+		<view v-else-if="activeTab === 2" class="guest-container">
+			<night-guest-grid :guests="productList" :loading="productLoading" @click="goToProductDetail" />
+			
+			<view v-if="productList.length === 0 && !productLoading" class="placeholder-view">
+				<text class="placeholder-text">暂无 BP 项目</text>
+			</view>
+
+			<!-- No more data hint -->
+			<view v-if="productList.length > 0 && !productLoading" class="no-more-hint">
+				<text class="no-more-text">已加载全部 {{ productList.length }} 个项目</text>
+			</view>
 		</view>
 		
 		<!-- Original content for tabs 0-2 -->
@@ -140,13 +149,18 @@ export default {
 			guestTotal: 0,
 			guestTotal: 0,
 			loadingMore: false,
-			errorMsg: ''
+			errorMsg: '',
+			// Project / BP Pool
+			productList: [],
+			productLoading: false
 		}
 	},
 	watch: {
 		activeTab(newTab) {
 			if (newTab === 1 && this.guestList.length === 0) {
 				this.loadGuests()
+			} else if (newTab === 2 && this.productList.length === 0) {
+				this.loadProducts()
 			}
 		}
 	},
@@ -312,6 +326,36 @@ export default {
 		goToPublish() {
 			uni.navigateTo({
 				url: '/pages/publish-dynamic/index'
+			})
+		},
+		async loadProducts() {
+			this.productLoading = true
+			try {
+				const db = uniCloud.database()
+				// Only show published projects (status 1)
+				const res = await db.collection('products')
+					.where('status == 1')
+					.orderBy('order', 'desc')
+					.orderBy('created_at', 'desc')
+					.get()
+				
+				// Map product to guest-grid format (name, title, avatar)
+				this.productList = res.result.data.map(p => ({
+					_id: p._id,
+					name: p.name,
+					title: p.introduction || p.description.substring(0, 20),
+					avatar: p.cover_image,
+					tags: p.tags
+				}))
+			} catch (e) {
+				console.error('Failed to load products:', e)
+			} finally {
+				this.productLoading = false
+			}
+		},
+		goToProductDetail(product) {
+			uni.navigateTo({
+				url: `/pages/product-detail/product-detail?id=${product._id}`
 			})
 		}
 	},

@@ -20,7 +20,7 @@
 		</view>
 		
 		<bottom-dock v-if="activity" :activity="activity" @register="showTicketSheet" />
-		<ticket-sheet v-if="activity" :activity="activity" :visible="ticketSheetVisible" @close="hideTicketSheet" />
+		<ticket-sheet v-if="activity" :activity="activity" :visible="ticketSheetVisible" :referrer-id="referrerId" @close="hideTicketSheet" />
 	</view>
 </template>
 
@@ -33,6 +33,7 @@ import PromoCard from '@/components/event-detail/promo-card.vue'
 import EventDetails from '@/components/event-detail/event-details.vue'
 import BottomDock from '@/components/event-detail/bottom-dock.vue'
 import TicketSheet from '@/components/event-detail/ticket-sheet.vue'
+import { recordActivityView, generateShareConfig, parseReferrer } from '@/composables/useShareTracking.js'
 
 export default {
 	components: {
@@ -50,13 +51,23 @@ export default {
 			id: '',
 			activity: null,
 			loading: true,
-			ticketSheetVisible: false
+			ticketSheetVisible: false,
+			referrerId: null  // 转发者ID
 		};
 	},
 	onLoad(options) {
-		if (options.id) {
-			this.id = options.id;
-			this.fetchActivityDetail();
+		// 解析转发者信息
+		const { activityId, referrerId } = parseReferrer(options)
+		
+		if (activityId) {
+			this.id = activityId
+			this.referrerId = referrerId
+			
+			// 获取活动详情
+			this.fetchActivityDetail()
+			
+			// 记录浏览（包括转发浏览）
+			this.recordView()
 		} else {
 			uni.showToast({
 				title: '活动ID不存在',
@@ -64,6 +75,70 @@ export default {
 			});
 			setTimeout(() => uni.navigateBack(), 1500);
 		}
+	},
+	// 分享给好友
+	onShareAppMessage(res) {
+		console.log('[分享] 触发来源:', res ? res.from : 'menu')
+		
+		const userId = uni.getStorageSync('user_id') || uni.getStorageSync('uni_id_token_payload')?.uid || ''
+		
+		let imageUrl = ''
+		
+		// Priority 1: First image in album (Banner)
+		if (this.activity?.images && Array.isArray(this.activity.images) && this.activity.images.length > 0) {
+			imageUrl = this.activity.images[0]
+			console.log('[分享] 使用相册第一张图:', imageUrl)
+		}
+		
+		// Priority 2: Cover Image
+		if (!imageUrl && this.activity?.cover_image) {
+			imageUrl = this.activity.cover_image
+			console.log('[分享] 使用封面图:', imageUrl)
+		}
+		
+		// If still empty, logs will show
+		if (!imageUrl) {
+			console.log('[分享] 未找到图片，将使用默认截图')
+		}
+		
+		const shareConfig = generateShareConfig(
+			this.id,
+			this.activity?.title,
+			userId,
+			imageUrl
+		)
+		
+		console.log('[分享] 最终配置:', JSON.stringify(shareConfig.shareAppMessage))
+		return shareConfig.shareAppMessage
+	},
+	// 分享到朋友圈
+	onShareTimeline() {
+		const userId = uni.getStorageSync('user_id') || uni.getStorageSync('uni_id_token_payload')?.uid || ''
+		
+		if (!userId) {
+			return {
+				title: this.activity?.title || '精彩活动，邀你参与！',
+				query: `id=${this.id}`
+			}
+		}
+		
+		let imageUrl = ''
+		if (this.activity?.images && this.activity.images.length > 0 && this.activity.images[0]) {
+			imageUrl = this.activity.images[0]
+		}
+		if (!imageUrl && this.activity?.cover_image) {
+			imageUrl = this.activity.cover_image
+		}
+		
+		const shareConfig = generateShareConfig(
+			this.id,
+			this.activity?.title,
+			userId,
+			imageUrl
+		)
+		
+		console.log('[分享] 生成朋友圈分享配置:', shareConfig.shareTimeline)
+		return shareConfig.shareTimeline
 	},
 	methods: {
 		async fetchActivityDetail() {
@@ -88,6 +163,10 @@ export default {
 			} finally {
 				this.loading = false;
 			}
+		},
+		async recordView() {
+			// 记录活动浏览（如果有转发者ID，则记录为转发浏览）
+			await recordActivityView(this.id, this.referrerId)
 		},
 		showTicketSheet() {
 			if (!uni.getStorageSync('uni_id_token')) {

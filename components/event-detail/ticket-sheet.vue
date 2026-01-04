@@ -5,61 +5,37 @@
 			<view class="sheet-handle"></view>
 			<text class="sheet-title">选择门票 - {{ activity.title }}</text>
 
-			<!-- Free Ticket always shown as an option or only if activity is free -->
-			<view class="ticket-item" :class="{ active: selectedPrice === 0 }" @tap="selectTicket(0)" v-if="activity.price === 0">
-				<view class="t-info">
-					<text class="t-title">基础报名 (Free)</text>
-					<text class="t-desc">活动入场凭证，含茶歇</text>
-				</view>
-				<view class="t-right">
-					<view class="t-price">
-						<text class="tp-big">¥0</text>
+			<view class="ticket-list-scroll">
+				<!-- Dynamic Ticket Types (using computed availableTickets) -->
+				<view v-for="(ticket, index) in availableTickets" :key="index" class="ticket-item" :class="{ active: selectedTicketName === ticket.name, recommend: ticket.name.includes('VIP') }" @tap="selectTicket(ticket)">
+					<view class="rec-badge" v-if="ticket.name.includes('VIP')">推荐</view>
+					<view class="t-info">
+						<text class="t-title">{{ ticket.name }}</text>
+						<text class="t-desc">{{ ticket.description || getTicketDesc(ticket) }}</text>
 					</view>
-					<view class="radio-icon"></view>
-				</view>
-			</view>
-
-			<!-- Paid Ticket -->
-			<view class="ticket-item" :class="{ active: selectedPrice === activity.price }" @tap="selectTicket(activity.price)" v-if="activity.price > 0">
-				<view class="t-info">
-					<text class="t-title">入场门票</text>
-					<text class="t-desc">含伴手礼、下午茶及所有资料</text>
-				</view>
-				<view class="t-right">
-					<view class="t-price">
-						<text class="tp-big">¥{{ activity.price }}</text>
+					<view class="t-right">
+						<view class="t-price">
+							<text class="tp-big">{{ getDisplayPrice(ticket) }}</text>
+						</view>
+						<view class="radio-icon"></view>
 					</view>
-					<view class="radio-icon"></view>
-				</view>
-			</view>
-
-			<view class="ticket-item recommend" :class="{ active: selectedPrice === 399 }" @tap="selectTicket(399)">
-				<view class="rec-badge">推荐</view>
-				<view class="t-info">
-					<text class="t-title">全国年会员通票</text>
-					<text class="t-desc">全年免费参加 + 导师1v1</text>
-				</view>
-				<view class="t-right">
-					<view class="t-price">
-						<text class="tp-big">¥399</text>
-						<text class="tp-del">¥1299</text>
-					</view>
-					<view class="radio-icon"></view>
 				</view>
 			</view>
 
 			<view class="sheet-footer">
 				<view>
-					<text class="footer-label">总计金额</text>
-					<text class="total-price">¥{{ selectedPrice }}</text>
+					<text class="footer-label">应付金额</text>
+					<text class="total-price">{{ displayTotal }}</text>
 				</view>
-				<button class="pay-btn" @tap="pay">立即支付</button>
+				<button class="pay-btn" :loading="paying" @tap="handlePay">立即报名</button>
 			</view>
 		</view>
 	</view>
 </template>
 
 <script>
+import { recordShareRegistration } from '@/composables/useShareTracking.js'
+
 export default {
 	name: 'TicketSheet',
 	props: {
@@ -70,39 +46,227 @@ export default {
 		activity: {
 			type: Object,
 			default: () => null
+		},
+		referrerId: {
+			type: String,
+			default: null
 		}
 	},
 	data() {
 		return {
-			selectedPrice: 0
+			selectedTicketName: '',
+			selectedTicket: null,
+			paying: false,
+			userInfo: null
 		};
 	},
+	computed: {
+		availableTickets() {
+			const platformTickets = [
+				{
+					name: '积分兑换',
+					price: 3990,
+					currency: 'POINTS',
+					description: '使用 3990 积分即可兑换'
+				},
+				{
+					name: '学生票',
+					price: 0,
+					currency: 'CNY',
+					is_student: true,
+					description: '学生专属免费票'
+				},
+				{
+					name: '嘉宾票',
+					price: 0,
+					currency: 'CNY',
+					is_guest: true,
+					description: '特邀嘉宾免费票'
+				},
+				{
+					name: 'VIP年票',
+					price: 0.1,
+					currency: 'CNY',
+					description: '如果是 VIP 则免费'
+				}
+			];
+
+			let tickets = [...platformTickets];
+
+			// Merge custom tickets if any
+			if (this.activity.ticket_types && this.activity.ticket_types.length > 0) {
+				this.activity.ticket_types.forEach(t => {
+					if (!tickets.find(existing => existing.name === t.name)) {
+						tickets.push(t);
+					}
+				});
+			}
+
+			return tickets;
+		},
+		displayTotal() {
+			if (!this.selectedTicket) return '--';
+			if (this.selectedTicket.currency === 'POINTS') {
+				return this.selectedTicket.price + ' 积分';
+			}
+			// Special handling for VIP ticket display price
+			if (this.selectedTicket.name === 'VIP年票') {
+				const isVip = this.userInfo && (this.userInfo.guest_id || (this.userInfo.role && this.userInfo.role.includes('vip')));
+				return isVip ? '¥0' : '¥0.1';
+			}
+			return this.selectedTicket.price > 0 ? '¥' + this.selectedTicket.price : '免费';
+		}
+	},
 	watch: {
-		activity: {
-			immediate: true,
-			handler(newVal) {
-				if (newVal) {
-					this.selectedPrice = newVal.price || 0;
+		visible(newVal) {
+			if (newVal) {
+				this.loadUserInfo();
+				// Default selection
+				if (this.availableTickets && this.availableTickets.length > 0) {
+					this.selectTicket(this.availableTickets[0]);
 				}
 			}
 		}
 	},
 	methods: {
+		async loadUserInfo() {
+			try {
+				const userCenter = uniCloud.importObject('user-center');
+				const res = await userCenter.getMyProfile();
+				if (res.code === 0) {
+					this.userInfo = res.data;
+				}
+			} catch (e) {
+				console.error('Load user info error:', e);
+			}
+		},
 		close() {
 			this.$emit('close');
 		},
-		selectTicket(price) {
-			this.selectedPrice = price;
-			// 震动反馈
-			uni.vibrateShort({
-				type: 'light'
-			});
+		selectTicket(ticket) {
+			this.selectedTicketName = ticket.name;
+			this.selectedTicket = ticket;
+			uni.vibrateShort({ type: 'light' });
 		},
-		pay() {
-			uni.showToast({
-				title: '调起支付接口...',
-				icon: 'none'
-			});
+		getTicketDesc(ticket) {
+			if (ticket.is_student) return '凭有效学生证件入场';
+			if (ticket.is_guest) return '特邀嘉宾专属票';
+			if (ticket.currency === 'POINTS') return '可使用积分兑换';
+			return '标准入场凭证';
+		},
+		getDisplayPrice(ticket) {
+			if (ticket.currency === 'POINTS') return ticket.price + '积分';
+			if (ticket.name === 'VIP年票') {
+				const isVip = this.userInfo && (this.userInfo.guest_id || (this.userInfo.role && this.userInfo.role.includes('vip')));
+				return isVip ? '¥0' : '¥0.1';
+			}
+			return ticket.price > 0 ? '¥' + ticket.price : '免费';
+		},
+		async handlePay() {
+			if (this.paying) return;
+			if (!this.selectedTicket) {
+				uni.showToast({ title: '请选择门票', icon: 'none' });
+				return;
+			}
+
+			this.paying = true;
+			uni.showLoading({ title: '正在处理...' });
+
+			try {
+				const orderCenter = uniCloud.importObject('order-center');
+				const res = await orderCenter.createOrder({
+					itemId: this.activity._id,
+					itemType: 'activity',
+					ticketName: this.selectedTicketName
+				});
+
+				if (res.code !== 0) {
+					uni.hideLoading();
+					uni.showModal({ title: '失败', content: res.message || '创建订单失败', showCancel: false });
+					this.paying = false;
+					return;
+				}
+
+				if (res.data.isPaid) {
+					// 积分/免费 订单直接完成
+					uni.hideLoading();
+					uni.showToast({ title: '报名成功', icon: 'success' });
+					setTimeout(() => {
+						this.paying = false;
+						this.close();
+						// 触发刷新或跳转
+						uni.redirectTo({
+							url: '/pages/profile/profile'
+						});
+					}, 1500);
+				} else {
+					// 需要支付
+					this.callWxPay(res.data);
+				}
+			} catch (e) {
+				uni.hideLoading();
+				console.error('Order process error:', e);
+				uni.showToast({ title: '系统错误', icon: 'none' });
+				this.paying = false;
+			}
+		},
+		async callWxPay(orderData) {
+			try {
+				const orderCenter = uniCloud.importObject('order-center');
+				const payRes = await orderCenter.createRechargeOrder({ 
+					amount: orderData.amount,
+					// itemId: orderData.orderId // In real scenario, we should use a specific method for paying an existing order
+				});
+				
+				// Note: In a simplified implementation for this specific request, 
+				// we are repurposing createRechargeOrder or assuming a similar method exists.
+				// For the best practice, order-center should have a getPaymentParameters(orderId) method.
+				
+				if (payRes.code !== 0) {
+					uni.hideLoading();
+					uni.showModal({ title: '支付失败', content: payRes.message, showCancel: false });
+					this.paying = false;
+					return;
+				}
+
+				const paymentData = payRes.data.orderInfo || payRes.data;
+
+				uni.requestPayment({
+					provider: 'wxpay',
+					...paymentData,
+					success: async (res) => {
+						uni.showToast({ title: '支付成功', icon: 'success' });
+						
+						// 如果有转发者，记录转发报名并奖励积分
+						if (this.referrerId && orderData.orderId) {
+							await recordShareRegistration(
+								this.activity._id,
+								this.referrerId,
+								orderData.orderId
+							)
+						}
+						
+						// In real production, we'd wait for webhook or poll status
+						// Here we notify success
+						setTimeout(() => {
+							this.paying = false;
+							this.close();
+							uni.redirectTo({ url: '/pages/profile/profile' });
+						}, 1500);
+					},
+					fail: (err) => {
+						uni.hideLoading();
+						if (err.errMsg.indexOf('cancel') === -1) {
+							uni.showModal({ title: '支付中断', content: err.errMsg, showCancel: false });
+						}
+						this.paying = false;
+					}
+				});
+			} catch (e) {
+				uni.hideLoading();
+				uni.showToast({ title: '支付接口调用失败', icon: 'none' });
+				this.paying = false;
+			}
 		}
 	}
 }
@@ -128,6 +292,19 @@ export default {
 	pointer-events: auto;
 }
 
+.sheet-modal {
+	position: fixed;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	background: #1A1A1A;
+	border-radius: 40rpx 40rpx 0 0;
+	padding: 40rpx 40rpx calc(40rpx + env(safe-area-inset-bottom));
+	transform: translateY(100%);
+	transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+	z-index: 1001;
+	min-height: 800rpx; /* Increased height */
+}
 .sheet-modal {
 	position: fixed;
 	left: 0;
@@ -160,6 +337,11 @@ export default {
 	color: #F1F1F1;
 	margin-bottom: 40rpx;
 	display: block;
+}
+
+.ticket-list-scroll {
+	/* Removed max-height restriction to show all options as requested */
+	margin-bottom: 40rpx;
 }
 
 .ticket-item {

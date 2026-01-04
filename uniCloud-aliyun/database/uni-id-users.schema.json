@@ -85,6 +85,11 @@
         "my_invite_code": {
             "bsonType": "string",
             "description": "个人短邀请码"
+        },
+        "score": {
+            "bsonType": "int",
+            "title": "用户积分",
+            "defaultValue": 0
         }
     }
 }

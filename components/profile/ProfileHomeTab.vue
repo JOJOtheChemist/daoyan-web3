@@ -1,21 +1,29 @@
 <template>
   <view class="panel">
-    <!-- 主理项目区域 -->
     <view class="section-title">
       <text>主理项目</text>
     </view>
-    <view class="project-list" v-if="projects.length > 0">
-      <ProjectCard 
-        v-for="(project, index) in projects" 
-        :key="index"
-        :project="project"
-        @project-click="$emit('project-click', project)"
-        @bp-request="$emit('bp-request', project)"
-        @roadshow-request="$emit('roadshow-request', project)"
-        @business-request="$emit('business-request', project)"
-      />
+    <view class="project-wrapper" v-if="projects.length > 0">
+      <view class="project-list">
+        <ProjectCard 
+          v-for="(project, index) in projects" 
+          :key="index"
+          :project="project"
+          :bpStatus="project.bpStatus || 'none'"
+          @project-click="$emit('project-click', project)"
+          @bp-request="$emit('bp-request', project)"
+          @roadshow-request="$emit('roadshow-request', project)"
+          @business-request="$emit('business-request', project)"
+        />
+      </view>
+      <view class="list-footer">
+        <text class="apply-link" @click="$emit('add-project')">继续添加项目</text>
+      </view>
     </view>
-    <view v-else class="empty-tip">暂无主理项目</view>
+    <view v-else class="empty-row">
+      <text class="empty-tip">暂无主理项目</text>
+      <text class="apply-link" @click="$emit('add-project')">立即申请</text>
+    </view>
 
     <view class="section-title">
       <text>即将参加</text>
@@ -52,13 +60,19 @@
     </view>
     <WishList :wishList="wishList" @wish-click="$emit('wish-click', $event)" />
 
-    <view style="height: 48rpx;"></view>
+    <view style="height: 8rpx;"></view>
 
     <view class="section-title">
-      <text>学习进度</text>
-      <text class="view-all" @click="$emit('view-all-learning')">ING</text>
+      <text>管理后台</text>
     </view>
-    <LearningCard :learning="learningData" @click="$emit('learning-click')" />
+    <view class="more-functions-card" @tap="$emit('admin-action', 'go-admin-home')">
+      <view class="more-functions-left">
+        <text class="more-functions-title">更多功能</text>
+      </view>
+      <text class="more-functions-arrow">了解中关村创坛 ></text>
+    </view>
+
+    <view style="height: 40rpx;"></view>
   </view>
 </template>
 
@@ -118,7 +132,7 @@ export default {
   font-size: 28rpx;
   font-weight: 800;
   color: rgba(241, 241, 241, 0.7);
-  margin-bottom: 24rpx;
+  margin-bottom: 8rpx;
   display: flex;
   justify-content: space-between;
 }
@@ -127,18 +141,51 @@ export default {
   font-size: 24rpx;
   color: #CCFF00;
   font-weight: 600;
+  cursor: pointer;
+}
+
+.empty-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8rpx 0;
+  margin-bottom: 8rpx;
+  gap: 12rpx;
+}
+
+.empty-tip {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.apply-link {
+  font-size: 24rpx;
+  color: #CCFF00;
+  text-decoration: underline;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.project-wrapper {
+  margin-bottom: 8rpx;
+}
+
+.list-footer {
+  text-align: right;
+  padding-right: 8rpx;
+  margin-top: 4rpx;
 }
 
 .ticket-wrapper {
   position: relative;
-  margin: 0 -40rpx;
-  padding: 0 40rpx;
+  margin: 0 -30rpx;
+  padding: 0 30rpx;
 }
 
 .ticket-scroll {
   white-space: nowrap;
-  padding: 0 40rpx 32rpx 40rpx;
-  margin: 0 -40rpx 24rpx -40rpx;
+  padding: 0 30rpx 8rpx 30rpx;
+  margin: 0 -30rpx 8rpx -30rpx;
   -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
   mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
 }
@@ -151,17 +198,39 @@ export default {
 .project-list {
   display: flex;
   flex-direction: column;
-  gap: 32rpx;
-  margin-bottom: 48rpx;
+  gap: 8rpx;
+  margin-bottom: 8rpx;
 }
 
-.empty-tip {
-  text-align: center;
+/* 更多功能卡片 */
+.more-functions-card {
+  background: rgba(255, 255, 255, 0.03);
+  padding: 32rpx 40rpx;
+  border-radius: 32rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1rpx solid rgba(255, 255, 255, 0.05);
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.2);
+  transition: all 0.3s;
+}
+
+.more-functions-card:active {
+  background: rgba(255, 255, 255, 0.08);
+  transform: scale(0.98);
+}
+
+.more-functions-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #F1F1F1;
+}
+
+.more-functions-arrow {
   font-size: 24rpx;
   color: rgba(255, 255, 255, 0.4);
-  padding: 40rpx 0;
-  margin-bottom: 48rpx;
 }
+
 
 @keyframes fadeIn {
   from {

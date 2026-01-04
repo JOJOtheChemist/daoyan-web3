@@ -13,7 +13,10 @@
       </view>
       
       <view class="req-content">
-        <view class="req-icon">{{ req.icon }}</view>
+        <view class="req-icon">
+          <text v-if="req.icon && req.icon.length <= 2">{{ req.icon }}</text>
+          <view v-else class="req-icon-dot"></view>
+        </view>
         <view class="req-text">
           <text class="req-text-title">{{ req.title }}</text>
           <text class="req-text-desc">{{ req.desc }}</text>
@@ -21,7 +24,7 @@
       </view>
 
       <view class="req-actions">
-        <button class="btn-act btn-ignore" @click="handleIgnore(index)">{{ req.rejectText }}</button>
+        <button v-if="req.rejectText" class="btn-act btn-ignore" @click="handleIgnore(index)">{{ req.rejectText }}</button>
         <button class="btn-act btn-approve" @click="handleApprove(index)">{{ req.approveText }}</button>
       </view>
     </view>
@@ -124,6 +127,13 @@ export default {
   flex-shrink: 0;
 }
 
+.req-icon-dot {
+  width: 12rpx;
+  height: 12rpx;
+  background: #CCFF00;
+  border-radius: 50%;
+}
+
 .req-text {
   flex: 1;
   display: flex;
@@ -166,7 +176,7 @@ export default {
 
 .btn-ignore {
   background: #1E1E1E;
-  color: #9CA3AF;
+  color: #E5E7EB;
   border: 2rpx solid rgba(255, 255, 255, 0.1);
 }
 </style>

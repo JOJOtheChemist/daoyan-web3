@@ -36,10 +36,16 @@
             "label": "头像"
         },
         "type": {
-            "bsonType": "array",
-            "items": {
-                "bsonType": "string"
-            }
+            "bsonType": "string",
+            "title": "类型",
+            "label": "类型",
+            "enum": [
+                "guest",
+                "mentor",
+                "core_team",
+                "partner",
+                "expert"
+            ]
         },
         "order": {
             "bsonType": "int",
@@ -61,6 +67,24 @@
             "items": {
                 "bsonType": "string"
             }
+        },
+        "points": {
+            "bsonType": "int",
+            "title": "积分总数",
+            "description": "用户当前的积分总数",
+            "defaultValue": 0
+        },
+        "total_share_views": {
+            "bsonType": "int",
+            "title": "转发浏览量",
+            "description": "通过转发带来的总浏览量",
+            "defaultValue": 0
+        },
+        "total_share_registrations": {
+            "bsonType": "int",
+            "title": "转发报名数",
+            "description": "通过转发带来的总报名数",
+            "defaultValue": 0
         }
     }
 }

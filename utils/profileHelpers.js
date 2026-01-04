@@ -481,3 +481,35 @@ export async function loadGuestActivities(guestId) {
         }
     }
 }
+
+/**
+ * 加载用户会员状态
+ * @returns {Promise<Object>} { success, isMember, status, expiredAt, error? }
+ */
+export async function loadMembershipStatus() {
+    try {
+        const userCenter = uniCloud.importObject('user-center')
+        const res = await userCenter.getMembershipStatus()
+
+        if (res.code === 0 && res.data) {
+            return {
+                success: true,
+                isMember: res.data.is_member,
+                status: res.data.status,
+                expiredAt: res.data.expired_at
+            }
+        } else {
+            return {
+                success: false,
+                error: res.message || '获取会员状态失败'
+            }
+        }
+    } catch (e) {
+        console.error('Load membership status error:', e)
+        return {
+            success: false,
+            error: e.message || '加载会员状态异常'
+        }
+    }
+}
+

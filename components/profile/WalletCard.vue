@@ -1,14 +1,21 @@
 <template>
   <view class="wallet-card">
-    <!-- 会员行 -->
-    <view class="wallet-header">
-      <view class="vip-info">
-        <text class="vip-icon">👑</text>
-        <text class="vip-text">{{ vipInfo.type }}</text>
-        <text class="vip-date">有效期至 {{ vipInfo.expireDate }}</text>
+    <!-- 会员卡片 (复用充值页样式) -->
+    <view class="membership-banner" :class="{ 'is-vip': isMember }" @click="goMembership">
+      <view class="banner-bg"></view>
+      <view class="banner-content">
+        <view class="vip-info">
+          <view class="vip-details">
+            <text class="vip-status">{{ isMember ? 'PRO 会员' : '加入会员 开启特权' }}</text>
+            <text v-if="isMember" class="vip-date">有效期至 {{ vipInfo.expireDate }}</text>
+            <text v-else class="vip-tip">尊享大咖链接、资源对接等六大权益</text>
+          </view>
+        </view>
+        <view class="vip-action">
+          <text class="action-text">{{ isMember ? '详情' : '立即开通' }}</text>
+          <text class="action-arrow">→</text>
+        </view>
       </view>
-      <view class="renew-tag">{{ vipInfo.renewTag }}</view>
-      <view class="test-pay-btn" @click.stop="handleTestPay" style="margin-left: 20rpx; background: #FF2E93; font-size: 20rpx; padding: 4rpx 16rpx; border-radius: 8rpx;">测试充值0.1元</view>
     </view>
 
     <!-- 资产网格 -->
@@ -45,32 +52,39 @@ export default {
         points: '3,420',
         earnings: '840'
       })
+    },
+    isMember: {
+      type: Boolean,
+      default: false
     }
   },
   methods: {
+    goMembership() {
+      uni.navigateTo({
+        url: '/pages/profile/membership-pay'
+      })
+    },
     handleExchange() {
       this.$emit('exchange-click')
     },
     handleWithdraw() {
       this.$emit('withdraw-click')
     },
-    handleTestPay() {
-      console.log('WalletCard: Test Pay Clicked')
-      this.$emit('test-pay')
-    }
+
   }
 }
 </script>
 
 <style scoped>
 .wallet-card {
-  background: #121212;
+  background: transparent;
   border-radius: 0 0 48rpx 48rpx;
-  padding: 32rpx 40rpx;
+  padding: 8rpx 40rpx 24rpx 40rpx;
   color: #fff;
   position: relative;
   overflow: hidden;
   margin-top: 0;
+  z-index: 1;
 }
 
 .wallet-card::after {
@@ -87,43 +101,86 @@ export default {
   pointer-events: none;
 }
 
-.wallet-header {
+.membership-banner {
+  height: 120rpx;
+  border-radius: 20rpx;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 8rpx;
+  background: linear-gradient(135deg, #1A1A1A 0%, #333333 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.membership-banner.is-vip {
+  background: linear-gradient(135deg, #1A1A1A 0%, #2D2D2D 100%);
+  border-color: rgba(204, 255, 0, 0.3);
+}
+
+.banner-bg {
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 200rpx;
+  height: 200rpx;
+  background: radial-gradient(circle, rgba(204, 255, 0, 0.2) 0%, transparent 70%);
+  filter: blur(30px);
+}
+
+.banner-content {
+  position: relative;
+  z-index: 1;
+  padding: 0 30rpx;
+  height: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 32rpx;
-  padding-bottom: 24rpx;
-  border-bottom: 2rpx solid rgba(255, 255, 255, 0.1);
 }
 
 .vip-info {
   display: flex;
   align-items: center;
-  gap: 12rpx;
+  gap: 20rpx;
 }
 
 .vip-icon {
-  font-size: 32rpx;
+  font-size: 40rpx;
+  filter: drop-shadow(0 0 10rpx rgba(204, 255, 0, 0.3));
 }
 
-.vip-text {
-  font-size: 24rpx;
-  font-weight: 600;
+.vip-details {
+  display: flex;
+  flex-direction: column;
 }
 
-.vip-date {
-  font-size: 20rpx;
+.vip-status {
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #CCFF00;
+}
+
+.vip-date, .vip-tip {
+  font-size: 18rpx;
   color: rgba(255, 255, 255, 0.5);
-  margin-left: 8rpx;
 }
 
-.renew-tag {
-  background: #C4F82B;
-  color: #1F2937;
+.vip-action {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  background: rgba(204, 255, 0, 0.1);
+  padding: 8rpx 20rpx;
+  border-radius: 30rpx;
+}
+
+.action-text {
   font-size: 20rpx;
   font-weight: 700;
-  padding: 4rpx 16rpx;
-  border-radius: 8rpx;
+  color: #CCFF00;
+}
+
+.action-arrow {
+  font-size: 20rpx;
+  color: #CCFF00;
 }
 
 .assets-grid {

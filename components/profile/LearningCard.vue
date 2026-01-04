@@ -1,6 +1,7 @@
 <template>
   <view class="learning-card" @click="handleClick">
-    <view style="font-size: 48rpx;">{{ learning.icon }}</view>
+    <view v-if="learning.icon && learning.icon.length <= 2" style="font-size: 48rpx;">{{ learning.icon }}</view>
+    <view v-else class="lc-icon-placeholder"></view>
     <view class="lc-info">
       <view class="lc-title">
         {{ learning.title }}
@@ -21,7 +22,7 @@ export default {
     learning: {
       type: Object,
       default: () => ({
-        icon: '🎓',
+        icon: '',
         title: '未来品牌视觉实战课',
         level: '进阶',
         progress: 75
@@ -48,6 +49,14 @@ export default {
   box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.5);
   border: 1px solid rgba(255, 255, 255, 0.05);
   border-left: 8rpx solid #CCFF00;
+}
+
+.lc-icon-placeholder {
+  width: 48rpx;
+  height: 48rpx;
+  background: #CCFF00;
+  border-radius: 8rpx;
+  opacity: 0.1;
 }
 
 .lc-info {

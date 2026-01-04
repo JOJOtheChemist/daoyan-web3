@@ -14,8 +14,9 @@ module.exports = {
      * 创建订单
      * @param {String} itemId - 项目ID（活动/课程/产品）
      * @param {String} itemType - 项目类型 activity/course/product
+     * @param {String} ticketName - 门票名称 (itemType为activity时必填)
      */
-    async createOrder({ itemId, itemType }) {
+    async createOrder({ itemId, itemType, ticketName }) {
         if (!itemId || !itemType) {
             return {
                 code: -1,
@@ -25,6 +26,7 @@ module.exports = {
 
         const uid = this.getUniIdToken().uid
         const db = uniCloud.database()
+        const _ = db.command
 
         // 根据itemType查询对应的项目信息
         let itemData
@@ -57,13 +59,33 @@ module.exports = {
 
         itemData = itemResult.data[0]
 
+        // 获取全部可用门票（含数据库配置及全局默认）
+        const availableTickets = this.getAvailableTickets(itemData)
+
         // 确定金额和货币
         let amount = 0
         let currency = 'CNY'
+        let ticketInfo = null
 
         if (itemType === 'activity') {
-            amount = itemData.price || 0
-            currency = itemData.currency || 'CNY'
+            ticketInfo = availableTickets.find(t => t.name === ticketName)
+            if (!ticketInfo) {
+                return { code: -1, message: '请选择有效的门票类型' }
+            }
+            amount = ticketInfo.price || 0
+            currency = ticketInfo.currency || 'CNY'
+
+            // 特殊逻辑：VIP年票
+            if (ticketName === 'VIP年票') {
+                const userRes = await db.collection('uni-id-users').doc(uid).get()
+                const user = userRes.data[0]
+                const isVip = user.guest_id || (user.role && user.role.includes('vip'))
+                if (isVip) {
+                    amount = 0
+                } else {
+                    amount = 0.1 // 测试费用
+                }
+            }
         } else if (itemType === 'course') {
             amount = itemData.price_value || 0
             currency = itemData.price_type === 'points' ? 'POINTS' : 'CNY'
@@ -71,26 +93,67 @@ module.exports = {
             amount = itemData.price || 0
         }
 
+        // 处理积分扣除 (如果已经是积分且足够，直接完成订单)
+        let orderStatus = 0 // 待支付
+        let paymentMethod = currency === 'POINTS' ? 'points' : 'wechat'
+
+        if (amount === 0) {
+            orderStatus = 1 // 已支付
+            paymentMethod = 'free'
+        } else if (currency === 'POINTS') {
+            // 检查积分是否足够
+            const userRes = await db.collection('uni-id-users').doc(uid).get()
+            const user = userRes.data[0]
+            const currentScore = user.score || 0
+            if (currentScore < amount) {
+                return { code: -1, message: '积分不足' }
+            }
+            // 扣除积分
+            await db.collection('uni-id-users').doc(uid).update({
+                score: _.inc(-amount)
+            })
+            orderStatus = 1
+        }
+
         // 创建订单
         const orderData = {
             user_id: uid,
             item_id: itemId,
             item_type: itemType,
+            ticket_name: ticketName,
             amount: amount,
             currency: currency,
-            status: 0, // 待支付
-            payment_method: currency === 'POINTS' ? 'points' : 'wechat',
-            created_at: Date.now()
+            status: orderStatus,
+            payment_method: paymentMethod,
+            created_at: Date.now(),
+            paid_at: orderStatus === 1 ? Date.now() : null
         }
 
         const orderResult = await db.collection('orders').add(orderData)
+        const orderId = orderResult.id
+
+        // 如果是活动报名，同步创建 registration 记录
+        if (itemType === 'activity') {
+            await db.collection('registrations').add({
+                activity_id: itemId,
+                user_id: uid,
+                status: orderStatus === 1 ? 1 : 0, // 1=有效, 0=未支付
+                ticket_type_name: ticketName || '默认门票',
+                amount: amount,
+                currency: currency,
+                payment_id: orderId,
+                payment_status: orderStatus,
+                created_at: Date.now()
+            })
+        }
 
         return {
             code: 0,
             data: {
-                orderId: orderResult.id,
+                orderId: orderId,
                 amount: amount,
-                currency: currency
+                currency: currency,
+                isPaid: orderStatus === 1
             }
         }
     },
@@ -300,6 +363,12 @@ module.exports = {
 
         const db = uniCloud.database()
 
+        const orderRes = await db.collection('orders').doc(orderId).get()
+        if (orderRes.data.length === 0) {
+            return { code: -1, message: '订单不存在' }
+        }
+        const order = orderRes.data[0]
+
         // 更新订单状态
         await db.collection('orders')
             .doc(orderId)
@@ -309,9 +378,66 @@ module.exports = {
                 paid_at: Date.now()
             })
 
+        // 如果是活动订单，更新报名状态
+        if (order.item_type === 'activity') {
+            await db.collection('registrations')
+                .where({ payment_id: orderId })
+                .update({
+                    status: 1, // 有效
+                    payment_status: 1
+                })
+        }
+
         return {
             code: 0,
             message: '支付成功'
         }
+    },
+
+    /**
+     * 获取指定活动的所有可用门票（合并数据库配置与全局默认）
+     */
+    getAvailableTickets(activity) {
+        const platformTickets = [
+            {
+                name: "积分兑换",
+                price: 3990,
+                currency: "POINTS",
+                description: "使用 3990 积分即可兑换"
+            },
+            {
+                name: "学生票",
+                price: 0,
+                currency: "CNY",
+                is_student: true,
+                description: "学生专属免费票"
+            },
+            {
+                name: "嘉宾票",
+                price: 0,
+                currency: "CNY",
+                is_guest: true,
+                description: "特邀嘉宾免费票"
+            },
+            {
+                name: "VIP年票",
+                price: 0.1,
+                currency: "CNY",
+                description: "如果是 VIP 则免费"
+            }
+        ]
+
+        let tickets = [...platformTickets]
+
+        // 合并活动自定义门票 (去重)
+        if (activity.ticket_types && activity.ticket_types.length > 0) {
+            activity.ticket_types.forEach(t => {
+                if (!tickets.find(existing => existing.name === t.name)) {
+                    tickets.push(t)
+                }
+            })
+        }
+
+        return tickets
     }
 }

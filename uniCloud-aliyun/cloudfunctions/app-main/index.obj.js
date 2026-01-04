@@ -6,6 +6,7 @@ const activityController = require('./controllers/activity')
 const productController = require('./controllers/product')
 const courseController = require('./controllers/course')
 const guestController = require('./controllers/guest')
+const shareTrackingController = require('./controllers/share-tracking')
 
 module.exports = {
 	_before: function () {
@@ -16,5 +17,6 @@ module.exports = {
 	...activityController,
 	...productController,
 	...courseController,
-	...guestController
+	...guestController,
+	...shareTrackingController
 }

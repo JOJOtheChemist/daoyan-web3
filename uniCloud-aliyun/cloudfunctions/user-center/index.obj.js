@@ -3,6 +3,8 @@ const loginAction = require('./actions/login')
 const guestAction = require('./actions/guest')
 const profileAction = require('./actions/profile')
 const socialAction = require('./actions/social')
+const membershipAction = require('./actions/membership')
+const bpRequestAction = require('./actions/bp-request')
 
 module.exports = {
     // 登录相关
@@ -50,5 +52,40 @@ module.exports = {
     },
     async getFollowInfo(params) {
         return await socialAction.getFollowInfo(this, params)
+    },
+
+    // 会员相关
+    async getMembershipStatus() {
+        return await membershipAction.getMembershipStatus(this)
+    },
+    async createMembershipOrder(params) {
+        return await membershipAction.createMembershipOrder(this, params)
+    },
+    async confirmMembershipPayment(params) {
+        return await membershipAction.confirmMembershipPayment(this, params)
+    },
+
+    // BP访问请求相关
+    async requestBpAccess(params) {
+        return await bpRequestAction.requestBpAccess(this, params)
+    },
+    async handleBpRequest(params) {
+        return await bpRequestAction.handleBpRequest(this, params)
+    },
+
+    async markBpRequestAsDeclined(params) {
+        return await bpRequestAction.markBpRequestAsDeclined(this, params)
+    },
+    async getMyBpRequests() {
+        return await bpRequestAction.getMyBpRequests(this)
+    },
+    async getPendingBpRequests() {
+        return await bpRequestAction.getPendingBpRequests(this)
+    },
+    async getBpViewUrl(params) {
+        return await bpRequestAction.getBpViewUrl(this, params)
+    },
+    async checkBpAccessStatus(params) {
+        return await bpRequestAction.checkBpAccessStatus(this, params)
     }
 }

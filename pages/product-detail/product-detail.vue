@@ -69,9 +69,11 @@
     <!-- 底部悬浮栏 -->
     <BottomBar 
       :liked="isFavorite"
+      :bpFileUrl="productData.bpFileUrl"
       @like="handleLike"
       @share="handleShare"
       @cta-click="handleCTAClick"
+      @view-bp="handleViewBP"
     />
   </view>
 </template>
@@ -107,7 +109,8 @@ export default {
         slogan: '',
         launchDate: '',
         tags: [],
-        links: []
+        links: [],
+        bpFileUrl: ''
       },
 
       // 产品统计
@@ -173,7 +176,8 @@ export default {
             slogan: data.description,
             launchDate: data.created_at ? new Date(data.created_at).getFullYear() + '.' + (new Date(data.created_at).getMonth() + 1) : '2024.01',
             tags: data.tags || [],
-            links: data.links || []
+            links: data.links || [],
+            bpFileUrl: data.bp_file_url || ''
           };
 
           // 映射详情和统计
@@ -285,6 +289,32 @@ export default {
 
     handleCTAClick() {
       console.log('CTA clicked');
+    },
+    handleViewBP() {
+      if (this.productData.bpFileUrl) {
+        uni.showLoading({ title: '打开文档中...' });
+        uni.downloadFile({
+          url: this.productData.bpFileUrl,
+          success: (res) => {
+            if (res.statusCode === 200) {
+              uni.openDocument({
+                filePath: res.tempFilePath,
+                success: () => {
+                  uni.hideLoading();
+                },
+                fail: (err) => {
+                  uni.hideLoading();
+                  uni.showToast({ title: '无法打开文档', icon: 'none' });
+                }
+              });
+            }
+          },
+          fail: (err) => {
+            uni.hideLoading();
+            uni.showToast({ title: '下载失败', icon: 'none' });
+          }
+        });
+      }
     },
 
     goBack() {

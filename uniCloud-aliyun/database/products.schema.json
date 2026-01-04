@@ -6,13 +6,21 @@
     ],
     "permission": {
         "read": true,
-        "create": true,
-        "update": true,
-        "delete": true
+        "create": "auth.uid != null",
+        "update": "doc.user_id == auth.uid || auth.role == 'admin'",
+        "delete": "doc.user_id == auth.uid || auth.role == 'admin'"
     },
     "properties": {
         "_id": {
             "description": "产品ID"
+        },
+        "user_id": {
+            "bsonType": "string",
+            "title": "所有者用户ID",
+            "foreignKey": "uni-id-users._id",
+            "defaultValue": {
+                "$env": "uid"
+            }
         },
         "name": {
             "bsonType": "string",
@@ -28,6 +36,17 @@
             "bsonType": "string",
             "title": "封面图片",
             "label": "封面"
+        },
+        "logo_image": {
+            "bsonType": "string",
+            "title": "产品Logo",
+            "label": "Logo"
+        },
+        "creator_id": {
+            "bsonType": "string",
+            "title": "创建者ID",
+            "description": "提交该产品的用户ID",
+            "foreignKey": "uni-id-users._id"
         },
         "tags": {
             "bsonType": "array",
@@ -67,6 +86,28 @@
             "title": "排序权重",
             "label": "排序",
             "defaultValue": 0
+        },
+        "status": {
+            "bsonType": "int",
+            "title": "审核状态",
+            "description": "0=待审核, 1=已发布, 2=已拒绝",
+            "label": "状态",
+            "enum": [
+                0,
+                1,
+                2
+            ],
+            "defaultValue": 0
+        },
+        "bp_file_url": {
+            "bsonType": "string",
+            "title": "BP文件地址",
+            "label": "BP文件"
+        },
+        "bp_file_name": {
+            "bsonType": "string",
+            "title": "BP文件名",
+            "label": "文件名"
         },
         "created_at": {
             "bsonType": "timestamp",

@@ -1,7 +1,6 @@
 <template>
 	<view class="co-creation-capsule" @click="handleClick">
 		<view class="capsule-left">
-			<text class="icon">✨</text>
 			<view class="text-content">
 				<text class="title">独家技术支持：JOJO</text>
 				<text class="subtitle">超级个体，垂类AI智能体全栈开发者+设计师 · 欢迎有好想法、资源的朋友联系，共创未来</text>

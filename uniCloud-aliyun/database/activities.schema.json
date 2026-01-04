@@ -223,6 +223,52 @@
             "items": {
                 "bsonType": "string"
             }
+        },
+        "ticket_types": {
+            "bsonType": "array",
+            "title": "门票类型",
+            "description": "活动售出的门票配置",
+            "items": {
+                "bsonType": "object",
+                "properties": {
+                    "name": {
+                        "bsonType": "string",
+                        "title": "门票名称"
+                    },
+                    "price": {
+                        "bsonType": "number",
+                        "title": "基础价格"
+                    },
+                    "currency": {
+                        "bsonType": "string",
+                        "title": "货币/单位",
+                        "enum": [
+                            "CNY",
+                            "POINTS"
+                        ]
+                    },
+                    "vip_price": {
+                        "bsonType": "number",
+                        "title": "VIP会员价格"
+                    },
+                    "require_vip": {
+                        "bsonType": "boolean",
+                        "title": "是否仅限VIP"
+                    },
+                    "is_student": {
+                        "bsonType": "boolean",
+                        "title": "是否为学生票"
+                    },
+                    "is_guest": {
+                        "bsonType": "boolean",
+                        "title": "是否为嘉宾票"
+                    },
+                    "description": {
+                        "bsonType": "string",
+                        "title": "门票描述"
+                    }
+                }
+            }
         }
     }
 }

@@ -1,0 +1,52 @@
+{
+    "bsonType": "object",
+    "required": [
+        "user_id",
+        "status"
+    ],
+    "permission": {
+        "read": "doc.user_id == auth.uid",
+        "create": false,
+        "update": false,
+        "delete": false
+    },
+    "properties": {
+        "_id": {
+            "description": "ID"
+        },
+        "user_id": {
+            "bsonType": "string",
+            "title": "用户ID",
+            "foreignKey": "uni-id-users._id"
+        },
+        "order_id": {
+            "bsonType": "string",
+            "title": "关联订单ID",
+            "foreignKey": "membership_orders._id"
+        },
+        "status": {
+            "bsonType": "string",
+            "title": "会员状态",
+            "enum": [
+                "active",
+                "expired"
+            ]
+        },
+        "expired_at": {
+            "bsonType": "timestamp",
+            "title": "过期时间"
+        },
+        "created_at": {
+            "bsonType": "timestamp",
+            "forceDefaultValue": {
+                "$env": "now"
+            }
+        },
+        "updated_at": {
+            "bsonType": "timestamp",
+            "forceDefaultValue": {
+                "$env": "now"
+            }
+        }
+    }
+}

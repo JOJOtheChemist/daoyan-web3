@@ -1,0 +1,48 @@
+{
+    "bsonType": "object",
+    "required": [
+        "referrer_id",
+        "registrant_id",
+        "activity_id",
+        "created_at"
+    ],
+    "properties": {
+        "_id": {
+            "description": "记录ID"
+        },
+        "referrer_id": {
+            "bsonType": "string",
+            "description": "转发者用户ID"
+        },
+        "registrant_id": {
+            "bsonType": "string",
+            "description": "报名者用户ID"
+        },
+        "activity_id": {
+            "bsonType": "string",
+            "description": "活动ID"
+        },
+        "points_awarded": {
+            "bsonType": "int",
+            "description": "奖励的积分数",
+            "defaultValue": 1
+        },
+        "registration_id": {
+            "bsonType": "string",
+            "description": "关联的报名记录ID"
+        },
+        "created_at": {
+            "bsonType": "timestamp",
+            "description": "创建时间戳",
+            "forceDefaultValue": {
+                "$env": "now"
+            }
+        }
+    },
+    "permission": {
+        "read": "doc.referrer_id == auth.uid || doc.registrant_id == auth.uid",
+        "create": "auth.uid != null",
+        "update": false,
+        "delete": false
+    }
+}

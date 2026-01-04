@@ -1,0 +1,66 @@
+{
+    "bsonType": "object",
+    "required": [
+        "user_id",
+        "order_no",
+        "amount",
+        "status"
+    ],
+    "permission": {
+        "read": "doc.user_id == auth.uid",
+        "create": "doc.user_id == auth.uid",
+        "update": false,
+        "delete": false
+    },
+    "properties": {
+        "_id": {
+            "description": "ID"
+        },
+        "user_id": {
+            "bsonType": "string",
+            "title": "用户ID",
+            "foreignKey": "uni-id-users._id"
+        },
+        "order_no": {
+            "bsonType": "string",
+            "title": "订单号",
+            "description": "自定义业务订单号"
+        },
+        "amount": {
+            "bsonType": "number",
+            "title": "支付金额",
+            "description": "单位通常为分或元，视支付接口而定"
+        },
+        "status": {
+            "bsonType": "int",
+            "title": "订单状态",
+            "description": "0=待支付, 1=已支付, 2=已支付且已完成业务处理, 3=已取消",
+            "enum": [
+                0,
+                1,
+                2,
+                3
+            ]
+        },
+        "payment_method": {
+            "bsonType": "string",
+            "title": "支付方式",
+            "enum": [
+                "wechat"
+            ]
+        },
+        "transaction_id": {
+            "bsonType": "string",
+            "title": "支付平台交易流水号"
+        },
+        "created_at": {
+            "bsonType": "timestamp",
+            "forceDefaultValue": {
+                "$env": "now"
+            }
+        },
+        "paid_at": {
+            "bsonType": "timestamp"
+        }
+    }
+}

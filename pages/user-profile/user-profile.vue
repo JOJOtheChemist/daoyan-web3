@@ -38,6 +38,7 @@
           v-for="(project, index) in projects" 
           :key="index"
           :project="project"
+          :bpStatus="getBpStatus(project.id)"
           @project-click="handleProjectClick"
           @bp-request="handleBpRequest"
           @roadshow-request="handleRoadshow"
@@ -109,6 +110,13 @@ import {
   generateInviteQrCode
 } from '@/utils/profileHelpers.js'
 
+// BP Request Manager
+import { 
+  requestBpAccess,
+  viewBpDocument,
+  checkBpAccessStatus 
+} from '@/composables/useBpRequest.js'
+
 // Constants
 import { DEFAULT_CONTACTS } from '@/constants/profileMockData.js'
 
@@ -142,7 +150,8 @@ export default {
       isFollowed: false,
       contacts: DEFAULT_CONTACTS,
       dockMessage: '留言：希望能聊聊合作...',
-      qrCode: ''
+      qrCode: '',
+      bpStatusMap: {} // 存储每个项目的BP访问状态
     }
   },
   
@@ -190,6 +199,9 @@ export default {
           this.upcomingTickets = activitiesResult.upcomingTickets || []
           this.historyList = activitiesResult.historyList || []
         }
+
+        // 检查项目的BP访问状态
+        await this.checkBpAccessStatus()
         
         console.log('=== fetchProfile SUCCESS ===')
       } catch (error) {
@@ -290,8 +302,31 @@ export default {
       uni.showToast({ title: `查看项目: ${project.name}`, icon: 'none' })
     },
     
-    handleBpRequest(project) {
-      uni.showToast({ title: `申请 BP: ${project.name}`, icon: 'none' })
+    async handleBpRequest(project) {
+      // 检查当前状态
+      const currentStatus = this.getBpStatus(project.id)
+      
+      if (currentStatus === 'approved') {
+        // 已批准，直接查看
+        const result = await viewBpDocument(project.id)
+        return
+      } else if (currentStatus === 'pending') {
+        // 已申请，提示用户
+        uni.showModal({
+          title: '请勿重复申请',
+          content: '您已提交过申请，请耐心等待对方处理。',
+          showCancel: false
+        })
+        return
+      }
+      
+      // 发送新申请
+      const result = await requestBpAccess(project.id, project.name)
+      
+      if (result.success) {
+        // 更新本地状态
+        this.$set(this.bpStatusMap, project.id, { status: 'pending', canView: false })
+      }
     },
     
     handleRoadshow(project) {
@@ -347,7 +382,38 @@ export default {
       } catch (e) {
         console.error('Check viewer QR error:', e)
       }
+    },
+
+  // BP访问请求相关方法
+  async checkBpAccessStatus() {
+    if (!this.projects || this.projects.length === 0) {
+      return
     }
+
+    try {
+      const projectIds = this.projects.map(p => p.id).filter(id => id)
+      if (projectIds.length === 0) {
+        return
+      }
+
+      const userCenter = uniCloud.importObject('user-center')
+      const res = await userCenter.checkBpAccessStatus({ project_ids: projectIds })
+
+      if (res.code === 0 && res.data) {
+        this.bpStatusMap = res.data
+      }
+    } catch (error) {
+      console.error('[user-profile] 检查BP访问状态失败:', error)
+    }
+  },
+
+  getBpStatus(projectId) {
+    const statusInfo = this.bpStatusMap[projectId]
+    if (!statusInfo) {
+      return 'none'
+    }
+    return statusInfo.status || 'none'
+  }
   }
 }
 </script>

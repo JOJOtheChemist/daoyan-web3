@@ -1,0 +1,48 @@
+{
+    "bsonType": "object",
+    "required": [
+        "activity_id",
+        "viewer_id",
+        "view_date",
+        "created_at"
+    ],
+    "properties": {
+        "_id": {
+            "description": "记录ID"
+        },
+        "referrer_id": {
+            "bsonType": "string",
+            "description": "转发者用户ID（如果是通过转发进来的）"
+        },
+        "viewer_id": {
+            "bsonType": "string",
+            "description": "浏览者用户ID"
+        },
+        "activity_id": {
+            "bsonType": "string",
+            "description": "活动ID"
+        },
+        "view_date": {
+            "bsonType": "int",
+            "description": "浏览日期（YYYYMMDD格式，用于索引和防重）"
+        },
+        "created_at": {
+            "bsonType": "timestamp",
+            "description": "创建时间戳",
+            "forceDefaultValue": {
+                "$env": "now"
+            }
+        },
+        "is_share_view": {
+            "bsonType": "bool",
+            "description": "是否通过转发链接浏览",
+            "defaultValue": false
+        }
+    },
+    "permission": {
+        "read": "auth.uid != null",
+        "create": "auth.uid != null",
+        "update": false,
+        "delete": false
+    }
+}
