@@ -20,6 +20,7 @@
       :isMember="isMember" 
       @exchange-click="$emit('exchange-click')" 
       @withdraw-click="$emit('withdraw-click')" 
+      @qr-manage-click="$emit('qr-manage-click')"
     />
   </view>
 </template>

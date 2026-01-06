@@ -5,19 +5,20 @@
       <text class="add-project-btn" @click="$emit('add-project')">继续添加项目</text>
     </view>
     <view class="project-wrapper" v-if="projects.length > 0">
-      <view class="project-list">
-        <ProjectCard 
-          v-for="(project, index) in projects" 
-          :key="index"
-          :project="project"
-          :bpStatus="project.bpStatus || 'none'"
-          @project-click="$emit('project-click', project)"
-          @bp-request="$emit('bp-request', project)"
-          @roadshow-request="$emit('roadshow-request', project)"
-          @business-request="$emit('business-request', project)"
-        />
-      </view>
-
+      <scroll-view class="project-scroll" scroll-y="true">
+        <view class="project-list">
+          <ProjectCard 
+            v-for="(project, index) in localProjects" 
+            :key="index"
+            :project="project"
+            :bpStatus="project.bpStatus || 'none'"
+            @project-click="$emit('project-click', project)"
+            @bp-request="$emit('bp-request', project)"
+            @roadshow-request="$emit('roadshow-request', project)"
+            @business-request="$emit('business-request', project)"
+          />
+        </view>
+      </scroll-view>
     </view>
     <view v-else class="empty-row">
       <text class="empty-tip">暂无主理项目</text>
@@ -78,13 +79,40 @@
     <view style="height: 8rpx;"></view>
 
     <view class="section-title">
+      <text>更多功能</text>
+    </view>
+    
+    <view class="identity-section">
+      <IdentityApplyItem 
+        title="申请成为共建者" 
+        subTitle="加入我们，共创未来"
+        path="/pages/city-partner/index"
+      />
+      <IdentityApplyItem 
+        title="学生身份认证" 
+        subTitle="免票权益"
+        actionText="立即认证 >"
+        action="go-student-apply"
+        @action="$emit('admin-action', $event)"
+      />
+      <IdentityApplyItem 
+        title="嘉宾路演申请" 
+        subTitle="分享观点"
+        action="go-guest-apply"
+        @action="$emit('admin-action', $event)"
+      />
+    </view>
+
+    <view style="height: 20rpx;"></view>
+
+    <view class="section-title">
       <text>管理后台</text>
     </view>
     <view class="more-functions-card" @tap="$emit('admin-action', 'go-admin-home')">
       <view class="more-functions-left">
-        <text class="more-functions-title">更多功能</text>
+        <text class="more-functions-title">管理控制台</text>
       </view>
-      <text class="more-functions-arrow">了解中关村创坛 ></text>
+      <text class="more-functions-arrow">进入 ></text>
     </view>
 
     <view style="height: 40rpx;"></view>
@@ -98,6 +126,7 @@ import HistoryList from '@/components/profile/HistoryList.vue'
 import WishList from '@/components/profile/WishList.vue'
 import LearningCard from '@/components/profile/LearningCard.vue'
 import ProjectCard from '@/components/user-profile/ProjectCard.vue'
+import IdentityApplyItem from '@/components/profile/IdentityApplyItem.vue'
 
 export default {
   name: 'ProfileHomeTab',
@@ -107,25 +136,26 @@ export default {
     HistoryList,
     WishList,
     LearningCard,
-    ProjectCard
+    ProjectCard,
+    IdentityApplyItem
   },
   props: {
     projects: {
       type: Array,
       default: () => []
     },
-    upcomingTickets: {
-      type: Array,
-      default: () => []
-    },
+    // upcomingTickets: {
+    //   type: Array,
+    //   default: () => []
+    // },
     progressData: {
       type: Object,
       default: () => ({})
     },
-    historyList: {
-      type: Array,
-      default: () => []
-    },
+    // historyList: {
+    //   type: Array,
+    //   default: () => []
+    // },
     wishList: {
       type: Array,
       default: () => []
@@ -133,6 +163,129 @@ export default {
     learningData: {
       type: Object,
       default: () => ({})
+    }
+  },
+  data() {
+    return {
+      upcomingTickets: [],
+      historyList: [],
+      localProjects: []
+    }
+  },
+  watch: {
+    projects: {
+      immediate: true,
+      handler(newProjects) {
+        this.localProjects = JSON.parse(JSON.stringify(newProjects))
+        this.checkBpAccessStatus()
+      }
+    }
+  },
+  mounted() {
+    this.refreshData()
+  },
+  methods: {
+    refreshData() {
+      this.loadUserActivities()
+      this.checkBpAccessStatus()
+    },
+    // 加载用户活动历史
+    async loadUserActivities() {
+      try {
+        const userCenter = uniCloud.importObject('user-center')
+        const res = await userCenter.getUserActivities()
+        
+        if (res.code === 0 && res.data) {
+          const { upcomingActivities, pastActivities } = res.data
+          
+          if (upcomingActivities) {
+            this.upcomingTickets = upcomingActivities.map(activity => ({
+              tag: activity.category || 'EVENT',
+              tagBg: this.getCategoryColor(activity.category).bg,
+              tagColor: this.getCategoryColor(activity.category).color,
+              title: activity.title || activity.name,
+              time: this.formatActivityTime(activity.start_time),
+              location: activity.location || '待定',
+              ticketId: activity.ticket_id || '-',
+              activityId: activity._id
+            }))
+          }
+          
+          if (pastActivities) {
+            this.historyList = pastActivities.map(activity => {
+              const date = new Date(activity.start_time)
+              return {
+                day: date.getDate().toString(),
+                month: this.getMonthName(date.getMonth()),
+                tag: activity.category || '活动',
+                title: activity.title || activity.name,
+                location: activity.location || '线上',
+                reviewed: activity.reviewed || false,
+                activityId: activity._id
+              }
+            })
+          }
+        }
+      } catch (error) {
+        console.error('[ProfileHomeTab] 加载用户活动失败:', error)
+      }
+    },
+    // 检查BP访问状态
+    async checkBpAccessStatus() {
+      if (!this.localProjects || this.localProjects.length === 0) return
+
+      try {
+        const projectIds = this.localProjects.map(p => p.id).filter(id => id)
+        if (projectIds.length === 0) return
+
+        const userCenter = uniCloud.importObject('user-center')
+        const res = await userCenter.checkBpAccessStatus({ project_ids: projectIds })
+
+        if (res.code === 0 && res.data) {
+           this.localProjects.forEach(project => {
+             const statusInfo = res.data[project.id]
+             if (statusInfo) {
+               this.$set(project, 'bpStatus', statusInfo.status || 'none')
+             }
+           })
+        }
+      } catch (error) {
+        console.error('[ProfileHomeTab] 检查BP访问状态失败:', error)
+      }
+    },
+    getCategoryColor(category) {
+      const colorMap = {
+        'WORKSHOP': { bg: '#E0C3FC', color: '#6C5DD3' },
+        'CONFERENCE': { bg: '#FEF3C7', color: '#B45309' },
+        'MEETUP': { bg: '#D1FAE5', color: '#059669' },
+        'TECH': { bg: '#DBEAFE', color: '#1E40AF' },
+        'SOCIAL': { bg: '#FCE7F3', color: '#BE185D' }
+      }
+      return colorMap[category] || { bg: '#F3F4F6', color: '#374151' }
+    },
+    formatActivityTime(timestamp) {
+      if (!timestamp) return '待定'
+      const date = new Date(timestamp)
+      const now = new Date()
+      const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000)
+      if (date.toDateString() === tomorrow.toDateString()) {
+        return `明日 ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`
+      }
+      const daysDiff = Math.floor((date - now) / (24 * 60 * 60 * 1000))
+      if (daysDiff >= 0 && daysDiff <= 7) {
+        const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+        return `${weekdays[date.getDay()]} ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`
+      }
+      return `${date.getMonth() + 1}月${date.getDate()}日 ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`
+    },
+    getMonthName(monthIndex) {
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+      return months[monthIndex] || 'Jan'
+    },
+    navigateToCoCreation() {
+      uni.navigateTo({
+        url: '/pages/city-partner/index'
+      })
     }
   }
 }
@@ -214,8 +367,13 @@ export default {
 .project-list {
   display: flex;
   flex-direction: column;
-  gap: 8rpx;
-  margin-bottom: 8rpx;
+  gap: 16rpx;
+  padding: 4rpx;
+}
+
+.project-scroll {
+  max-height: 800rpx;
+  position: relative;
 }
 
 /* 更多功能卡片 */
@@ -242,6 +400,13 @@ export default {
   color: #F1F1F1;
 }
 
+.more-functions-subtitle {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.4);
+  margin-top: 4rpx;
+  display: block;
+}
+
 .more-functions-arrow {
   font-size: 24rpx;
   color: rgba(255, 255, 255, 0.4);
@@ -257,5 +422,11 @@ export default {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+.identity-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12rpx;
 }
 </style>

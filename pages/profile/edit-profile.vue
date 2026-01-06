@@ -65,6 +65,10 @@
               <text>+ 添加链接</text>
           </view>
       </view>
+
+      <!-- 用户身份申请 -->
+      <!-- 用户身份申请 (Moved to More Applications) -->
+      <!-- <StudentApplyCard /> -->
     </view>
 
     <!-- Tag Selector Modal -->
@@ -121,7 +125,12 @@
 </template>
 
 <script>
+  // import StudentApplyCard from '@/components/profile/StudentApplyCard.vue'
+
   export default {
+    components: {
+      // StudentApplyCard
+    },
     data() {
       return {
         userInfo: {

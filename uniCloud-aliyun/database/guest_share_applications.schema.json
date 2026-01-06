@@ -1,0 +1,71 @@
+{
+    "bsonType": "object",
+    "required": [
+        "user_id",
+        "contact_name",
+        "contact_info",
+        "topic",
+        "description"
+    ],
+    "permission": {
+        "read": true,
+        "create": "auth.uid != null",
+        "update": "'admin' in auth.role",
+        "delete": "'admin' in auth.role"
+    },
+    "properties": {
+        "_id": {
+            "description": "存储文档 ID"
+        },
+        "user_id": {
+            "bsonType": "string",
+            "foreignKey": "uni-id-users._id",
+            "description": "用户ID"
+        },
+        "contact_name": {
+            "bsonType": "string",
+            "description": "联系人姓名"
+        },
+        "contact_info": {
+            "bsonType": "string",
+            "description": "联系方式"
+        },
+        "topic": {
+            "bsonType": "string",
+            "description": "分享主题"
+        },
+        "description": {
+            "bsonType": "string",
+            "description": "内容简介"
+        },
+        "images": {
+            "bsonType": "array",
+            "description": "辅助图片/材料",
+            "items": {
+                "bsonType": "string"
+            }
+        },
+        "status": {
+            "bsonType": "int",
+            "enum": [
+                0,
+                1,
+                2
+            ],
+            "description": "0:待审核, 1:已通过, 2:已驳回",
+            "defaultValue": 0
+        },
+        "created_at": {
+            "bsonType": "timestamp",
+            "description": "提交时间"
+        },
+        "audit_date": {
+            "bsonType": "timestamp",
+            "description": "审核时间"
+        },
+        "audit_remark": {
+            "bsonType": "string",
+            "description": "审核备注"
+        }
+    }
+}

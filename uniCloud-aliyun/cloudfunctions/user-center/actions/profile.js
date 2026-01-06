@@ -159,9 +159,9 @@ module.exports = {
 
             if (membershipRes.data.length > 0) {
                 const membership = membershipRes.data[0]
-                const isExpired = membership.expired_at && membership.expired_at < Date.now()
+                const isExpired = !membership.expired_at || membership.expired_at < Date.now()
                 user.membership = {
-                    is_member: !isExpired,
+                    is_member: membership.status === 'active' && !isExpired,
                     status: isExpired ? 'expired' : 'active',
                     expired_at: membership.expired_at
                 }
@@ -174,6 +174,16 @@ module.exports = {
         } catch (me) {
             console.error('[user-center] 获取会员状态失败', me)
             user.membership = { is_member: false, status: 'error' }
+        }
+
+        // [Self-Repair] 确保 uni-id-users 的 type 与 memberships 表同步
+        const currentTypes = user.type || []
+        if (Array.isArray(currentTypes) && currentTypes.includes('vip') && !user.membership.is_member) {
+            console.log(`[user-center] Self-repair: Removing stale 'vip' role for ${auth.uid}`);
+            user.type = currentTypes.filter(t => t !== 'vip');
+            await db.collection('uni-id-users').doc(auth.uid).update({
+                type: user.type
+            });
         }
 
         return {
@@ -450,6 +460,7 @@ module.exports = {
                 }
             }
 
+
             // 获取所有关联的活动详情
             const activityIds = registrationsRes.data.map(r => r.activity_id)
 
@@ -556,6 +567,87 @@ module.exports = {
                 message: '获取活动失败',
                 error: error.message
             }
+        }
+    },
+
+    /**
+     * 获取用户公开信息 (用于展示邀请人等)
+     */
+    async getPublicUserInfo(ctx, { userId }) {
+        if (!userId) return { code: -1, message: '缺少用户ID' }
+
+        const db = uniCloud.database()
+        try {
+            const userIdVal = userId
+            const userRes = await db.collection('uni-id-users')
+                .doc(userIdVal)
+                .field({ nickname: 1, avatar: 1, type: 1 })
+                .get()
+
+            if (userRes.data.length === 0) {
+                return { code: 404, message: '用户不存在' }
+            }
+
+            const userData = userRes.data[0]
+
+            // [MODIFIED] Check exclusively for city partner status via city_partners table
+            // Based on user feedback, the type field in uni-id-users might be stale or not reflect expiry
+            const partnerRes = await db.collection('city_partners')
+                .where({
+                    user_id: userIdVal,
+                    status: 'active'
+                })
+                .get()
+
+            const isCityPartner = partnerRes.data.length > 0
+
+            return {
+                code: 0,
+                data: {
+                    ...userData,
+                    is_city_partner: isCityPartner
+                }
+            }
+        } catch (e) {
+            console.error('[user-center] getPublicUserInfo error:', e)
+            return { code: -1, message: '系统繁忙' }
+        }
+    },
+
+    /**
+     * 获取提现收款码
+     */
+    async getPaymentQrcode(ctx) {
+        const auth = authenticate(ctx)
+        if (!auth) return { code: 401, message: '未登录' }
+
+        const db = uniCloud.database()
+        const userRes = await db.collection('uni-id-users').doc(auth.uid).field({ payment_qrcode: 1 }).get()
+
+        return {
+            code: 0,
+            data: {
+                payment_qrcode: userRes.data[0]?.payment_qrcode || ''
+            }
+        }
+    },
+
+    /**
+     * 更新提现收款码
+     */
+    async updatePaymentQrcode(ctx, { url }) {
+        const auth = authenticate(ctx)
+        if (!auth) return { code: 401, message: '未登录' }
+        if (!url) return { code: -1, message: 'URL不能为空' }
+
+        const db = uniCloud.database()
+        await db.collection('uni-id-users').doc(auth.uid).update({
+            payment_qrcode: url
+        })
+
+        return {
+            code: 0,
+            message: '保存成功'
         }
     }
 }

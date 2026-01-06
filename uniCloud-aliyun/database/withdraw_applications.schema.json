@@ -1,0 +1,57 @@
+{
+    "bsonType": "object",
+    "required": [
+        "user_id",
+        "amount",
+        "payment_qrcode",
+        "status"
+    ],
+    "permission": {
+        "read": "auth.uid == doc.user_id || 'admin' in auth.role",
+        "create": "auth.uid != null",
+        "update": "'admin' in auth.role",
+        "delete": false
+    },
+    "properties": {
+        "_id": {
+            "description": "存储文档 ID"
+        },
+        "user_id": {
+            "bsonType": "string",
+            "description": "用户ID",
+            "foreignKey": "uni-id-users._id"
+        },
+        "amount": {
+            "bsonType": "int",
+            "description": "提现金额 (分)"
+        },
+        "payment_qrcode": {
+            "bsonType": "string",
+            "description": "提现收款码URL"
+        },
+        "status": {
+            "bsonType": "int",
+            "description": "状态: 0=待审核, 1=已完成, 2=已驳回",
+            "defaultValue": 0
+        },
+        "request_date": {
+            "bsonType": "timestamp",
+            "description": "申请时间",
+            "forceDefaultValue": {
+                "$env": "now"
+            }
+        },
+        "audit_date": {
+            "bsonType": "timestamp",
+            "description": "审核时间"
+        },
+        "audit_remark": {
+            "bsonType": "string",
+            "description": "审核备注/驳回原因"
+        },
+        "current_balance": {
+            "bsonType": "int",
+            "description": "申请时可用余额 (分)"
+        }
+    }
+}

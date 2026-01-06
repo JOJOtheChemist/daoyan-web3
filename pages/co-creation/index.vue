@@ -22,8 +22,43 @@
 					<view class="intro-title">携手JOJO，共创未来</view>
 					<view class="intro-desc">超级个体 & 垂类AI智能体全栈开发者<br/>如果您有好的想法、资源或技术需求，欢迎共创！</view>
 				</view>
+
+                <!-- Loading State -->
+                <view v-if="loading" class="status-card loading">
+                    <text>加载状态中...</text>
+                </view>
+
+                <!-- Status Views (When NOT showing form) -->
+                <view v-else-if="!showForm" class="status-container">
+                    <!-- Approved -->
+                    <view v-if="statusInfo.isCoBuilder" class="status-card approved">
+                        <view class="status-icon">🎉</view>
+                        <view class="status-title">已成为共建者</view>
+                        <view class="status-desc">恭喜！您已通过审核，正式成为共建者。</view>
+                        <view class="status-time" v-if="statusInfo.application">申请通过时间：{{ new Date(statusInfo.application.audit_date).toLocaleDateString() }}</view>
+                    </view>
+
+                    <!-- Pending -->
+                    <view v-else-if="statusInfo.application && statusInfo.application.status === 0" class="status-card pending">
+                        <view class="status-icon">⏳</view>
+                        <view class="status-title">审核中</view>
+                        <view class="status-desc">您的申请正在审核中，请耐心等待。</view>
+                        <view class="status-time">提交时间：{{ new Date(statusInfo.application.created_at).toLocaleString() }}</view>
+                    </view>
+
+                    <!-- Rejected -->
+                    <view v-else-if="statusInfo.application && statusInfo.application.status === 2" class="status-card rejected">
+                         <view class="status-icon">❌</view>
+                         <view class="status-title">申请未通过</view>
+                         <view class="status-desc">很遗憾，您的申请未通过审核。</view>
+                         <view class="reject-reason" v-if="statusInfo.application.audit_remark">原因：{{ statusInfo.application.audit_remark }}</view>
+                         
+                         <button class="reapply-btn" @click="handleReApply">修改并重新申请</button>
+                    </view>
+                </view>
 				
-				<view class="form-section">
+                <!-- Application Form -->
+				<view v-if="!loading && showForm" class="form-section">
 					<!-- 基本信息 -->
 					<view class="form-group">
 						<view class="form-label">您的姓名 <text class="required">*</text></view>
@@ -132,14 +167,15 @@
 							</view>
 						</picker>
 					</view>
-				</view>
-				
-				<!-- 提交按钮 -->
-				<view class="submit-section">
-					<button class="submit-btn" :disabled="!isFormValid" @click="handleSubmit">
-						<text class="submit-text">确认提交共创申请</text>
-					</button>
-					<view class="tips">提交后，JOJO 将结合您的 AI 描述文档进行初步技术评估</view>
+
+                    <!-- 提交按钮 - Only inside form now -->
+                    <view class="submit-section">
+                        <button class="submit-btn" :disabled="!isFormValid" @click="handleSubmit">
+                            <text class="submit-text">确认提交共创申请</text>
+                        </button>
+                        <view class="tips">提交后，JOJO 将结合您的 AI 描述文档进行初步技术评估</view>
+                    </view>
+
 				</view>
 			</view>
 		</scroll-view>
@@ -150,6 +186,14 @@
 	export default {
 		data() {
 			return {
+				loading: true,
+				statusInfo: {
+					application: null,
+					isCoBuilder: false
+				},
+				showForm: false, // Controls whether to show the form (for new or re-apply)
+				
+				// Form Data
 				formData: {
 					name: '',
 					contact: '',
@@ -169,9 +213,81 @@
 					   this.formData.ideaRaw.trim() !== ''
 			}
 		},
+		onShow() {
+			this.loadStatus()
+		},
 		methods: {
 			goBack() {
 				uni.navigateBack()
+			},
+			async loadStatus() {
+				this.loading = true
+				try {
+					const coCreation = uniCloud.importObject('co-creation')
+                    const userCenter = uniCloud.importObject('user-center')
+                    
+                    const [res, profileRes] = await Promise.all([
+                        coCreation.getCoCreationStatus(),
+                        userCenter.getMyProfile()
+                    ])
+
+					if (res.code === 0) {
+						this.statusInfo = res.data
+						
+						// Decide whether to show form initially
+						if (!this.statusInfo.isCoBuilder && 
+							(!this.statusInfo.application || this.statusInfo.application.status === 2)) {
+							// If rejected, create/edit mode
+                            // So only show form if NO application at all.
+                            if (!this.statusInfo.application) {
+                                this.showForm = true
+                            } else {
+                                this.showForm = false
+                            }
+						} else {
+							this.showForm = false
+						}
+                        
+                        // If rejected, pre-fill form data from previous application so they can edit
+                        if (this.statusInfo.application && this.statusInfo.application.status === 2) {
+                            const app = this.statusInfo.application
+                            this.formData = {
+                                name: app.contact_name || '',
+                                contact: app.contact_info || '',
+                                ideaRaw: app.description_raw || '',
+                                ideaAi: app.description_ai || '',
+                                resources: app.resources || '',
+                                timeRange: app.time_range || '',
+                                images: app.images || []
+                            }
+                        }
+					}
+                    
+                    // Auto-fill contact if empty (from Profile)
+                    if (profileRes.code === 0 && !this.formData.contact) {
+                        const user = profileRes.data
+                        if (user.social_links) {
+                            const wechat = user.social_links.find(l => l.type === 'wechat')
+                            if (wechat) this.formData.contact = wechat.value
+                        }
+                        // Fallback to mobile if no wechat? 
+                        if (!this.formData.contact && user.mobile) {
+                            this.formData.contact = user.mobile
+                        }
+                        // Auto-fill name if empty
+                         if (!this.formData.name && user.nickname) {
+                            this.formData.name = user.nickname
+                        }
+                    }
+
+				} catch (e) {
+					console.error('加载状态失败', e)
+					// Fallback to form if error (e.g. not logged in handled by page?)
+                    // If not logged in, they probably can't submit anyway, but let's show form.
+                    this.showForm = true
+				} finally {
+					this.loading = false
+				}
 			},
 			onTimeChange(e) {
 				this.formData.timeRange = this.timeRanges[e.detail.value]
@@ -182,8 +298,26 @@
 				uni.chooseImage({
 					count: 6 - this.formData.images.length,
 					sizeType: ['compressed'],
-					success: (res) => {
-						this.formData.images = [...this.formData.images, ...res.tempFilePaths];
+					success: async (res) => {
+                        uni.showLoading({ title: '上传中...' })
+                        try {
+                            // Upload images to cloud storage
+                            const uploadPromises = res.tempFilePaths.map(async (path) => {
+                                const result = await uniCloud.uploadFile({
+                                    filePath: path,
+                                    cloudPath: `co-creation/${Date.now()}-${Math.floor(Math.random()*1000)}.jpg`
+                                })
+                                return result.fileID
+                            })
+                            
+                            const fileIDs = await Promise.all(uploadPromises)
+                            this.formData.images = [...this.formData.images, ...fileIDs];
+                        } catch(e) {
+                            console.error('上传失败', e)
+                            uni.showToast({ title: '图片上传失败', icon: 'none' })
+                        } finally {
+                            uni.hideLoading()
+                        }
 					}
 				});
 			},
@@ -196,6 +330,11 @@
 					current: index
 				});
 			},
+            
+            handleReApply() {
+                this.showForm = true
+                // Data is already pre-filled in loadStatus
+            },
 
 			handleSubmit() {
 				if (!this.isFormValid) return;
@@ -215,14 +354,9 @@
 				}).then(res => {
 					uni.hideLoading();
 					if (res.code === 0) {
-						uni.showModal({
-							title: '申请已立项',
-							content: 'JOJO 已收到您的申请及文档，我们将尽快答复。',
-							showCancel: false,
-							success: () => {
-								uni.navigateBack();
-							}
-						});
+						uni.showToast({ title: '提交成功', icon: 'success' })
+                        // Reload status to show Pending view
+                        this.loadStatus()
 					} else {
 						uni.showModal({
 							title: '提交失败',
@@ -424,4 +558,72 @@
 	.submit-btn[disabled] { opacity: 0.3; box-shadow: none; }
 	.submit-text { font-size: 34rpx; font-weight: 800; color: #000; }
 	.tips { text-align: center; font-size: 24rpx; color: rgba(255, 255, 255, 0.3); margin-top: 32rpx; }
+
+    /* Status Cards */
+    .status-container {
+        margin-top: 40rpx;
+    }
+    
+    .status-card {
+        padding: 40rpx;
+        border-radius: 32rpx;
+        text-align: center;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1rpx solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .status-card.approved {
+        background: rgba(204, 255, 0, 0.1);
+        border-color: rgba(204, 255, 0, 0.3);
+    }
+    
+    .status-card.rejected {
+        background: rgba(255, 77, 79, 0.1);
+        border-color: rgba(255, 77, 79, 0.3);
+    }
+
+    .status-icon {
+        font-size: 80rpx;
+        margin-bottom: 20rpx;
+    }
+    
+    .status-title {
+        font-size: 36rpx;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 16rpx;
+    }
+    
+    .status-desc {
+        font-size: 28rpx;
+        color: rgba(255, 255, 255, 0.6);
+        line-height: 1.6;
+        margin-bottom: 20rpx;
+    }
+    
+    .status-time {
+        font-size: 24rpx;
+        color: rgba(255, 255, 255, 0.4);
+    }
+    
+    .reject-reason {
+        margin-top: 20rpx;
+        padding: 20rpx;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 12rpx;
+        color: #FF4D4F;
+        font-size: 26rpx;
+    }
+    
+    .reapply-btn {
+        margin-top: 40rpx;
+        background: #CCFF00;
+        color: #000;
+        font-weight: 700;
+        border-radius: 40rpx;
+        font-size: 28rpx;
+        padding: 0 40rpx;
+        height: 80rpx;
+        line-height: 80rpx;
+    }
 </style>

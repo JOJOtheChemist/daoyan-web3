@@ -1,0 +1,2 @@
+// 检查提现申请数据
+withdraw_applications.get()

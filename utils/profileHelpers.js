@@ -59,6 +59,7 @@ export function mapProjects(projects) {
     return projects.map(p => ({
         id: p._id,
         name: p.name,
+        logo: p.logo_image,
         role: '创始人',
         description: p.description,
         iconBg: p.iconBg || '#' + Math.floor(Math.random() * 16777215).toString(16)
@@ -426,3 +427,32 @@ export async function loadMembershipStatus() {
     }
 }
 
+
+/**
+ * 映射社交链接到联系方式
+ * @param {Array} socialLinks - 社交链接数组
+ * @returns {Array} 映射后的联系方式数组
+ */
+export function mapSocialLinks(socialLinks) {
+    if (!socialLinks || socialLinks.length === 0) return []
+
+    return socialLinks.map(link => {
+        let label = link.value
+        let icon = '🔗'
+        if (link.type === 'github') { label = 'GitHub'; icon = '' }
+        if (link.type === 'twitter') { label = 'Twitter'; icon = '' }
+        if (link.type === 'linkedin') { label = 'LinkedIn'; icon = '' }
+        if (link.type === 'wechat') { label = '微信'; icon = '' }
+        if (link.type === 'website') { label = '个人站'; icon = '🌐' }
+        if (link.type === 'xiaohongshu') { label = '小红书'; icon = '📕' }
+        if (link.type === 'douyin') { label = '抖音'; icon = '🎵' }
+        if (link.type === 'jike') { label = '即刻'; icon = '🟡' }
+
+        return {
+            type: link.type,
+            label: label,
+            value: link.value,
+            icon: icon
+        }
+    })
+}

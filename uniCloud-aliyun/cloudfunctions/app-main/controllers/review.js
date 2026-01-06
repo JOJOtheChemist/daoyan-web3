@@ -300,53 +300,117 @@ module.exports = {
         try {
             const offset = (page - 1) * page_size
 
-            // 查询用户的评价
-            const result = await db.collection('activity_reviews')
-                .where({
-                    user_id: uid,
-                    status: 'published'
-                })
-                .field({
-                    _id: true,
-                    activity_id: true,
-                    rating: true,
-                    review_text: true,
-                    tags: true,
-                    images: true,
-                    helpful_count: true,
-                    created_at: true
-                })
-                .orderBy('created_at', 'desc')
-                .skip(offset)
-                .limit(page_size)
-                .get()
-
-            // 获取活动信息
-            const reviews = await Promise.all(result.data.map(async (review) => {
-                // 获取活动信息
-                const activityInfo = await db.collection('activities')
-                    .doc(review.activity_id)
-                    .field({
-                        title: true,
-                        name: true,
-                        cover_image: true,
-                        poster_url: true
+            // 1. 并发查询两种评价
+            const [activityRes, productRes] = await Promise.all([
+                db.collection('activity_reviews')
+                    .where({
+                        user_id: uid,
+                        status: 'published'
                     })
+                    .field({
+                        _id: true,
+                        activity_id: true,
+                        rating: true,
+                        review_text: true,
+                        tags: true,
+                        images: true,
+                        helpful_count: true,
+                        created_at: true
+                    })
+                    .orderBy('created_at', 'desc')
+                    .limit(page * page_size) // 简单合并分页策略
+                    .get(),
+                db.collection('product_reviews')
+                    .where({
+                        user_id: uid,
+                        status: 'published'
+                    })
+                    .field({
+                        _id: true,
+                        product_id: true,
+                        rating: true,
+                        review_text: true,
+                        tags: true,
+                        images: true,
+                        helpful_count: true,
+                        created_at: true
+                    })
+                    .orderBy('created_at', 'desc')
+                    .limit(page * page_size)
                     .get()
+            ])
 
-                const activity = activityInfo.data.length > 0 ? activityInfo.data[0] : null
+            // 2. 标记类型并合并
+            let allRawReviews = [
+                ...activityRes.data.map(r => ({ ...r, type: 'activity' })),
+                ...productRes.data.map(r => ({ ...r, type: 'product' }))
+            ]
 
-                return {
-                    review_id: review._id,
-                    activity_id: review.activity_id,
-                    activity_name: activity ? (activity.title || activity.name || '未知活动') : '未知活动',
-                    activity_icon: activity ? (activity.cover_image || activity.poster_url || '') : '',
-                    rating: review.rating,
-                    review_text: review.review_text || '',
-                    tags: review.tags || [],
-                    images: review.images || [],
-                    helpful_count: review.helpful_count || 0,
-                    created_at: review.created_at
+            // 3. 排序并截取当前页所需数据 (简单实现)
+            // 注意：这种合并方式在大数据量下会有性能问题，但对于个人评价列表通常足够
+            allRawReviews.sort((a, b) => {
+                const dateA = new Date(a.created_at).getTime()
+                const dateB = new Date(b.created_at).getTime()
+                return dateB - dateA
+            })
+
+            const total = allRawReviews.length // 这里只是当前抓取的总量，不是数据库真实总量，但在简单实现中可行
+            const pagedReviews = allRawReviews.slice(offset, offset + page_size)
+
+            // 4. 并发获取关联信息 (活动或产品)
+            const reviews = await Promise.all(pagedReviews.map(async (review) => {
+                if (review.type === 'activity') {
+                    // 获取活动信息
+                    const activityInfo = await db.collection('activities')
+                        .doc(review.activity_id)
+                        .field({
+                            title: true,
+                            name: true,
+                            cover_image: true,
+                            poster_url: true
+                        })
+                        .get()
+
+                    const activity = activityInfo.data.length > 0 ? activityInfo.data[0] : null
+
+                    return {
+                        type: 'activity',
+                        review_id: review._id,
+                        activity_id: review.activity_id,
+                        target_name: activity ? (activity.title || activity.name || '未知活动') : '未知活动',
+                        target_icon: activity ? (activity.cover_image || activity.poster_url || '') : '',
+                        rating: review.rating,
+                        review_text: review.review_text || '',
+                        tags: review.tags || [],
+                        images: review.images || [],
+                        helpful_count: review.helpful_count || 0,
+                        created_at: review.created_at
+                    }
+                } else {
+                    // 获取产品信息
+                    const productInfo = await db.collection('products')
+                        .doc(review.product_id)
+                        .field({
+                            name: true,
+                            cover_image: true
+                        })
+                        .get()
+
+                    const product = productInfo.data.length > 0 ? productInfo.data[0] : null
+
+                    return {
+                        type: 'product',
+                        review_id: review._id,
+                        product_id: review.product_id,
+                        target_name: product ? (product.name || '未知产品') : '未知产品',
+                        target_icon: product ? (product.cover_image || '') : '',
+                        rating: review.rating,
+                        review_text: review.review_text || '',
+                        tags: review.tags || [],
+                        images: review.images || [],
+                        helpful_count: review.helpful_count || 0,
+                        created_at: review.created_at
+                    }
                 }
             }))
 
@@ -354,7 +418,7 @@ module.exports = {
                 code: 0,
                 data: {
                     reviews,
-                    total: result.data.length,
+                    total: total,
                     page,
                     page_size
                 }

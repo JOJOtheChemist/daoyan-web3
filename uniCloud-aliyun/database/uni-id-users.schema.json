@@ -113,6 +113,14 @@
             "defaultValue": [
                 "user"
             ]
+        },
+        "student_expiry_date": {
+            "bsonType": "timestamp",
+            "description": "学生认证过期时间"
+        },
+        "payment_qrcode": {
+            "bsonType": "string",
+            "description": "提现收款码URL"
         }
     }
 }

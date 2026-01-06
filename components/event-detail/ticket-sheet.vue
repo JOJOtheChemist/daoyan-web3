@@ -6,6 +6,11 @@
 			<text class="sheet-title">选择门票 - {{ activity.title }}</text>
 
 			<view class="ticket-list-scroll">
+				<!-- [NEW] Referrer Info Display -->
+				<view v-if="referrerInfo" class="referrer-tag">
+					<text class="rt-text">来自 {{ referrerInfo.nickname || '神秘好友' }}{{ referrerInfo.is_city_partner ? '(共建者)' : '' }} 的邀请</text>
+				</view>
+
 				<!-- Dynamic Ticket Types (using computed availableTickets) -->
 				<view v-for="(ticket, index) in availableTickets" :key="index" class="ticket-item" :class="{ active: selectedTicketName === ticket.name, recommend: ticket.name.includes('VIP') }" @tap="selectTicket(ticket)">
 					<view class="rec-badge" v-if="ticket.name.includes('VIP')">推荐</view>
@@ -57,7 +62,8 @@ export default {
 			selectedTicketName: '',
 			selectedTicket: null,
 			paying: false,
-			userInfo: null
+			userInfo: null,
+			referrerInfo: null // [NEW] 邀请人信息
 		};
 	},
 	computed: {
@@ -111,7 +117,7 @@ export default {
 			}
 			// Special handling for VIP ticket display price
 			if (this.selectedTicket.name === 'VIP年票') {
-				const isVip = this.userInfo && (this.userInfo.guest_id || (this.userInfo.role && this.userInfo.role.includes('vip')));
+				const isVip = this.userInfo?.membership?.is_member;
 				return isVip ? '¥0' : '¥0.1';
 			}
 			return this.selectedTicket.price > 0 ? '¥' + this.selectedTicket.price : '免费';
@@ -121,6 +127,10 @@ export default {
 		visible(newVal) {
 			if (newVal) {
 				this.loadUserInfo();
+				// [NEW] 如果有邀请人，加载其信息
+				if (this.referrerId) {
+					this.fetchReferrerInfo();
+				}
 				// Default selection
 				if (this.availableTickets && this.availableTickets.length > 0) {
 					this.selectTicket(this.availableTickets[0]);
@@ -140,6 +150,18 @@ export default {
 				console.error('Load user info error:', e);
 			}
 		},
+		async fetchReferrerInfo() {
+			if (!this.referrerId) return;
+			try {
+				const userCenter = uniCloud.importObject('user-center');
+				const res = await userCenter.getPublicUserInfo({ userId: this.referrerId });
+				if (res.code === 0) {
+					this.referrerInfo = res.data;
+				}
+			} catch (e) {
+				console.error('Fetch referrer info error:', e);
+			}
+		},
 		close() {
 			this.$emit('close');
 		},
@@ -157,7 +179,7 @@ export default {
 		getDisplayPrice(ticket) {
 			if (ticket.currency === 'POINTS') return ticket.price + '积分';
 			if (ticket.name === 'VIP年票') {
-				const isVip = this.userInfo && (this.userInfo.guest_id || (this.userInfo.role && this.userInfo.role.includes('vip')));
+				const isVip = this.userInfo?.membership?.is_member;
 				return isVip ? '¥0' : '¥0.1';
 			}
 			return ticket.price > 0 ? '¥' + ticket.price : '免费';
@@ -167,6 +189,33 @@ export default {
 			if (!this.selectedTicket) {
 				uni.showToast({ title: '请选择门票', icon: 'none' });
 				return;
+			}
+
+			// [NEW] 如果是 VIP 年票且用户不是 VIP，跳转到开通页面
+			if (this.selectedTicketName === 'VIP年票') {
+				const isVip = this.userInfo?.membership?.is_member;
+				if (!isVip) {
+					uni.showModal({
+						title: '会员权益',
+						content: '该门票仅限会员免费领取，是否前往开通会员？',
+						confirmText: '去开通',
+						success: (res) => {
+							if (res.confirm) {
+								let url = '/pages/profile/membership-pay';
+								const redirectPath = encodeURIComponent(`/pages/activity-detail/activity-detail?id=${this.activity._id}`);
+								url += `?redirect=${redirectPath}`;
+								if (this.referrerId) {
+									url += `&referrer=${this.referrerId}`;
+								}
+								uni.navigateTo({
+									url: url
+								});
+								this.close();
+							}
+						}
+					});
+					return;
+				}
 			}
 
 			this.paying = true;
@@ -349,6 +398,20 @@ export default {
 .ticket-list-scroll {
 	/* Removed max-height restriction to show all options as requested */
 	margin-bottom: 40rpx;
+}
+
+/* [NEW] Referrer Tag Styles */
+.referrer-tag {
+	margin-bottom: 24rpx;
+	padding: 8rpx 0;
+	display: flex;
+	align-items: center;
+}
+
+.rt-text {
+	font-size: 24rpx;
+	color: rgba(255, 255, 255, 0.4);
+	letter-spacing: 1rpx;
 }
 
 .ticket-item {

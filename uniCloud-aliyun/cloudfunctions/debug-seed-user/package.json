@@ -1,0 +1,7 @@
+{
+    "name": "debug-seed-user",
+    "dependencies": {},
+    "extensions": {
+        "uni-cloud-jql": {}
+    }
+}

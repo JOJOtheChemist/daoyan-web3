@@ -2,12 +2,11 @@
     "bsonType": "object",
     "required": [
         "user_id",
-        "type",
         "amount"
     ],
     "permission": {
-        "read": "auth.uid == doc.user_id",
-        "create": false,
+        "read": "auth.uid == doc.user_id || 'admin' in auth.role",
+        "create": "auth.uid != null",
         "update": false,
         "delete": false
     },
@@ -42,7 +41,7 @@
         },
         "related_id": {
             "bsonType": "string",
-            "description": "关联订单/活动ID"
+            "description": "关联订单/活动/提现ID"
         },
         "created_at": {
             "bsonType": "timestamp",

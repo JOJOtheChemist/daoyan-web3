@@ -33,6 +33,18 @@ export default {
 	onLoad() {
 
 	},
+	onShareAppMessage() {
+		return {
+			title: '中关村创坛 - 科技与创新的未来',
+			path: '/pages/index/index?inviter_id=' + uni.getStorageSync('user_id')
+		}
+	},
+	onShareTimeline() {
+		return {
+			title: '中关村创坛 - 科技与创新的未来',
+			query: 'inviter_id=' + uni.getStorageSync('user_id')
+		}
+	},
 	onReachBottom() {
 		if (this.$refs.planetFlow && this.$refs.planetFlow.onReachBottomTrigger) {
 			this.$refs.planetFlow.onReachBottomTrigger()

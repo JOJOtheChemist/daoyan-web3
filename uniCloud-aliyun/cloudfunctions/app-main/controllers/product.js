@@ -116,13 +116,28 @@ module.exports = {
     /**
      * 获取AI装备列表
      */
-    async getProducts() {
+    async getProducts(params = {}) {
         const db = uniCloud.database()
+        const { onlyWithBP } = params
+        const _ = db.command
+
+        let query = _.or([
+            { status: 1 },
+            { status: 0 }, // Include pending products as requested
+            { status: _.exists(false) } // Fallback for legacy data without status field
+        ])
+
+        if (onlyWithBP) {
+            query = _.and([
+                query,
+                { bp_file_url: _.exists(true) },
+                { bp_file_url: _.neq('') },
+                { bp_file_url: _.neq(null) }
+            ])
+        }
 
         const result = await db.collection('products')
-            .where({
-                status: 1
-            })
+            .where(query)
             .orderBy('order', 'desc')
             .orderBy('created_at', 'desc')
             .get()
@@ -316,6 +331,7 @@ module.exports = {
                         { label: "平台评分", value: "4.9", highlight: true },
                         { label: "企业采纳率", value: "92%", highlight: false }
                     ],
+                    status: 1,
                     founders: founderIds, // 直接使用刚才确保存在的ID
                     created_at: Date.now()
                 },
@@ -339,6 +355,7 @@ module.exports = {
                         { label: "创作者数", value: "16M", highlight: false },
                         { label: "艺术评分", value: "4.8", highlight: true }
                     ],
+                    status: 1,
                     founders: founderIds,
                     created_at: Date.now()
                 },
@@ -351,6 +368,7 @@ module.exports = {
                     rating: "4.7⭐",
                     is_highlight: false,
                     order: 90,
+                    status: 1,
                     created_at: Date.now()
                 },
                 {
@@ -362,6 +380,7 @@ module.exports = {
                     rating: "4.9⭐",
                     is_highlight: false,
                     order: 85,
+                    status: 1,
                     created_at: Date.now()
                 },
                 {
@@ -373,6 +392,7 @@ module.exports = {
                     rating: "New",
                     is_highlight: true,
                     order: 80,
+                    status: 1,
                     created_at: Date.now()
                 }
             ]

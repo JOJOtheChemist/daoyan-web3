@@ -51,7 +51,7 @@ module.exports = {
     /**
      * 创建会员订单
      */
-    async createMembershipOrder(ctx, { amount = 0.1 }) {
+    async createMembershipOrder(ctx, { amount = 0.1, referrerId = '' }) {
         const auth = authenticate(ctx)
         if (!auth) return { code: 401, message: '未登录' }
 
@@ -87,6 +87,7 @@ module.exports = {
             amount: amount,
             status: 0,
             payment_method: 'wechat',
+            referrer_id: referrerId, // [NEW] 保存邀请人ID
             created_at: Date.now()
         }
 
@@ -184,7 +185,7 @@ module.exports = {
         })
 
         // 3. 更新或创建会员记录
-        // 策略：如果是终身会员，expired_at 可以设为很远的时间，或者不设
+        // 策略：设置为 1 年后过期
         // 这里默认设为 1 年后
         const expireDate = Date.now() + 365 * 24 * 60 * 60 * 1000
 
@@ -227,6 +228,80 @@ module.exports = {
         await db.collection('membership_orders').doc(orderId).update({
             status: 2
         })
+
+        // [NEW] 处理分红发放逻辑
+        if (order.referrer_id) {
+            try {
+                // [MODIFIED] 只有共建者才发放 10 元奖励
+                // 策略：从 city_partners 表中查询状态为 active 的记录，这是最准确的身份判断
+                const partnerRes = await db.collection('city_partners').where({
+                    user_id: order.referrer_id,
+                    status: 'active'
+                }).get();
+
+                const isCoBuilder = partnerRes.data.length > 0;
+
+                if (!isCoBuilder) {
+                    const referrerRes = await db.collection('uni-id-users').doc(order.referrer_id).field({ nickname: 1 }).get();
+                    const referrer = referrerRes.data[0];
+                    console.log(`[membership] Skipping reward: Referrer ${order.referrer_id} (${referrer ? referrer.nickname : 'unknown'}) is not an active co_builder in city_partners table`);
+                } else {
+                    const commissionAmount = 10; // 固定分红 10 元
+
+                    // 4.1 记录分红流水 (业务账)
+                    await db.collection('commission_logs').add({
+                        user_id: order.referrer_id,
+                        from_user_id: order.user_id,
+                        amount: commissionAmount,
+                        type: 'membership',
+                        order_id: orderId,
+                        status: 1,
+                        created_at: Date.now()
+                    });
+
+                    // 4.2 更新钱包 (财务账)
+                    let walletRes = await db.collection('user_wallets').where({ user_id: order.referrer_id }).get();
+                    let currentBalance = 0;
+
+                    if (walletRes.data.length === 0) {
+                        // 初始化钱包
+                        await db.collection('user_wallets').add({
+                            user_id: order.referrer_id,
+                            balance: commissionAmount,
+                            frozen_balance: 0,
+                            total_earnings: commissionAmount,
+                            total_withdrawn: 0,
+                            last_update_date: Date.now()
+                        });
+                        currentBalance = commissionAmount;
+                    } else {
+                        const walletId = walletRes.data[0]._id;
+                        currentBalance = (walletRes.data[0].balance || 0) + commissionAmount;
+                        await db.collection('user_wallets').doc(walletId).update({
+                            balance: _.inc(commissionAmount),
+                            total_earnings: _.inc(commissionAmount),
+                            last_update_date: Date.now()
+                        });
+                    }
+
+                    // 4.3 记入钱包日志
+                    await db.collection('user_wallet_logs').add({
+                        user_id: order.referrer_id,
+                        type: 1, // 收入
+                        amount: commissionAmount,
+                        balance: currentBalance,
+                        reason: 'membership_referral',
+                        description: `邀请好友开通会员奖励: ${commissionAmount}元`,
+                        created_at: Date.now()
+                    });
+
+                    console.log(`[membership] Commission paid: 10 RMB to ${order.referrer_id}`);
+                }
+            } catch (commissionErr) {
+                console.error('[membership] Commission payout failed:', commissionErr);
+                // 这里如果失败了不影响主流程（会员已经开通了），可以记入错误日志或后续重试
+            }
+        }
 
         return {
             code: 0,

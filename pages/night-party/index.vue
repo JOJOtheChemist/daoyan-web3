@@ -92,6 +92,20 @@
 		onShow() {
 			uni.hideTabBar()
 		},
+		onShareAppMessage() {
+			// Find NightBottomBar or NightFloatPoints and guest its share config
+			// However, NightBottomBar is not ref'd. We can use a generic title or try to find it.
+			return {
+				title: '中关村创坛 - 科技与创新的未来',
+				path: '/pages/index/index?inviter_id=' + uni.getStorageSync('user_id')
+			}
+		},
+		onShareTimeline() {
+			return {
+				title: '中关村创坛 - 科技与创新的未来',
+				query: 'inviter_id=' + uni.getStorageSync('user_id')
+			}
+		},
 
 		computed: {
 			jianQianProfile() {

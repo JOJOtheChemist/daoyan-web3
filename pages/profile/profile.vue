@@ -18,7 +18,9 @@
         @stat-click="handleStatClick"
         @exchange-click="handleExchange"
         @withdraw-click="handleWithdraw"
+        @qr-manage-click="handleQrManage"
       />
+
 
       <!-- 吸顶切换栏 -->
       <StickyTabs :tabs="tabs" @tab-change="handleTabChange" />
@@ -26,10 +28,9 @@
       <!-- 动态面板 -->
       <view v-if="currentTab === 0" class="panel">
         <ProfileHomeTab 
+          ref="homeTab"
           :projects="projects"
-          :upcomingTickets="upcomingTickets"
           :progressData="progressData"
-          :historyList="historyList"
           :wishList="wishList"
           :learningData="learningData"
           @project-click="handleProjectClick"
@@ -49,16 +50,12 @@
 
       <!-- 待办面板 -->
       <view v-if="currentTab === 1" class="panel">
-        <RequestList 
-          :requestList="requestList" 
-          @ignore="handleIgnoreRequest" 
-          @approve="handleApproveRequest"
-        />
+        <ProfileRequestTab @badge-update="handleBadgeUpdate" />
       </view>
 
       <!-- 我的评价面板 -->
       <view v-if="currentTab === 2" class="panel">
-        <ReviewList :reviewList="reviewList" />
+        <ProfileReviewTab />
       </view>
     </view>
     <NightBottomBar :activeTab="3" />
@@ -68,8 +65,8 @@
 <script>
 import ProfileHeader from '@/components/profile/ProfileHeader.vue'
 import StickyTabs from '@/components/profile/StickyTabs.vue'
-import RequestList from '@/components/profile/RequestList.vue'
-import ReviewList from '@/components/profile/ReviewList.vue'
+import ProfileRequestTab from '@/components/profile/ProfileRequestTab.vue'
+import ProfileReviewTab from '@/components/profile/ProfileReviewTab.vue'
 import NightBottomBar from '@/components/night/night-bottom-bar.vue'
 import ProfileHomeTab from '@/components/profile/ProfileHomeTab.vue'
 import BackgroundAccents from '@/components/common/BackgroundAccents.vue'
@@ -82,7 +79,8 @@ import {
   generateInviteQrCode,
   loadProfileFromCache,
   saveProfileToCache,
-  loadMembershipStatus
+  loadMembershipStatus,
+  mapSocialLinks
 } from '@/utils/profileHelpers.js'
 
 // BP Request Manager
@@ -101,8 +99,8 @@ export default {
   components: {
     ProfileHeader,
     StickyTabs,
-    RequestList,
-    ReviewList,
+    ProfileRequestTab,
+    ProfileReviewTab,
     NightBottomBar,
     ProfileHomeTab,
     BackgroundAccents
@@ -142,7 +140,6 @@ export default {
         { label: '待办', badge: 3 },
         { label: '我的评价', badge: 0 }
       ],
-      upcomingTickets: [], // 即将参加的活动（从后端加载）
       progressData: {
         label: '下一张免票进度',
         current: 0,
@@ -150,20 +147,30 @@ export default {
         remaining: 1,
         code: '点击生成'
       },
-      historyList: [], // 历史活动（从后端加载）
       wishList: [], // 心愿单
       learningData: null, // 学习数据（从后端加载）
-      requestList: [], // BP请求列表
-      reviewList: [] // 评价列表（从后端加载）
 
     }
   },
   onShow() {
     uni.hideTabBar()
     this.loadUserInfo()
-    this.loadBpRequests() // 加载BP请求
-    this.loadUserActivities() // 加载用户活动历史
-    this.loadMyReviews() // 加载用户评价
+    if (this.$refs.homeTab) {
+      this.$refs.homeTab.refreshData()
+    }
+    // loadBpRequests is now handled by components
+  },
+  onShareAppMessage() {
+    return {
+      title: '中关村创坛 - 科技与创新的未来',
+      path: '/pages/index/index?inviter_id=' + uni.getStorageSync('user_id')
+    }
+  },
+  onShareTimeline() {
+    return {
+      title: '中关村创坛 - 科技与创新的未来',
+      query: 'inviter_id=' + uni.getStorageSync('user_id')
+    }
   },
   methods: {
     async loadUserInfo() {
@@ -233,29 +240,7 @@ export default {
           }
 
           // Map social links to contacts
-          if (user.social_links && user.social_links.length > 0) {
-              this.contacts = user.social_links.map(link => {
-                  let label = link.value
-                  let icon = '🔗'
-                  if (link.type === 'github') { label = 'GitHub'; icon = '' }
-                  if (link.type === 'twitter') { label = 'Twitter'; icon = '' }
-                  if (link.type === 'linkedin') { label = 'LinkedIn'; icon = '' }
-                  if (link.type === 'wechat') { label = '微信'; icon = '' }
-                  if (link.type === 'website') { label = '个人站'; icon = '🌐' }
-                  if (link.type === 'xiaohongshu') { label = '小红书'; icon = '📕' }
-                  if (link.type === 'douyin') { label = '抖音'; icon = '🎵' }
-                  if (link.type === 'jike') { label = '即刻'; icon = '🟡' }
-                  
-                  return {
-                      type: link.type,
-                      label: label,
-                      value: link.value,
-                      icon: icon
-                  }
-              })
-          } else {
-              this.contacts = []
-          }
+          this.contacts = mapSocialLinks(user.social_links)
 
           // Use helper function to map Projects
           this.projects = mapProjects(user.projects || [])
@@ -271,8 +256,6 @@ export default {
             this.checkMembership()
           }
           
-          // [NEW] Check BP Access Status (for debugging own requests)
-          this.checkBpAccessStatus()
         }
       } catch (e) {
         console.error('[profile] 加载信息失败:', e)
@@ -298,25 +281,7 @@ export default {
       
       // Update Contacts from Cache if available
       if (storedInfo.social_links && storedInfo.social_links.length > 0) {
-          this.contacts = storedInfo.social_links.map(link => {
-              let label = link.value
-              let icon = '🔗'
-              if (link.type === 'github') { label = 'GitHub'; icon = '' }
-              if (link.type === 'twitter') { label = 'Twitter'; icon = '' }
-              if (link.type === 'linkedin') { label = 'LinkedIn'; icon = '' }
-              if (link.type === 'wechat') { label = '微信'; icon = '' }
-              if (link.type === 'website') { label = '个人站'; icon = '🌐' }
-              if (link.type === 'xiaohongshu') { label = '小红书'; icon = '📕' }
-              if (link.type === 'douyin') { label = '抖音'; icon = '🎵' }
-              if (link.type === 'jike') { label = '即刻'; icon = '🟡' }
-              
-              return {
-                  type: link.type,
-                  label: label,
-                  value: link.value,
-                  icon: icon
-              }
-          })
+          this.contacts = mapSocialLinks(storedInfo.social_links)
       }
 
       // Update Points from Cache
@@ -445,14 +410,18 @@ export default {
     },
     handleExchange() {
       uni.showToast({
-        title: '跳转到兑换商城',
+        title: '兑换商城即将上线',
         icon: 'none'
       })
     },
     handleWithdraw() {
-      uni.showToast({
-        title: '跳转到提现页面',
-        icon: 'none'
+      uni.navigateTo({
+        url: '/pages/extra/wallet-withdraw'
+      })
+    },
+    handleQrManage() {
+      uni.navigateTo({
+        url: '/pages/extra/payment-qrcode'
       })
     },
     handleTicketQrClick(ticket) {
@@ -487,94 +456,8 @@ export default {
         icon: 'none'
       })
     },
-    async handleIgnoreRequest(index) {
-      const request = this.requestList[index]
-      if (!request) return
-
-      // 如果是查看BP的请求（我申请别人的）
-      if (request.type === 'bp_view') {
-        // 如果是已批准的请求，调用婉拒接口
-        if (request.status === 1 && request.isViewAction) {
-          try {
-            const result = await declineBpRequest(request.requestId)
-            if (result.success) {
-              this.requestList.splice(index, 1)
-              this.tabs[1].badge = this.requestList.filter(r => !r.isRead).length
-            }
-          } catch (e) {
-            console.error('婉拒失败', e)
-          }
-        } else {
-          // 其他状态直接从列表移除
-          this.requestList.splice(index, 1)
-          this.tabs[1].badge = this.requestList.filter(r => !r.isRead).length
-        }
-        return
-      }
-
-      // 如果是已处理的别人申请我的请求，直接移除
-      if (request.status !== 0) {
-        this.requestList.splice(index, 1)
-        this.tabs[1].badge = this.requestList.filter(r => !r.isRead).length
-        return
-      }
-
-      // 如果是待处理的别人申请我的请求，忽略 = 拒绝
-      uni.showModal({
-        title: '拒绝申请',
-        content: '确定要拒绝对方的申请吗？',
-        success: async (res) => {
-          if (res.confirm) {
-            try {
-                const result = await rejectBpRequest(request.requestId)
-                if (result.success) {
-                    this.requestList.splice(index, 1)
-                    this.tabs[1].badge = this.requestList.filter(r => !r.isRead).length
-                }
-            } catch (e) {
-                console.error('拒绝失败', e)
-            }
-          }
-        }
-      })
-    },
-    async handleApproveRequest(index) {
-      const request = this.requestList[index]
-      if (!request || !request.requestId) {
-        uni.showToast({ title: '请求信息无效', icon: 'none' })
-        return
-      }
-
-      // 如果是查看BP的请求（我申请查看别人的）
-      if (request.type === 'bp_view') {
-        if (request.isViewAction) {
-           // 调用查看逻辑
-           await viewBpDocument(request.projectId)
-           // 查看后立即从列表移除，标记为已读
-           this.requestList.splice(index, 1)
-           this.tabs[1].badge = this.requestList.filter(r => !r.isRead).length
-        }
-        return
-      }
-
-      try {
-        const userCenter = uniCloud.importObject('user-center')
-        const res = await userCenter.handleBpRequest({
-          request_id: request.requestId,
-          action: 'approve'
-        })
-
-        if (res.code === 0) {
-          uni.showToast({ title: '已批准访问请求', icon: 'success' })
-          this.requestList.splice(index, 1)
-          this.tabs[1].badge = this.requestList.filter(r => !r.isRead).length
-        } else {
-          uni.showToast({ title: res.message || '操作失败', icon: 'none' })
-        }
-      } catch (error) {
-        console.error('[profile] 批准请求失败:', error)
-        uni.showToast({ title: '操作失败，请重试', icon: 'none' })
-      }
+    handleBadgeUpdate(count) {
+      this.tabs[1].badge = count
     },
     handleProjectClick(project) {
         uni.navigateTo({
@@ -634,192 +517,17 @@ export default {
         uni.navigateTo({
           url: '/pages/admin/admin-home'
         })
-      }
-    },
-    handleViewAllTickets() {
-      uni.navigateTo({
-        url: '/pages/activity/my-tickets/my-tickets'
-      })
-    },
-
-    // BP请求相关方法
-    async loadBpRequests() {
-      try {
-        // 并行加载：别人申请我的(pending) + 我申请别人的(history)
-        const [pendingRequests, myRequests] = await Promise.all([
-            loadPendingBpRequests(),
-            loadMyBpRequests()
-        ])
-        
-        // 过滤我的请求：只显示已批准或被拒绝的，或者所有
-        // 用户需求：如果已同意的话，就是已同意，然后被同意看bp了，也显示在那里
-        // loadMyBpRequests 已经格式化好了
-        
-        // 合并列表
-        this.requestList = [...pendingRequests, ...myRequests]
-        // 只计算未读的请求数量
-        this.tabs[1].badge = this.requestList.filter(r => !r.isRead).length
-      } catch (error) {
-        console.error('[profile] 加载BP请求失败:', error)
-      }
-    },
-
-    // 加载用户活动历史
-    async loadUserActivities() {
-      try {
-        const userCenter = uniCloud.importObject('user-center')
-        const res = await userCenter.getUserActivities()
-        
-        if (res.code === 0 && res.data) {
-          const { upcomingActivities, pastActivities } = res.data
-          
-          // 处理即将参加的活动（upcomingTickets）
-          if (upcomingActivities && upcomingActivities.length > 0) {
-            this.upcomingTickets = upcomingActivities.map(activity => ({
-              tag: activity.category || 'EVENT',
-              tagBg: this.getCategoryColor(activity.category).bg,
-              tagColor: this.getCategoryColor(activity.category).color,
-              title: activity.title || activity.name,
-              time: this.formatActivityTime(activity.start_time),
-              location: activity.location || '待定',
-              ticketId: activity.ticket_id || '-',
-              activityId: activity._id
-            }))
-          }
-          
-          // 处理历史活动（historyList）
-          if (pastActivities && pastActivities.length > 0) {
-            this.historyList = pastActivities.map(activity => {
-              const date = new Date(activity.start_time)
-              return {
-                day: date.getDate().toString(),
-                month: this.getMonthName(date.getMonth()),
-                tag: activity.category || '活动',
-                title: activity.title || activity.name,
-                location: activity.location || '线上',
-                reviewed: activity.reviewed || false,
-                activityId: activity._id
-              }
-            })
-          }
-        }
-      } catch (error) {
-        console.error('[profile] 加载用户活动失败:', error)
-        // 失败时保持空数组，不显示硬编码数据
-      }
-    },
-
-    // 加载用户评价
-    async loadMyReviews() {
-      try {
-        const appMain = uniCloud.importObject('app-main')
-        const res = await appMain.getMyReviews({
-          page: 1,
-          page_size: 20
+      } else if (action === 'go-student-apply') {
+        uni.navigateTo({
+           url: '/pages/extra/student-apply/index'
         })
-        
-        if (res.code === 0 && res.data && res.data.reviews) {
-          // 格式化评价数据为 ReviewList 组件需要的格式
-          this.reviewList = res.data.reviews.map(review => {
-            // 生成星级显示
-            const stars = '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating)
-            
-            // 格式化日期
-            const date = new Date(review.created_at)
-            const formattedDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-            
-            return {
-              targetName: review.activity_name,
-              targetIcon: review.activity_icon || 'https://api.dicebear.com/7.x/shapes/svg?seed=' + review.activity_id,
-              stars: stars,
-              content: review.review_text || '好评！',
-              date: formattedDate,
-              likes: review.helpful_count || 0,
-              activityId: review.activity_id,
-              reviewId: review.review_id
-            }
-          })
-        }
-      } catch (error) {
-        console.error('[profile] 加载用户评价失败:', error)
-        this.reviewList = []
+      } else if (action === 'go-guest-apply') {
+        uni.navigateTo({
+            url: '/pages/guest-share/index'
+        })
       }
-    },
-
-
-    // 辅助方法：根据分类获取颜色
-    getCategoryColor(category) {
-      const colorMap = {
-        'WORKSHOP': { bg: '#E0C3FC', color: '#6C5DD3' },
-        'CONFERENCE': { bg: '#FEF3C7', color: '#B45309' },
-        'MEETUP': { bg: '#D1FAE5', color: '#059669' },
-        'TECH': { bg: '#DBEAFE', color: '#1E40AF' },
-        'SOCIAL': { bg: '#FCE7F3', color: '#BE185D' }
-      }
-      return colorMap[category] || { bg: '#F3F4F6', color: '#374151' }
-    },
-
-    // 辅助方法：格式化活动时间
-    formatActivityTime(timestamp) {
-      if (!timestamp) return '待定'
-      const date = new Date(timestamp)
-      const now = new Date()
-      const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000)
-      
-      // 判断是否是明天
-      if (date.toDateString() === tomorrow.toDateString()) {
-        return `明日 ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`
-      }
-      
-      // 判断是否是本周
-      const daysDiff = Math.floor((date - now) / (24 * 60 * 60 * 1000))
-      if (daysDiff >= 0 && daysDiff <= 7) {
-        const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
-        return `${weekdays[date.getDay()]} ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`
-      }
-      
-      // 其他情况显示完整日期
-      return `${date.getMonth() + 1}月${date.getDate()}日 ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`
-    },
-
-    // 辅助方法：获取月份缩写
-    getMonthName(monthIndex) {
-      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-      return months[monthIndex] || 'Jan'
-    },
-
-    // 检查BP访问状态
-    async checkBpAccessStatus() {
-      if (!this.projects || this.projects.length === 0) {
-        return
-      }
-
-      try {
-        const projectIds = this.projects.map(p => p.id).filter(id => id)
-        if (projectIds.length === 0) {
-          return
-        }
-
-        const userCenter = uniCloud.importObject('user-center')
-        // 注意：这里复用了 helper 中的逻辑，但我们需要批量查
-        // user-center Actions 中已经有了 checkBpAccessStatus 支持批量
-        const res = await userCenter.checkBpAccessStatus({ project_ids: projectIds })
-
-        if (res.code === 0 && res.data) {
-           // 更新 projects 中的 bpStatus
-           this.projects.forEach(project => {
-             const statusInfo = res.data[project.id]
-             if (statusInfo) {
-               // 使用 Vue.set 确保响应式
-               this.$set(project, 'bpStatus', statusInfo.status || 'none')
-             }
-           })
-        }
-      } catch (error) {
-        console.error('[profile] 检查BP访问状态失败:', error)
-      }
-    }
   }
+}
 }
 </script>
 
@@ -847,7 +555,6 @@ page {
   animation: fadeIn 0.3s ease;
 }
 
-
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -858,4 +565,6 @@ page {
     transform: translateY(0);
   }
 }
+
+
 </style>

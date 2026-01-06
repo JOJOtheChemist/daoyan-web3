@@ -1,0 +1,58 @@
+{
+    "bsonType": "object",
+    "description": "分红流水表 - 记录所有邀请奖励",
+    "required": [
+        "user_id",
+        "from_user_id",
+        "amount",
+        "type",
+        "order_id",
+        "created_at"
+    ],
+    "permission": {
+        "read": "auth.uid == doc.user_id || auth.role.includes('admin')",
+        "create": false,
+        "update": false,
+        "delete": false
+    },
+    "properties": {
+        "_id": {
+            "description": "ID，自动生成"
+        },
+        "user_id": {
+            "bsonType": "string",
+            "description": "获益人ID (邀请者)",
+            "foreignKey": "uni-id-users._id"
+        },
+        "from_user_id": {
+            "bsonType": "string",
+            "description": "产生分红的用户ID (被邀请者)",
+            "foreignKey": "uni-id-users._id"
+        },
+        "amount": {
+            "bsonType": "double",
+            "description": "分红金额 (元)"
+        },
+        "type": {
+            "bsonType": "string",
+            "description": "类型: membership (会员开通), activity (活动报名)",
+            "enum": [
+                "membership",
+                "activity"
+            ]
+        },
+        "order_id": {
+            "bsonType": "string",
+            "description": "关联业务订单ID (如 membership_orders ID)"
+        },
+        "status": {
+            "bsonType": "int",
+            "description": "状态: 0=处理中, 1=已完成",
+            "defaultValue": 1
+        },
+        "created_at": {
+            "bsonType": "timestamp",
+            "description": "创建时间"
+        }
+    }
+}

@@ -65,18 +65,32 @@
 			</view>
 			<view class="function-grid">
 				<view class="grid-item" @tap="navigateTo('audit-project')">
-					<view class="tool-btn">去审核</view>
+					<view class="tool-btn">项目</view>
 					<text class="grid-label">审核项目</text>
 				</view>
 	
 				<view class="grid-item" @tap="navigateTo('add-activity')">
-					<view class="tool-btn">发活动</view>
+					<view class="tool-btn">活动</view>
 					<text class="grid-label">添加活动</text>
 				</view>
 	
+
+			</view>
+
+			<view class="function-grid" style="margin-top: 24rpx;">
 				<view class="grid-item" @tap="navigateTo('audit-withdraw')">
-					<view class="tool-btn">审提现</view>
-					<text class="grid-label">提现审核</text>
+					<view class="tool-btn">提现</view>
+					<text class="grid-label">审核提现</text>
+				</view>
+	
+				<view class="grid-item" @tap="navigateTo('audit-student')">
+					<view class="tool-btn">学生卡</view>
+					<text class="grid-label">审核学生</text>
+				</view>
+
+				<view class="grid-item" @tap="navigateTo('audit-co-creation')">
+					<view class="tool-btn">共建者</view>
+					<text class="grid-label">审核共建</text>
 				</view>
 			</view>
 		</view>
@@ -93,10 +107,44 @@ export default {
 			uni.navigateBack();
 		},
 		navigateTo(action) {
-			if (action === 'audit-project') {
-				uni.navigateTo({ url: '/pages/admin/project-audit' });
+			// List of actions that require password verification
+			const protectedActions = ['user-manager', 'activity-audit', 'project-audit', 'partner-audit'];
+			// 直接跳转无需密码的页面 (临时调试)
+			const directActions = ['audit-withdraw'];
+
+			if (protectedActions.includes(action)) {
+				uni.showModal({
+					title: '管理员验证',
+					editable: true,
+					placeholderText: '请输入管理员密码',
+					success: (res) => {
+						if (res.confirm) {
+							if (res.content === 'uowai26top') {
+								this.handleNavigation(action);
+							} else {
+								uni.showToast({
+									title: '密码错误',
+									icon: 'error'
+								});
+							}
+						}
+					}
+				});
+			} else if (directActions.includes(action)) {
+				this.handleNavigation(action);
 			} else {
 				uni.showToast({ title: '功能开发中', icon: 'none' });
+			}
+		},
+		handleNavigation(action) {
+			if (action === 'audit-project') {
+				uni.navigateTo({ url: '/pages/admin/project-audit' });
+			} else if (action === 'audit-student') {
+				uni.navigateTo({ url: '/pages/admin/student-audit' });
+			} else if (action === 'audit-withdraw') {
+				uni.navigateTo({ url: '/pages/admin/withdraw-audit' });
+			} else if (action === 'audit-co-creation') {
+				uni.navigateTo({ url: '/pages/admin/co-creation-audit' });
 			}
 		}
 	}

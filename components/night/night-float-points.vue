@@ -7,16 +7,22 @@
 				<text class="count">{{ points }}</text>
 			</view>
 			<view class="divider"></view>
-			<text class="share-text">分享赚分</text>
+			<text class="share-text" @tap="handleShare">分享赚分</text>
 		</view>
+
+		<InviteShareSheet ref="shareSheet" />
 	</view>
 </template>
 
 <script>
 	import { loadProfileFromCache, saveProfileToCache } from '@/utils/profileHelpers.js'
+	import InviteShareSheet from '@/components/profile/InviteShareSheet.vue'
 
 	export default {
 		name: 'NightFloatPoints',
+		components: {
+			InviteShareSheet
+		},
 		data() {
 			return {
 				points: 0
@@ -26,6 +32,15 @@
 			this.loadPoints()
 		},
 		methods: {
+			handleShare() {
+				this.$refs.shareSheet.open()
+			},
+			getShareConfig() {
+				if (this.$refs.shareSheet) {
+					return this.$refs.shareSheet.getShareConfig()
+				}
+				return null
+			},
 			async loadPoints() {
 				// 1. Try cache first
 				const cached = loadProfileFromCache()

@@ -36,6 +36,19 @@ export default function usePosterGenerator() {
         }, instance)
     }
 
+    const generateInvitePoster = async (referrerId, instance, userInfo) => {
+        return await generatePoster({
+            id: referrerId,
+            title: '中关村创坛 - 科技与创新的未来',
+            cover: '', // No cover for invite, will use brand style
+            qrcodeParams: {
+                id: referrerId
+            },
+            userInfo,
+            type: 'invite'
+        }, instance)
+    }
+
     const generatePoster = async (data, instance) => {
         uni.showLoading({ title: '生成海报中...', mask: true })
 
@@ -45,9 +58,9 @@ export default function usePosterGenerator() {
 
             let qrRes;
             if (data.type === 'product') {
-                // Assuming we add a new method or use a generic one. 
-                // Let's assume we will use a new method or parameter for products
                 qrRes = await appMain.getProductShareQrcode(data.qrcodeParams)
+            } else if (data.type === 'invite') {
+                qrRes = await appMain.generateShareQrcode(data.qrcodeParams)
             } else {
                 qrRes = await appMain.getShareQrcode(data.qrcodeParams)
             }
@@ -60,35 +73,30 @@ export default function usePosterGenerator() {
 
             // 2. Download Images (Cover & QR)
             const coverUrl = data.cover
+            const qrFile = await downloadFile(qrUrl)
 
-            if (!coverUrl) {
-                throw new Error('暂无封面图')
+            let coverFile = null
+            let coverInfo = null
+
+            if (coverUrl) {
+                coverInfo = await getImageInfo(coverUrl)
+                coverFile = coverInfo.path
             }
 
-            console.log('[Poster] Downloads:', { coverUrl, qrUrl })
-
-            // Get Image Info for Cover to calculate Aspect Fit
-            const [coverInfo, qrFile] = await Promise.all([
-                getImageInfo(coverUrl),
-                downloadFile(qrUrl)
-            ])
-
-
-            const coverFile = coverInfo.path
-
             // Canvas width fixed - Scaled Up for Quality
-            // Previous: 300 -> New: 600
             const width = 600
+            let coverHeight = 0
 
-            // Calculate Cover Height to Fit Width (No Crop)
-            const imgAspect = coverInfo.width / coverInfo.height
-            const coverHeight = width / imgAspect
+            if (coverFile && coverInfo) {
+                const imgAspect = coverInfo.width / coverInfo.height
+                coverHeight = width / imgAspect
+            } else {
+                // If no cover, use a fixed header area with branding
+                coverHeight = 400
+            }
 
             // Info Area Height (Compact Layout)
-            // Previous: 280 -> New: 220
             const infoHeight = 220
-
-            // Total Dynamic Height
             const height = coverHeight + infoHeight
 
             // 3. Draw on Canvas
@@ -98,51 +106,71 @@ export default function usePosterGenerator() {
             ctx.fillStyle = '#FFFFFF'
             ctx.fillRect(0, 0, width, height)
 
-            // Cover Image (Top) - Fit Width
-            ctx.drawImage(coverFile, 0, 0, width, coverHeight)
+            if (coverFile) {
+                // Cover Image (Top) - Fit Width
+                ctx.drawImage(coverFile, 0, 0, width, coverHeight)
+            } else {
+                // Default Brand Style
+                // Gradient or Solid with Logo
+                const gradient = ctx.createLinearGradient(0, 0, 0, coverHeight)
+                gradient.addColorStop(0, '#050505')
+                gradient.addColorStop(1, '#1A1A1A')
+                ctx.fillStyle = gradient
+                ctx.fillRect(0, 0, width, coverHeight)
+
+                // Draw some abstract orbs like in index.vue
+                ctx.save()
+                ctx.beginPath()
+                ctx.arc(width * 0.8, coverHeight * 0.3, 150, 0, Math.PI * 2)
+                ctx.fillStyle = 'rgba(204, 255, 0, 0.15)'
+                ctx.fill()
+
+                ctx.beginPath()
+                ctx.arc(width * 0.2, coverHeight * 0.7, 120, 0, Math.PI * 2)
+                ctx.fillStyle = 'rgba(58, 65, 198, 0.15)'
+                ctx.fill()
+                ctx.restore()
+
+                // Draw Title and Subtitle in brand area
+                ctx.setFillStyle('#CCFF00')
+                ctx.setFontSize(48)
+                ctx.font = 'bold 48px sans-serif'
+                ctx.fillText('中关村创坛', 60, coverHeight / 2 - 20)
+
+                ctx.setFillStyle('#FFFFFF')
+                ctx.setFontSize(24)
+                ctx.font = 'normal 24px sans-serif'
+                ctx.fillText('探索科技与创新的未来 ✨', 60, coverHeight / 2 + 30)
+            }
 
             // QR Code (Bottom Right)
-            // Size: 160
             const qrSize = 160
-            const qrX = width - qrSize - 40 // Margin 40
-            // Vertical: Bottom align with 30px margin (tighter than 40)
+            const qrX = width - qrSize - 40
             const qrY = height - qrSize - 30
             ctx.drawImage(qrFile, qrX, qrY, qrSize, qrSize)
 
             // Texts
             ctx.setFillStyle('#333333')
-            // Font: 32
             ctx.setFontSize(32)
             ctx.font = 'bold 32px sans-serif'
 
             // Title
-            const title = data.title || '未命名'
-            // Top Padding: Reduced from 64 to 50
-            // Vertical position relative to cover bottom
+            const title = data.title || '邀请你体验'
             const titleY = coverHeight + 50
             drawTextWrapped(ctx, title, 40, titleY, width - qrSize - 80, 44)
 
             // Inviter & Date
-            // Font: 24
             ctx.setFontSize(24)
             ctx.setFillStyle('#666666')
             ctx.font = 'normal 24px sans-serif'
 
-            // Inviter/Date Block - Bottom Left
-            // Bring them up slightly to avoid too much bottom space
-
-            // Current Date
             const today = new Date()
             const dateStr = `${today.getFullYear()}.${(today.getMonth() + 1).toString().padStart(2, '0')}.${today.getDate().toString().padStart(2, '0')}`
-            // Position: Bottom - 40px
             ctx.fillText(dateStr, 40, height - 40)
 
-            // Inviter Name
-            // Position: Above Date (GAP 32px)
             const nickname = (data.userInfo && data.userInfo.nickname) ? data.userInfo.nickname : '好友'
             ctx.fillText(`邀请人: ${nickname}`, 40, height - 40 - 32)
 
-            // Wrap canvas drawing in a Promise
             return new Promise((resolve, reject) => {
                 ctx.draw(false, () => {
                     setTimeout(() => {
@@ -150,10 +178,10 @@ export default function usePosterGenerator() {
                             canvasId: 'posterCanvas',
                             width: width,
                             height: height,
-                            destWidth: width * 2, // 1200px Wide - High Res
+                            destWidth: width * 2,
                             destHeight: height * 2,
                             fileType: 'jpg',
-                            quality: 1, // Max quality
+                            quality: 1,
                             success: (res) => {
                                 uni.hideLoading()
                                 resolve({ success: true, tempFilePath: res.tempFilePath })
@@ -188,7 +216,6 @@ export default function usePosterGenerator() {
         })
     }
 
-    // Get Image Info (Size + Path)
     const getImageInfo = (url) => {
         return new Promise((resolve, reject) => {
             uni.getImageInfo({
@@ -212,8 +239,6 @@ export default function usePosterGenerator() {
             if (testWidth > maxWidth && n > 0) {
                 ctx.fillText(line, x, y);
                 line = arrText[n];
-                // Check if this line exceeds 2 lines limit inside loop to stop drawing?
-                // The original logic handles line break.
                 y += lineHeight;
                 lineCount++;
                 if (lineCount >= 2) {
@@ -232,6 +257,7 @@ export default function usePosterGenerator() {
 
     return {
         generateActivityPoster,
-        generateProductPoster
+        generateProductPoster,
+        generateInvitePoster
     }
 }

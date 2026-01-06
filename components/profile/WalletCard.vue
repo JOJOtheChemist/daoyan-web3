@@ -28,7 +28,10 @@
       <view class="asset-item" style="padding-left: 40rpx;">
         <text class="asset-lbl">EARNINGS</text>
         <text class="asset-val"><text style="font-size: 28rpx;">￥</text>{{ wallet.earnings }}</text>
-        <text class="asset-link" @click="handleWithdraw">去提现 →</text>
+        <view class="asset-links">
+          <text class="asset-link" @click="handleWithdraw">去提现 →</text>
+          <text class="asset-link secondary" @click="handleQrManage">收款码</text>
+        </view>
       </view>
     </view>
   </view>
@@ -70,7 +73,9 @@ export default {
     handleWithdraw() {
       this.$emit('withdraw-click')
     },
-
+    handleQrManage() {
+      this.$emit('qr-manage-click')
+    }
   }
 }
 </script>
@@ -218,11 +223,25 @@ export default {
   margin-bottom: 8rpx;
 }
 
+.asset-links {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
 .asset-link {
   font-size: 22rpx;
   color: #C4F82B;
   display: flex;
   align-items: center;
   gap: 4rpx;
+}
+
+.asset-link.secondary {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 20rpx;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 4rpx 16rpx;
+  border-radius: 20rpx;
 }
 </style>

@@ -5,6 +5,7 @@ const profileAction = require('./actions/profile')
 const socialAction = require('./actions/social')
 const membershipAction = require('./actions/membership')
 const bpRequestAction = require('./actions/bp-request')
+const studentAction = require('./actions/student')
 
 module.exports = {
     // 登录相关
@@ -93,5 +94,31 @@ module.exports = {
     },
     async checkBpAccessStatus(params) {
         return await bpRequestAction.checkBpAccessStatus(this, params)
+    },
+
+    // 学生身份相关
+    async applyStudentStatus(params) {
+        return await studentAction.applyStudentStatus(this, params)
+    },
+    async getStudentStatus() {
+        return await studentAction.getStudentStatus(this)
+    },
+    async getStudentApplications(params) {
+        return await studentAction.getStudentApplications(this, params)
+    },
+    async auditStudentApplication(params) {
+        return await studentAction.auditStudentApplication(this, params)
+    },
+
+    async getPublicUserInfo(params) {
+        return await profileAction.getPublicUserInfo(this, params)
+    },
+
+    // 提现收款码相关
+    async getPaymentQrcode() {
+        return await profileAction.getPaymentQrcode(this)
+    },
+    async updatePaymentQrcode(params) {
+        return await profileAction.updatePaymentQrcode(this, params)
     }
 }

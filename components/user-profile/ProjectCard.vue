@@ -3,7 +3,10 @@
     <view class="pj-body" @click="handleProjectClick">
       <view class="pj-arrow">→</view>
       <view class="pj-head">
-        <view class="pj-icon" :style="{ background: project.iconBg }"></view>
+        <view class="pj-icon" :style="{ background: project.iconBg }">
+          <image v-if="project.logo" :src="project.logo" mode="aspectFill" class="pj-logo"></image>
+          <text v-else class="pj-logo-text">{{ getLogoPlaceholder(project.name) }}</text>
+        </view>
         <view class="pj-title-wrap">
           <view class="pj-name">{{ project.name }}</view>
           <text class="pj-role">{{ project.role }}</text>
@@ -83,6 +86,10 @@ export default {
     },
     handleBusiness() {
       this.$emit('business-request', this.project)
+    },
+    getLogoPlaceholder(name) {
+      if (!name) return 'PJ'
+      return name.substring(0, 1).toUpperCase()
     }
   }
 }
@@ -128,6 +135,19 @@ export default {
   font-size: 40rpx;
   box-shadow: 0 8rpx 20rpx rgba(0,0,0,0.1);
   border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.pj-logo {
+  width: 100%;
+  height: 100%;
+}
+
+.pj-logo-text {
+  font-size: 36rpx;
+  font-weight: 800;
+  color: #fff;
+  opacity: 0.9;
 }
 
 .pj-title-wrap {

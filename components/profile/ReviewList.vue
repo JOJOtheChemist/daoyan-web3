@@ -22,7 +22,7 @@
     <!-- 空状态 -->
     <view v-else class="empty-state">
       <text class="empty-text">暂无评价</text>
-      <text class="empty-hint">参加活动后快来发表评价吧</text>
+      <text class="empty-hint">体验活动或产品后快来发表评价吧</text>
     </view>
   </view>
 </template>

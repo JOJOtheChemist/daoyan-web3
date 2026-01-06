@@ -1,0 +1,3 @@
+// 检查当前用户的 role 字段
+// 请将下面的 user_id 替换为你自己的用户ID
+db.collection('uni-id-users').doc('6956d316816a3fc7986825dc').field({ _id: 1, nickname: 1, role: 1 }).get()

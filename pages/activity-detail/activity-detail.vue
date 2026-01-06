@@ -105,6 +105,12 @@ export default {
 			setTimeout(() => uni.navigateBack(), 1500);
 		}
 	},
+	onShow() {
+		// 返回页面时刷新，确保 VIP 状态更新后显示正确价格
+		if (this.id) {
+			this.fetchActivityDetail()
+		}
+	},
 	// 分享给好友
 	onShareAppMessage(res) {
 		console.log('[分享] 触发来源:', res ? res.from : 'menu')

@@ -56,14 +56,20 @@
 				</view>
 			</view>
 		</view>
+
+		<InviteShareSheet ref="shareSheet" />
 	</view>
 </template>
 
 <script>
 	import { loadProfileFromCache } from '@/utils/profileHelpers.js'
+	import InviteShareSheet from '@/components/profile/InviteShareSheet.vue'
 
 	export default {
 		name: 'NightBottomBar',
+		components: {
+			InviteShareSheet
+		},
 		props: {
 			activeTab: {
 				type: Number,
@@ -123,10 +129,7 @@
 				})
 			},
 			handleShare() {
-				uni.showToast({
-					title: '分享功能准备中...',
-					icon: 'none'
-				})
+				this.$refs.shareSheet.open()
 			}
 		}
 	}

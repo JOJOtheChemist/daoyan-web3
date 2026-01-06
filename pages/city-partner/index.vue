@@ -22,7 +22,41 @@
 					<view class="intro-desc">如果您拥有一线城市的场地资源、创投圈人脉或独特的社群影响力，欢迎申请成为"中关村创坛"城市主理人。</view>
 				</view>
 				
-				<view class="form-section">
+                <!-- Loading State -->
+                <view v-if="loading" class="status-card loading">
+                    <text>加载状态中...</text>
+                </view>
+
+                <!-- Status Views (When NOT showing form) -->
+                <view v-else-if="!showForm" class="status-container">
+                    <!-- Approved -->
+                    <view v-if="statusInfo.isCoBuilder" class="status-card approved">
+                        <view class="status-icon">🌇</view>
+                        <view class="status-title">已成为城市主理人</view>
+                        <view class="status-desc">恭喜！您已通过审核，正式加入中关村创坛城市共建网络。</view>
+                        <view class="status-time" v-if="statusInfo.application">审核通过时间：{{ new Date(statusInfo.application.audit_date).toLocaleDateString() }}</view>
+                    </view>
+
+                    <!-- Pending -->
+                    <view v-else-if="statusInfo.application && statusInfo.application.status === 0" class="status-card pending">
+
+                        <view class="status-title">审核中</view>
+                        <view class="status-desc">您的申请正在审核中，我们将在 2 个工作日内完成评估。</view>
+                        <view class="status-time">提交时间：{{ new Date(statusInfo.application.created_at).toLocaleString() }}</view>
+                    </view>
+
+                    <!-- Rejected -->
+                    <view v-else-if="statusInfo.application && statusInfo.application.status === 2" class="status-card rejected">
+                         <view class="status-icon">❌</view>
+                         <view class="status-title">申请未通过</view>
+                         <view class="status-desc">很遗憾，您的条件暂时不符合城市主理人要求。</view>
+                         <view class="reject-reason" v-if="statusInfo.application.audit_remark">原因：{{ statusInfo.application.audit_remark }}</view>
+                         
+                         <button class="reapply-btn" @click="handleReApply">修改并重新申请</button>
+                    </view>
+                </view>
+				
+				<view v-if="!loading && showForm" class="form-section">
 					<!-- 基本信息 -->
 					<view class="form-group">
 						<view class="form-label">您的姓名 <text class="required">*</text></view>
@@ -47,7 +81,7 @@
 							/>
 						</view>
 					</view>
-
+					
 					<view class="form-group">
 						<view class="form-label">所在城市 <text class="required">*</text></view>
 						<view class="input-container">
@@ -114,7 +148,7 @@
 				</view>
 				
 				<!-- 提交按钮 -->
-				<view class="submit-section">
+				<view class="submit-section" v-if="!loading && showForm">
 					<button class="submit-btn" :disabled="!isFormValid" @click="handleSubmit">
 						<text class="submit-text">确认提交申请</text>
 					</button>
@@ -129,6 +163,13 @@
 	export default {
 		data() {
 			return {
+				loading: true,
+				statusInfo: {
+					application: null,
+					isCoBuilder: false
+				},
+				showForm: false,
+				
 				formData: {
 					name: '',
 					contact: '',
@@ -147,18 +188,119 @@
 					   this.formData.resources.trim() !== ''
 			}
 		},
+		onShow() {
+			this.loadStatus()
+		},
 		methods: {
 			goBack() {
 				uni.navigateBack()
 			},
+			async loadStatus() {
+				this.loading = true
+				try {
+					const coCreation = uniCloud.importObject('co-creation')
+                    const userCenter = uniCloud.importObject('user-center')
+                    const token = uni.getStorageSync('uni_id_token')
+                    
+                    const [res, profileRes] = await Promise.all([
+                        coCreation.getCityPartnerStatus({ token }),
+                        userCenter.getMyProfile()
+                    ])
+
+					if (res.code === 0) {
+						this.statusInfo = res.data
+						
+						if (!this.statusInfo.isCoBuilder && 
+							(!this.statusInfo.application || this.statusInfo.application.status === 2)) {
+                            if (!this.statusInfo.application) {
+                                this.showForm = true
+                            } else {
+                                this.showForm = false
+                            }
+						} else {
+							this.showForm = false
+						}
+                        
+                        if (this.statusInfo.application && this.statusInfo.application.status === 2) {
+                            const app = this.statusInfo.application
+                            this.formData = {
+                                name: app.contact_name || '',
+                                contact: app.contact_info || '',
+                                city: app.city || '',
+                                resources: app.resources || '',
+                                plan: app.plan || '',
+                                images: app.images || []
+                            }
+                        }
+					} else if (res.code === 401) {
+                        // Handle not logged in
+                        uni.showModal({
+                            title: '提示',
+                            content: '请先登录后查看申请状态',
+                            showCancel: false,
+                            success: () => {
+                                uni.navigateTo({
+                                    url: '/pages/login-entry/index'
+                                })
+                            }
+                        })
+                    } else {
+                        console.warn('获取状态非0:', res)
+                        this.showForm = true
+                    }
+
+                    // Auto-fill
+                    if (profileRes.code === 0 && !this.formData.contact) {
+                         const user = profileRes.data
+                         const wechat = user.social_links && user.social_links.find(l => l.type === 'wechat')
+                         if (wechat) this.formData.contact = wechat.value
+                         else if (user.mobile) this.formData.contact = user.mobile
+                         
+                         if (!this.formData.name && user.nickname) this.formData.name = user.nickname
+                    }
+
+				} catch (e) {
+					console.error('加载状态失败', e)
+                    // If error is strictly about auth (though strictly it comes in res.code usually if using uni-id-co),
+                    // Check if message contains "未登录" just in case it throws error instead of return
+                    if (e.message && e.message.includes('未登录')) {
+                         uni.navigateTo({ url: '/pages/login-entry/index' })
+                         return
+                    }
+                    this.showForm = true
+				} finally {
+					this.loading = false
+				}
+			},
+            
+            handleReApply() {
+                this.showForm = true
+            },
 			
 			// 图片相关
 			chooseImage() {
 				uni.chooseImage({
 					count: 6 - this.formData.images.length,
 					sizeType: ['compressed'],
-					success: (res) => {
-						this.formData.images = [...this.formData.images, ...res.tempFilePaths];
+					success: async (res) => {
+                        uni.showLoading({ title: '上传中...' })
+                        try {
+                            const uploadPromises = res.tempFilePaths.map(async (path) => {
+                                const result = await uniCloud.uploadFile({
+                                    filePath: path,
+                                    cloudPath: `city-partner/${Date.now()}-${Math.floor(Math.random()*1000)}.jpg`
+                                })
+                                return result.fileID
+                            })
+                            
+                            const fileIDs = await Promise.all(uploadPromises)
+                            this.formData.images = [...this.formData.images, ...fileIDs];
+                        } catch(e) {
+                            console.error('上传失败', e)
+                            uni.showToast({ title: '图片上传失败', icon: 'none' })
+                        } finally {
+                            uni.hideLoading()
+                        }
 					}
 				});
 			},
@@ -177,7 +319,6 @@
 				
 				uni.showLoading({ title: '提交中...' });
 				
-				// 调用云对象提交申请
 				const coCreation = uniCloud.importObject('co-creation');
 				coCreation.submitCityPartnerApp({
 					contact_name: this.formData.name,
@@ -189,14 +330,8 @@
 				}).then(res => {
 					uni.hideLoading();
 					if (res.code === 0) {
-						uni.showModal({
-							title: '申请已提交',
-							content: '感谢您的关注！我们将尽快完成评估并与您联系。',
-							showCancel: false,
-							success: () => {
-								uni.navigateBack();
-							}
-						});
+						uni.showToast({ title: '提交成功', icon: 'success' })
+                        this.loadStatus()
 					} else {
 						uni.showModal({
 							title: '提交失败',
@@ -370,4 +505,72 @@
 	.submit-btn[disabled] { opacity: 0.3; box-shadow: none; }
 	.submit-text { font-size: 34rpx; font-weight: 800; color: #000; }
 	.tips { text-align: center; font-size: 24rpx; color: rgba(255, 255, 255, 0.3); margin-top: 32rpx; }
+
+    /* Status Cards */
+    .status-container {
+        margin-top: 40rpx;
+    }
+    
+    .status-card {
+        padding: 50rpx 40rpx;
+        border-radius: 32rpx;
+        text-align: center;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1rpx solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .status-card.approved {
+        background: rgba(204, 255, 0, 0.1);
+        border-color: rgba(204, 255, 0, 0.3);
+    }
+    
+    .status-card.rejected {
+        background: rgba(255, 77, 79, 0.1);
+        border-color: rgba(255, 77, 79, 0.3);
+    }
+
+    .status-icon {
+        font-size: 80rpx;
+        margin-bottom: 24rpx;
+    }
+    
+    .status-title {
+        font-size: 36rpx;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 16rpx;
+    }
+    
+    .status-desc {
+        font-size: 28rpx;
+        color: rgba(255, 255, 255, 0.6);
+        line-height: 1.6;
+        margin-bottom: 24rpx;
+    }
+    
+    .status-time {
+        font-size: 24rpx;
+        color: rgba(255, 255, 255, 0.4);
+    }
+    
+    .reject-reason {
+        margin-top: 20rpx;
+        padding: 24rpx;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 12rpx;
+        color: #FF4D4F;
+        font-size: 26rpx;
+    }
+    
+    .reapply-btn {
+        margin-top: 40rpx;
+        background: #CCFF00;
+        color: #000;
+        font-weight: 700;
+        border-radius: 40rpx;
+        font-size: 28rpx;
+        padding: 0 40rpx;
+        height: 80rpx;
+        line-height: 80rpx;
+    }
 </style>

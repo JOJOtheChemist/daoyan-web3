@@ -12,6 +12,10 @@
       <!-- Header Section -->
       <view class="header-card">
         <view class="card-bg"></view>
+        <!-- [NEW] Referrer Info -->
+        <view v-if="referrerInfo" class="referrer-banner">
+          <text class="rb-text">来自 {{ referrerInfo.nickname || '神秘好友' }}{{ referrerInfo.is_city_partner ? '(共建者)' : '' }} 的邀请</text>
+        </view>
         <view class="card-content">
           <view class="user-info">
             <image :src="userInfo.avatar || defaultAvatar" class="avatar" />
@@ -42,7 +46,7 @@
       <view class="price-section">
         <view class="price-card" :class="{ active: selectedPrice === 0 }">
           <view class="card-tag">限时特惠</view>
-          <text class="duration">终身会员</text>
+          <text class="duration">年度会员</text>
           <view class="price">
             <text class="currency">¥</text>
             <text class="amount">0.1</text>
@@ -79,6 +83,9 @@ export default {
       selectedPrice: 0,
       agreed: true,
       loading: false,
+      referrerId: '', // [NEW] 邀请人ID
+      referrerInfo: null, // [NEW] 邀请人信息
+      redirect: '', // [NEW] 支付成功后的跳转地址
       benefits: [
         { name: '活动优先权', desc: '热门活动 优先报名' },
         { name: '大咖链接', desc: '近距离 接触顶级嘉宾' },
@@ -89,11 +96,20 @@ export default {
       ]
     }
   },
-  onLoad() {
+  onLoad(options) {
     const sysInfo = uni.getSystemInfoSync()
     this.statusBarHeight = sysInfo.statusBarHeight
     this.safeAreaInsetsBottom = sysInfo.safeAreaInsets.bottom || 20
     
+    // [NEW] Receive Referrer ID and Redirect Path
+    if (options.referrer || options.referrerId) {
+      this.referrerId = options.referrer || options.referrerId
+      this.fetchReferrerInfo()
+    }
+    if (options.redirect) {
+      this.redirect = decodeURIComponent(options.redirect)
+    }
+
     this.checkLogin()
     this.loadMembership()
   },
@@ -115,6 +131,18 @@ export default {
         console.error('Load membership error:', e)
       }
     },
+    async fetchReferrerInfo() {
+      if (!this.referrerId) return
+      try {
+        const userCenter = uniCloud.importObject('user-center')
+        const res = await userCenter.getPublicUserInfo({ userId: this.referrerId })
+        if (res.code === 0) {
+          this.referrerInfo = res.data
+        }
+      } catch (e) {
+        console.error('Fetch referrer info error:', e)
+      }
+    },
     goBack() {
       uni.navigateBack()
     },
@@ -128,7 +156,10 @@ export default {
       try {
         const userCenter = uniCloud.importObject('user-center')
         // 1. 创建订单
-        const orderRes = await userCenter.createMembershipOrder({ amount: 0.1 })
+        const orderRes = await userCenter.createMembershipOrder({ 
+          amount: 0.1,
+          referrerId: this.referrerId // [NEW] 传递邀请人ID
+        })
         
         if (orderRes.code !== 0) {
           throw new Error(orderRes.message)
@@ -164,7 +195,13 @@ export default {
                     uni.showToast({ title: '开通成功！', icon: 'success' })
                     this.isMember = true
                     setTimeout(() => {
-                        uni.navigateBack()
+                        if (this.redirect) {
+                            uni.redirectTo({
+                                url: this.redirect
+                            })
+                        } else {
+                            uni.navigateBack()
+                        }
                     }, 1500)
                 } else {
                     uni.showModal({
@@ -250,6 +287,23 @@ export default {
   height: 300rpx;
   background: radial-gradient(circle, rgba(204, 255, 0, 0.2) 0%, transparent 70%);
   filter: blur(40px);
+}
+
+/* [NEW] Referrer Banner Styles */
+.referrer-banner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 12rpx 40rpx;
+  background: rgba(204, 255, 0, 0.1);
+  border-bottom: 1px solid rgba(204, 255, 0, 0.1);
+}
+
+.rb-text {
+  font-size: 20rpx;
+  color: #CCFF00;
+  font-weight: 500;
 }
 
 .card-content {

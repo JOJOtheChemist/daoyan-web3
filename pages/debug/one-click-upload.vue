@@ -69,6 +69,31 @@
 				{{ guestSyncing ? '同步中...' : '🧬 同步专家/嘉宾资料库' }}
 			</button>
 		</view>
+		
+		<view class="card" style="margin-top: 40rpx;">
+			<view class="title">📸 分享图片管理</view>
+			<view class="desc">上传16:9分享预览图到云存储，用于积分链接转发</view>
+			
+			<button 
+				class="upload-btn" 
+				style="background: linear-gradient(to right, #CCFF00, #ecb834);"
+				:loading="shareImageUploading" 
+				@click="uploadShareImage"
+			>
+				{{ shareImageUploading ? '上传中...' : '📤 上传分享图片 (16:9)' }}
+			</button>
+			
+			<view v-if="shareImageUrl" style="margin-top: 20rpx; padding: 20rpx; background: rgba(204,255,0,0.1); border-radius: 20rpx;">
+				<text style="font-size: 24rpx; color: #CCFF00; display: block; margin-bottom: 10rpx;">✅ 图片URL:</text>
+				<text style="font-size: 22rpx; color: #999; word-break: break-all;">{{ shareImageUrl }}</text>
+				<button 
+					style="margin-top: 15rpx; background: #3A41C6; color: white; font-size: 24rpx; height: 60rpx; line-height: 60rpx; border-radius: 30rpx;"
+					@click="copyShareImageUrl"
+				>
+					复制URL
+				</button>
+			</view>
+		</view>
 
 		<view v-if="logs.length > 0" class="logs">
 			<view class="log-title">执行日志：</view>
@@ -94,6 +119,8 @@ export default {
 			activityUploading: false,
 			officialUploading: false,
 			guestSyncing: false,
+			shareImageUploading: false,
+			shareImageUrl: '',
 			logs: []
 		};
 	},
@@ -427,6 +454,8 @@ export default {
 				this.guestSyncing = false;
 			}
 		},
+		
+		async uploadOfficialActivities() {
 			if (this.officialUploading) return;
 			this.officialUploading = true;
 			this.logs = [];
@@ -536,6 +565,65 @@ export default {
 			} finally {
 				this.officialUploading = false;
 			}
+		},
+		
+		async uploadShareImage() {
+			if (this.shareImageUploading) return;
+			
+			this.shareImageUploading = true;
+			this.logs = [];
+			
+			try {
+				this.addLog('📸 准备上传分享图片...', 'info');
+				
+				// File path to the compressed share image
+				const filePath = '/share-assets/invite-share-compressed.jpg';
+				const cloudPath = 'share/invite-share.jpg';
+				
+				this.addLog('⏳ 正在上传到云存储...', 'info');
+				
+				const uploadRes = await uniCloud.uploadFile({
+					filePath: filePath,
+					cloudPath: cloudPath,
+					fileType: 'image'
+				});
+				
+				if (uploadRes.fileID) {
+					this.shareImageUrl = uploadRes.fileID;
+					this.addLog(`✅ 上传成功！`, 'success');
+					this.addLog(`📎 文件ID: ${uploadRes.fileID}`, 'success');
+					this.addLog('', 'info');
+					this.addLog('📝 下一步：', 'info');
+					this.addLog('1. 复制上方的URL', 'info');
+					this.addLog('2. 打开 components/profile/InviteShareSheet.vue', 'info');
+					this.addLog('3. 找到 getShareConfig() 方法中的 imageUrl 字段', 'info');
+					this.addLog('4. 替换为上方的URL', 'info');
+					
+					uni.showToast({ 
+						title: '上传成功！', 
+						icon: 'success',
+						duration: 2000
+					});
+				} else {
+					this.addLog('❌ 上传失败：未返回文件ID', 'error');
+					uni.showToast({ title: '上传失败', icon: 'none' });
+				}
+				
+			} catch (e) {
+				this.addLog(`❌ 上传失败: ${e.message}`, 'error');
+				uni.showToast({ title: '上传失败', icon: 'none' });
+			} finally {
+				this.shareImageUploading = false;
+			}
+		},
+		
+		copyShareImageUrl() {
+			uni.setClipboardData({
+				data: this.shareImageUrl,
+				success: () => {
+					uni.showToast({ title: 'URL已复制', icon: 'success' });
+				}
+			});
 		},
 		
 		goBack() {

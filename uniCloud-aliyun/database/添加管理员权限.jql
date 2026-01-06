@@ -1,0 +1,5 @@
+// 如果你的账号没有 admin role，运行这个来添加
+// 请将下面的 user_id 替换为你自己的用户ID
+db.collection('uni-id-users').doc('6956d316816a3fc7986825dc').update({
+  role: ['admin']
+})

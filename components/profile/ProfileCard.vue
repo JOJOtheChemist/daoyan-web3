@@ -4,7 +4,6 @@
     <view class="v-top" @click="handleProfileClick">
       <view class="avatar-box">
         <image :src="userInfo.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=guest'" class="avatar" mode="aspectFill"></image>
-        <view class="pro-badge">{{ userInfo.level || 'GUEST' }}</view>
       </view>
       <view class="v-info">
         <view class="v-name">
@@ -15,9 +14,6 @@
           </view>
         </view>
         
-        <view class="v-badges-row" v-if="isMember">
-            <text v-if="isMember" class="vip-badge">VIP 会员</text>
-        </view>
 
         <view class="v-bio">{{ userInfo.bio || '登录后开启更多精彩功能' }}</view>
         <!-- 认领入口 -->

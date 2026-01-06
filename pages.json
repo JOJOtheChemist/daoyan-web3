@@ -154,6 +154,14 @@
 			}
 		},
 		{
+			"path": "pages/debug/one-click-upload",
+			"style": {
+				"navigationBarTitleText": "一键上传工具",
+				"navigationStyle": "custom",
+				"backgroundColor": "#050505"
+			}
+		},
+		{
 			"path": "pages/profile/membership-pay",
 			"style": {
 				"navigationBarTitleText": "创坛会员",
@@ -226,6 +234,70 @@
 			"path": "pages/activity/my-tickets/my-tickets",
 			"style": {
 				"navigationBarTitleText": "我的票务",
+				"navigationStyle": "custom",
+				"backgroundColor": "#050505"
+			}
+		},
+		{
+			"path": "pages/admin/co-creation-audit",
+			"style": {
+				"navigationBarTitleText": "共建者审核",
+				"navigationStyle": "custom",
+				"backgroundColor": "#050505"
+			}
+		},
+		{
+			"path": "pages/admin/student-audit",
+			"style": {
+				"navigationBarTitleText": "身份审核",
+				"navigationStyle": "custom",
+				"backgroundColor": "#050505"
+			}
+		},
+		{
+			"path": "pages/admin/withdraw-audit",
+			"style": {
+				"navigationBarTitleText": "提现审核",
+				"navigationStyle": "custom",
+				"backgroundColor": "#050505"
+			}
+		},
+		{
+			"path": "pages/extra/identity-apply/index",
+			"style": {
+				"navigationBarTitleText": "身份申请",
+				"navigationStyle": "custom",
+				"backgroundColor": "#050505"
+			}
+		},
+		{
+			"path": "pages/extra/student-apply/index",
+			"style": {
+				"navigationBarTitleText": "学生认证",
+				"navigationStyle": "custom",
+				"backgroundColor": "#050505"
+			}
+		},
+		{
+			"path": "pages/guest-share/index",
+			"style": {
+				"navigationBarTitleText": "嘉宾分享申请",
+				"navigationStyle": "custom",
+				"backgroundColor": "#050505"
+			}
+		},
+		{
+			"path": "pages/extra/wallet-withdraw",
+			"style": {
+				"navigationBarTitleText": "申请提现",
+				"navigationStyle": "custom",
+				"backgroundColor": "#050505"
+			}
+		},
+		{
+			"path": "pages/extra/payment-qrcode",
+			"style": {
+				"navigationBarTitleText": "收款二维码",
 				"navigationStyle": "custom",
 				"backgroundColor": "#050505"
 			}

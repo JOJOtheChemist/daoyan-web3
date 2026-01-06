@@ -1,0 +1,2 @@
+// 查询 student_applications 表中的所有申请记录
+db.collection('student_applications').get()

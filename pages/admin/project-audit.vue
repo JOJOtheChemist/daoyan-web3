@@ -159,17 +159,22 @@
 					success: async (res) => {
 						if (res.confirm) {
 							uni.showLoading({ title: '提交中...' });
-							const db = uniCloud.database();
 							try {
-								await db.collection('products').doc(item._id).update({
-									status: status,
-									audit_at: Date.now()
+								const appMain = uniCloud.importObject('app-main');
+								const result = await appMain.auditProduct({ 
+									productId: item._id, 
+									status: status 
 								});
-								uni.showToast({ title: '操作成功', icon: 'success' });
 								
-								// 刷新列表
-								this.projectList = this.projectList.filter(p => p._id !== item._id);
+								if (result.code === 0) {
+									uni.showToast({ title: '操作成功', icon: 'success' });
+									// 刷新列表
+									this.projectList = this.projectList.filter(p => p._id !== item._id);
+								} else {
+									uni.showToast({ title: result.message || '操作失败', icon: 'none' });
+								}
 							} catch (e) {
+								console.error('[Audit Error]', e);
 								uni.showToast({ title: '操作失败', icon: 'none' });
 							} finally {
 								uni.hideLoading();

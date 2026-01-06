@@ -106,23 +106,49 @@ module.exports = {
             const userTypes = user.type || ['user']
 
             // 校验特定门票身份
-            if (ticketName === '学生票') {
-                if (!userTypes.includes('student')) {
+            if (ticketInfo.is_student || ticketName === '学生票') {
+                // Get student identity record
+                const studentRes = await db.collection('student_identities')
+                    .where({
+                        user_id: uid,
+                        status: 'active'
+                    })
+                    .get()
+
+                const studentIdentity = studentRes.data[0]
+                const isStudent = !!studentIdentity || (user.type && Array.isArray(user.type) && user.type.includes('student'))
+                const studentExpiryDate = studentIdentity ? studentIdentity.expired_at : (user.student_expiry_date || null)
+                const isExpired = studentExpiryDate && studentExpiryDate < Date.now()
+
+                if (!isStudent) {
                     return { code: -1, message: '该门票仅限认证学生购买' }
                 }
-                amount = 0
-            } else if (ticketName === '嘉宾票') {
+                if (isExpired) {
+                    return { code: -1, message: '您的学生身份已过期，请重新认证' }
+                }
+                amount = 0 // 认证学生免费
+            } else if (ticketInfo.is_guest || ticketName === '嘉宾票') {
                 if (!userTypes.includes('guest') && !user.guest_id) {
                     return { code: -1, message: '该门票仅限特邀嘉宾购买' }
                 }
-                amount = 0
-            } else if (ticketName === 'VIP年票') {
-                const isVip = userTypes.includes('guest') || userTypes.includes('builder') ||
-                    userTypes.includes('vip')
+                amount = 0 // 嘉宾免费
+            } else if (ticketName === 'VIP年票' || (ticketInfo.price === 0.1 && ticketName.includes('VIP'))) {
+                // 3. 核心逻辑：只查 memberships 表中的活跃记录（VIP 体系）
+                const membershipRes = await db.collection('memberships').where({
+                    user_id: uid,
+                    status: 'active',
+                    expired_at: _.gt(Date.now())
+                }).get()
+
+                const isVip = membershipRes.data.length > 0
+                console.log(`[order-center] VIP Check for ${uid}: Found ${membershipRes.data.length} active records. IsVip=${isVip}. Result: ${JSON.stringify(membershipRes.data)}`)
+
                 if (isVip) {
-                    amount = 0
+                    amount = 0 // 会员免费
                 } else {
-                    amount = 0.1 // 测试费用
+                    // 非 VIP 不能购买此票
+                    console.log(`[order-center] Rejecting ${uid} for VIP ticket (not a member)`)
+                    return { code: -1, message: '该门票仅限会员免费领取，请先开通会员' }
                 }
             }
         } else if (itemType === 'course') {

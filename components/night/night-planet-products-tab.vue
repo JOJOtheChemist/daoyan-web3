@@ -35,7 +35,7 @@ export default {
 			this.productLoading = true
 			try {
 				const appMain = uniCloud.importObject('app-main')
-				const res = await appMain.getProducts()
+				const res = await appMain.getProducts({ onlyWithBP: true })
 				
 				if (res.code === 0) {
 					this.productList = res.data.map(p => {
