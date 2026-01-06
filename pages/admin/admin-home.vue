@@ -73,10 +73,12 @@
 					<view class="tool-btn">活动</view>
 					<text class="grid-label">添加活动</text>
 				</view>
-	
-
+				<view class="grid-item" @tap="navigateTo('audit-guest')">
+					<view class="tool-btn">嘉宾</view>
+					<text class="grid-label">审核嘉宾身份匹配</text>
+				</view>
 			</view>
-
+			
 			<view class="function-grid" style="margin-top: 24rpx;">
 				<view class="grid-item" @tap="navigateTo('audit-withdraw')">
 					<view class="tool-btn">提现</view>
@@ -108,9 +110,9 @@ export default {
 		},
 		navigateTo(action) {
 			// List of actions that require password verification
-			const protectedActions = ['user-manager', 'activity-audit', 'project-audit', 'partner-audit'];
+			const protectedActions = ['user-manager', 'activity-audit', 'project-audit', 'partner-audit', 'audit-withdraw', 'audit-guest'];
 			// 直接跳转无需密码的页面 (临时调试)
-			const directActions = ['audit-withdraw'];
+			const directActions = ['audit-student', 'audit-co-creation'];
 
 			if (protectedActions.includes(action)) {
 				uni.showModal({
@@ -145,6 +147,8 @@ export default {
 				uni.navigateTo({ url: '/pages/admin/withdraw-audit' });
 			} else if (action === 'audit-co-creation') {
 				uni.navigateTo({ url: '/pages/admin/co-creation-audit' });
+			} else if (action === 'audit-guest') {
+				uni.navigateTo({ url: '/pages/admin/guest-audit' });
 			}
 		}
 	}

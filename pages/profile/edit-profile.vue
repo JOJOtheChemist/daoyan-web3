@@ -33,6 +33,11 @@
         </view>
       </view>
 
+      <view class="section-title">身份认证</view>
+      <view class="identity-claim-btn" @click="goToGuestApply">
+          <text>嘉宾身份认领 ></text>
+      </view>
+
       <!-- 标签管理 -->
       <view class="section-title">个人标签</view>
       <view class="tags-container">
@@ -66,8 +71,7 @@
           </view>
       </view>
 
-      <!-- 用户身份申请 -->
-      <!-- 用户身份申请 (Moved to More Applications) -->
+      
       <!-- <StudentApplyCard /> -->
     </view>
 
@@ -319,6 +323,11 @@
         } finally {
           this.isSaving = false
         }
+      },
+      goToGuestApply() {
+        uni.navigateTo({
+            url: '/pages/user/guest-apply'
+        })
       }
     }
   }
@@ -690,5 +699,18 @@
   @keyframes slideUp {
       from { transform: translateY(100%); }
       to { transform: translateY(0); }
+  }
+
+  .identity-claim-btn {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 30rpx;
+      border-radius: 16rpx;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #CCFF00;
+      font-size: 28rpx;
+      margin-bottom: 40rpx;
+      border: 1px solid rgba(204, 255, 0, 0.2);
   }
 </style>

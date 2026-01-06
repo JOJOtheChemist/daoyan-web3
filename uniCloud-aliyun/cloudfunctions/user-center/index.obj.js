@@ -20,6 +20,15 @@ module.exports = {
     async claimGuest(params) {
         return await guestAction.claimGuest(this, params)
     },
+    async submitGuestApplication(params) {
+        return await guestAction.submitGuestApplication(this, params)
+    },
+    async getGuestApplications(params) {
+        return await guestAction.getGuestApplications(this, params)
+    },
+    async auditGuestApplication(params) {
+        return await guestAction.auditGuestApplication(this, params)
+    },
 
     // 个人资料相关
     async getMyProfile() {

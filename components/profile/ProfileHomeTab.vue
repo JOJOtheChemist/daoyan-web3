@@ -101,6 +101,8 @@
         action="go-guest-apply"
         @action="$emit('admin-action', $event)"
       />
+
+
     </view>
 
     <view style="height: 20rpx;"></view>

@@ -1,0 +1,74 @@
+{
+    "bsonType": "object",
+    "required": [
+        "user_id",
+        "name",
+        "title",
+        "status"
+    ],
+    "permission": {
+        "read": true,
+        "create": true,
+        "update": true,
+        "delete": true
+    },
+    "properties": {
+        "_id": {
+            "description": "ID，系统自动生成"
+        },
+        "user_id": {
+            "bsonType": "string",
+            "title": "用户ID",
+            "foreignKey": "uni-id-users._id"
+        },
+        "guest_id": {
+            "bsonType": "string",
+            "title": "认领嘉宾ID",
+            "foreignKey": "guest_profiles._id",
+            "description": "如果认领已有嘉宾，则存储此ID"
+        },
+        "name": {
+            "bsonType": "string",
+            "title": "姓名",
+            "label": "姓名"
+        },
+        "title": {
+            "bsonType": "string",
+            "title": "头衔",
+            "label": "头衔"
+        },
+        "bio": {
+            "bsonType": "string",
+            "title": "个人简介",
+            "label": "简介"
+        },
+        "proof_images": {
+            "bsonType": "array",
+            "title": "证明材料",
+            "items": {
+                "bsonType": "string"
+            }
+        },
+        "status": {
+            "bsonType": "int",
+            "title": "审核状态",
+            "description": "0:待审核 1:已通过 2:已驳回",
+            "defaultValue": 0
+        },
+        "created_at": {
+            "bsonType": "timestamp",
+            "title": "申请时间",
+            "forceDefaultValue": {
+                "$env": "now"
+            }
+        },
+        "audit_time": {
+            "bsonType": "timestamp",
+            "title": "审核时间"
+        },
+        "audit_remark": {
+            "bsonType": "string",
+            "title": "审核备注"
+        }
+    }
+}
