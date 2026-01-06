@@ -20,17 +20,23 @@
 				v-for="(item, index) in guests" 
 				:key="item._id || index" 
 				class="guest-card" 
-				@click="goToUserProfile(item)"
+				@tap="goToUserProfile(item)"
 			>
 				<view class="guest-header">
 					<image v-if="item.avatar" :src="item.avatar" class="guest-avatar" mode="aspectFill"></image>
 					<view class="guest-meta">
-						<text class="guest-role">{{ item.title }}</text>
-						<text class="guest-name">{{ item.name }}</text>
-						<view class="identity-tags" v-if="item.identities && item.identities.length">
-							<text v-for="(tag, tidx) in item.identities" :key="tidx" class="id-tag">{{ tag }}</text>
+						<view class="guest-name-row">
+							<text class="guest-name">{{ item.name }}</text>
+							<text v-if="processItemTags(item).badge" class="v-badge">{{ processItemTags(item).badge }}</text>
+						</view>
+						<view class="identity-tags" v-if="processItemTags(item).tags.length">
+							<text v-for="(tag, tidx) in processItemTags(item).tags" :key="tidx" class="id-tag">{{ tag }}</text>
 						</view>
 					</view>
+				</view>
+				<!-- Bio section matching profile card -->
+				<view class="guest-info-body" v-if="item.bio">
+					<text class="info-text">{{ item.bio }}</text>
 				</view>
 			</view>
 		</view>
@@ -51,6 +57,14 @@ export default {
 		}
 	},
 	methods: {
+		// 统一标签处理逻辑，与个人中心对齐
+		processItemTags(item) {
+			const identities = item.identities || [];
+			return {
+				badge: identities[0] || item.title || '',
+				tags: identities.slice(1)
+			}
+		},
 		goToUserProfile(item) {
 			if (!item || !item._id) return
 			uni.navigateTo({
@@ -102,38 +116,34 @@ export default {
 	flex: 1;
 }
 
+.guest-name-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 4px;
+}
+
 .guest-name {
 	font-size: 15px;
 	font-weight: 800;
 	color: #F1F1F1;
 }
 
-.guest-role {
-	font-size: 11px;
+.v-badge {
+	background: rgba(204, 255, 0, 0.15);
+	color: #CCFF00;
+	font-size: 10px;
+	padding: 2px 8px;
+	border-radius: 4px;
 	font-weight: 700;
-	width: 100%;
-	display: -webkit-box;
-	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 2;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	text-transform: uppercase;
-	letter-spacing: 0.03em;
-	color: #FFFFFF;
+	border: 1px solid rgba(204, 255, 0, 0.3);
 }
-
-.text-neon { color: #D4FF00; }
-.text-cyan { color: #00F0FF; }
-.text-hot { color: #FF2E93; }
 
 .identity-tags {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 6px;
-	margin-top: 6px;
-	margin-bottom: 6px;
-	max-height: 36px; /* Limit to 2 lines */
-	overflow: hidden;
+	margin-top: 4px;
 }
 
 .id-tag {

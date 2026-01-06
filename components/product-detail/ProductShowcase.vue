@@ -8,14 +8,9 @@
     </view>
     
     <view class="showcase-card">
-      <view class="showcase-visual" :style="{ height: expanded ? '320rpx' : '160rpx' }">
-        <view class="floating-ui">
-          <view class="ui-icon"></view>
-          <view class="ui-lines">
-            <view class="ui-line" style="width: 80%"></view>
-            <view class="ui-line" style="width: 50%"></view>
-          </view>
-        </view>
+      <view class="showcase-visual" :style="{ height: expanded ? '320rpx' : '320rpx' }">
+        <image v-if="visualImage" :src="visualImage" mode="aspectFill" class="visual-image" />
+        <view class="visual-overlay" v-if="visualImage"></view>
       </view>
       
       <view class="showcase-content">
@@ -81,6 +76,10 @@ export default {
     moreDescription: {
       type: String,
       default: '通过独有的 Vector-GAN 模型，直接生成可编辑的 SVG 节点，让设计稿无缝衔接开发。支持多人实时共享资产，Figma 插件直连，海报级分辨率导出，细节纤毫毕现。'
+    },
+    visualImage: {
+      type: String,
+      default: ''
     }
   },
   data() {
@@ -143,6 +142,25 @@ export default {
   align-items: center;
   justify-content: center;
   transition: height 0.3s ease;
+}
+
+.visual-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.visual-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, rgba(18,18,18,0.3) 0%, rgba(18,18,18,0.7) 100%);
+  z-index: 2;
 }
 
 .floating-ui {

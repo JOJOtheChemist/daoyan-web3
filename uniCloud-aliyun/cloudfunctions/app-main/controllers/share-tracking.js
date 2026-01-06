@@ -1,4 +1,5 @@
 const { authenticate } = require('auth-utils')
+const pointsUtils = require('points-utils')
 
 const db = uniCloud.database()
 const dbCmd = db.command
@@ -14,8 +15,8 @@ module.exports = {
     async recordActivityView({ activityId, referrerId }) {
         try {
             const auth = authenticate(this)
-            const viewerId = auth ? auth.uid : 'anonymous'
-            const isRegisteredUser = !!auth  // 是否为注册用户（非游客）
+            const currentUserId = auth ? auth.uid : null
+            const isRegisteredUser = !!auth
 
             if (!activityId) {
                 return { code: -1, message: '活动ID不能为空' }
@@ -24,17 +25,47 @@ module.exports = {
             const today = parseInt(new Date().toISOString().slice(0, 10).replace(/-/g, ''))
             const isShareView = !!referrerId
 
-            // 防止自己给自己增加浏览量和积分
-            if (referrerId && referrerId === viewerId) {
-                console.log('[share-tracking] 不能给自己增加浏览量和积分')
-                referrerId = null
+            // 查询当前浏览者的完整信息（uni_id + guest_id）
+            let viewerUniId = currentUserId || 'anonymous'
+            let viewerGuestId = null
+
+            if (currentUserId) {
+                const viewerRes = await db.collection('uni-id-users')
+                    .doc(currentUserId)
+                    .field({ guest_id: true })
+                    .get()
+
+                if (viewerRes.data.length > 0 && viewerRes.data[0].guest_id) {
+                    viewerGuestId = viewerRes.data[0].guest_id
+                }
+            }
+
+            // 查询转发者的完整信息（uni_id + guest_id）
+            let referrerUniId = null
+            let referrerGuestId = null
+
+            if (referrerId) {
+                const referrerRes = await db.collection('uni-id-users')
+                    .doc(referrerId)
+                    .field({ guest_id: true })
+                    .get()
+
+                if (referrerRes.data.length > 0) {
+                    referrerUniId = referrerId
+                    if (referrerRes.data[0].guest_id) {
+                        referrerGuestId = referrerRes.data[0].guest_id
+                    }
+                } else {
+                    console.error(`[share-tracking] 转发者ID ${referrerId} 在uni-id-users中不存在`)
+                    return { code: -1, message: '转发者信息不存在' }
+                }
             }
 
             // 检查今天是否已经记录过（防重）
             const existingView = await db.collection('share_views')
                 .where({
                     activity_id: activityId,
-                    viewer_id: viewerId,
+                    viewer_uni_id: viewerUniId,
                     view_date: today
                 })
                 .limit(1)
@@ -45,11 +76,13 @@ module.exports = {
                 return { code: 0, message: '已记录过' }
             }
 
-            // 记录浏览
+            // 记录浏览（四个ID字段）
             await db.collection('share_views').add({
                 activity_id: activityId,
-                viewer_id: viewerId,
-                referrer_id: referrerId || null,
+                viewer_uni_id: viewerUniId,
+                viewer_guest_id: viewerGuestId,
+                referrer_uni_id: referrerUniId,
+                referrer_guest_id: referrerGuestId,
                 is_share_view: isShareView,
                 view_date: today,
                 created_at: Date.now()
@@ -86,30 +119,70 @@ module.exports = {
                     .update(updateData)
             }
 
-            // 如果是转发浏览，更新转发者的统计
-            if (referrerId) {
-                const updateData = {
-                    total_share_views: dbCmd.inc(1)
+            // 如果是转发浏览，更新转发者的统计并发放积分
+            if (referrerUniId) {
+                console.log('===== [share-tracking] 开始处理转发积分 =====')
+                console.log(`[share-tracking] referrerUniId: ${referrerUniId}`)
+                console.log(`[share-tracking] referrerGuestId: ${referrerGuestId}`)
+                console.log(`[share-tracking] viewerUniId: ${viewerUniId}`)
+                console.log(`[share-tracking] activityId: ${activityId}`)
+
+                // =========================================================
+                // INLINE FORCE ADD POINTS (Avoiding module dependency issues)
+                // =========================================================
+                console.log('===== [share-tracking] 开始 INLINE 强制积分发放 =====')
+                try {
+                    // 1. Get current score
+                    const uRes = await db.collection('uni-id-users').doc(referrerUniId).get()
+                    if (uRes.data && uRes.data.length > 0) {
+                        const curScore = uRes.data[0].score || 0
+                        const newScore = curScore + 1
+
+                        // 2. Direct Update User
+                        await db.collection('uni-id-users').doc(referrerUniId).update({
+                            score: newScore,
+                            last_score_update_date: Date.now()
+                        })
+
+                        // 3. Direct Add Log
+                        await db.collection('user_points_logs').add({
+                            user_id: referrerUniId,
+                            type: 1,
+                            amount: 1,
+                            balance: newScore,
+                            reason: 'share_view_reward',
+                            description: '分享活动获得浏览(INLINE)',
+                            related_id: activityId,
+                            created_at: Date.now()
+                        })
+
+                        console.log(`[share-tracking] ✅ INLINE 积分发放成功！新积分: ${newScore}`)
+                    } else {
+                        console.error('[share-tracking] ❌ INLINE 找不到用户:', referrerUniId)
+                    }
+                } catch (inlineErr) {
+                    console.error('[share-tracking] ❌ INLINE 积分发放暴毙:', inlineErr)
+                }
+                // =========================================================
+
+                // 如果转发者有guest_id，更新guest_profiles统计
+                if (referrerGuestId) {
+                    const updateData = {
+                        total_share_views: dbCmd.inc(1)
+                    }
+                    await db.collection('guest_profiles')
+                        .where({ _id: referrerGuestId })
+                        .update(updateData)
                 }
 
-                // 重点：如果浏览者是注册用户（非游客），给转发者增加1积分
-                if (isRegisteredUser) {
-                    updateData.points = dbCmd.inc(1)
-                    console.log(`[share-tracking] 注册用户浏览，给转发者 ${referrerId} 增加 1 积分`)
-                } else {
-                    console.log('[share-tracking] 游客浏览，不增加积分')
-                }
-
-                await db.collection('guest_profiles')
-                    .where({ _id: referrerId })
-                    .update(updateData)
+                console.log('===== [share-tracking] 转发积分处理完成 =====')
             }
 
             return {
                 code: 0,
                 message: '记录成功',
                 data: {
-                    points_awarded: (referrerId && isRegisteredUser) ? 1 : 0
+                    points_awarded: (referrerUniId && isRegisteredUser) ? 1 : 0
                 }
             }
         } catch (error) {
@@ -168,18 +241,29 @@ module.exports = {
             })
 
             // 给转发者增加积分
+            try {
+                await pointsUtils.changePoints(db, {
+                    userId: referrerId,
+                    amount: pointsToAward,
+                    reason: 'share_registration_reward',
+                    description: '分享活动获得报名',
+                    relatedId: activityId
+                })
+            } catch (err) {
+                console.error('[share-tracking] 报名积分发放失败', err)
+            }
+
+            // 更新 guest_profiles 统计 (不含积分, 积分走 user table)
             await db.collection('guest_profiles')
                 .where({ _id: referrerId })
                 .update({
-                    points: dbCmd.inc(pointsToAward),
                     total_share_registrations: dbCmd.inc(1)
                 })
 
-            // 更新活动统计
+            // 更新活动统计 (只更新分享报名数，总报名数由 order-center 处理)
             await db.collection('activity_stats')
                 .where({ activity_id: activityId })
                 .update({
-                    total_registrations: dbCmd.inc(1),
                     share_registrations: dbCmd.inc(1),
                     updated_at: Date.now()
                 })

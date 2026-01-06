@@ -2,7 +2,10 @@
   <view class="hero">
     <view class="content-wrapper">
       <view class="header-top">
-        <view class="app-icon">{{ productData.icon }}</view>
+        <view class="app-icon">
+          <image v-if="productData.logo" :src="productData.logo" mode="aspectFill" class="app-icon-img" />
+          <text v-else>{{ productData.icon }}</text>
+        </view>
         <view class="app-info">
           <text class="app-name">{{ productData.name }}</text>
           <text class="app-slogan">{{ productData.slogan }}</text>
@@ -116,6 +119,12 @@ export default {
   justify-content: center;
   font-size: 64rpx;
   box-shadow: 0 16rpx 40rpx rgba(108, 93, 211, 0.3);
+  overflow: hidden; /* Ensure image doesn't overflow */
+}
+
+.app-icon-img {
+  width: 100%;
+  height: 100%;
 }
 
 .app-info {

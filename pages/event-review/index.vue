@@ -28,7 +28,6 @@
 			
 			<!-- 成果与评价 -->
 			<comments-section 
-				v-if="outcomes || (comments && comments.length > 0)"
 				:satisfaction="activity ? activity.satisfaction : 0"
 				:outcomes="outcomes"
 				:comments="comments"
@@ -49,7 +48,6 @@
 				<text class="dock-desc">分享你的参会体验</text>
 			</view>
 			<button class="btn-main" @tap="onWriteReview">
-				<text class="btn-icon">✏️</text>
 				发表评价
 			</button>
 		</view>
@@ -86,6 +84,7 @@ export default {
 	},
 	data() {
 		return {
+			activityId: null,
 			activity: null,
 			showReviewModal: false,
 			loading: true,
@@ -96,7 +95,9 @@ export default {
 	},
 	onLoad(options) {
 		if (options.id) {
+			this.activityId = options.id
 			this.fetchActivityDetail(options.id)
+			this.loadReviews(options.id)
 		} else {
 			uni.showToast({
 				title: '活动ID不存在',
@@ -149,15 +150,83 @@ export default {
 		closeReviewModal() {
 			this.showReviewModal = false
 		},
-		handleReviewSubmit(data) {
-			console.log('评价提交成功', data)
-			uni.showToast({
-				title: '感谢您的评价！',
-				icon: 'success'
+		handleReviewSubmit: async function(data) {
+			try {
+				const appMain = uniCloud.importObject('app-main')
+				const res = await appMain.submitReview({
+					activity_id: this.activityId,
+					rating: data.rating,
+					review_text: data.text,
+					tags: data.tags,
+					images: data.images
+				})
+				
+				if (res.code === 0) {
+					uni.showToast({
+						title: `发表成功 +${res.data.points_earned}积分`,
+						icon: 'success'
+					})
+					this.showReviewModal = false
+					// 刷新评价列表
+					await this.loadReviews(this.activityId)
+				} else {
+					uni.showToast({
+						title: res.message || '评价失败',
+						icon: 'none'
+					})
+				}
+			} catch (error) {
+				console.error('提交评价失败:', error)
+				uni.showToast({
+					title: '系统错误',
+					icon: 'none'
+				})
+			}
+		},
+		async loadReviews(activityId) {
+		try {
+			const appMain = uniCloud.importObject('app-main')
+			const res = await appMain.getReviews({ 
+				activity_id: activityId,
+				page: 1,
+				page_size: 10
 			})
-			this.showReviewModal = false
-			// TODO: 发送评价数据到后端
+			
+			if (res.code === 0 && res.data.reviews) {
+				// 转换为前端需要的格式
+				this.comments = res.data.reviews.map(review => {
+					// 处理头像URL - 兼容多种格式
+					let avatarUrl = '/static/default-avatar.png'
+					if (review.user_info) {
+						if (typeof review.user_info.avatar_file === 'string') {
+							// avatar_file 直接是字符串URL
+							avatarUrl = review.user_info.avatar_file
+						} else if (review.user_info.avatar_file && review.user_info.avatar_file.url) {
+							// avatar_file 是对象,有url属性
+							avatarUrl = review.user_info.avatar_file.url
+						} else if (review.user_info.avatar) {
+							// 备用字段 avatar
+							avatarUrl = review.user_info.avatar
+						}
+					}
+					
+					return {
+						name: review.guest_info ? review.guest_info.name : (review.user_info?.nickname || '匿名用户'),
+						avatar: avatarUrl,
+						rating: review.rating,
+						text: review.review_text,
+						images: review.images || []
+					}
+				})
+			} else {
+				this.comments = []
+			}
+		} catch (error) {
+			console.error('加载评价失败:', error)
+			this.comments = []
+			// 不再显示错误提示，静默失败
 		}
+	}
 	}
 }
 </script>

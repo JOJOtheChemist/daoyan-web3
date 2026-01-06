@@ -52,7 +52,7 @@
 			<!-- Points / Share -->
 			<view class="nav-item points-item" @click="handleShare">
 				<view class="points-badge highlight">
-					<text class="pts-val">1.2k 积分</text>
+					<text class="pts-val">{{ formattedPoints }} 积分</text>
 				</view>
 			</view>
 		</view>
@@ -60,6 +60,8 @@
 </template>
 
 <script>
+	import { loadProfileFromCache } from '@/utils/profileHelpers.js'
+
 	export default {
 		name: 'NightBottomBar',
 		props: {
@@ -68,7 +70,38 @@
 				default: 0
 			}
 		},
+		data() {
+			return {
+				points: 0
+			}
+		},
+		computed: {
+			formattedPoints() {
+				if (this.points >= 1000) {
+					return (this.points / 1000).toFixed(1) + 'k'
+				}
+				return this.points
+			}
+		},
+		mounted() {
+			this.loadPoints()
+			uni.$on('USER_INFO_UPDATED', this.handleUserInfoUpdate)
+		},
+		destroyed() {
+			uni.$off('USER_INFO_UPDATED', this.handleUserInfoUpdate)
+		},
 		methods: {
+			loadPoints() {
+				const userInfo = loadProfileFromCache()
+				if (userInfo && userInfo.score !== undefined) {
+					this.points = userInfo.score
+				}
+			},
+			handleUserInfoUpdate(userInfo) {
+				if (userInfo && userInfo.score !== undefined) {
+					this.points = userInfo.score
+				}
+			},
 			goToHome() {
 				uni.switchTab({
 					url: '/pages/night-party/index'

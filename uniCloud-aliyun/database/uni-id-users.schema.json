@@ -90,6 +90,29 @@
             "bsonType": "int",
             "title": "用户积分",
             "defaultValue": 0
+        },
+        "balance": {
+            "bsonType": "int",
+            "title": "账户余额(分)",
+            "defaultValue": 0
+        },
+        "type": {
+            "bsonType": "array",
+            "items": {
+                "bsonType": "string",
+                "enum": [
+                    "user",
+                    "guest",
+                    "builder",
+                    "student",
+                    "vip"
+                ]
+            },
+            "title": "用户类型",
+            "description": "用户身份类型，决定经济权益（如免票、分润）",
+            "defaultValue": [
+                "user"
+            ]
         }
     }
 }

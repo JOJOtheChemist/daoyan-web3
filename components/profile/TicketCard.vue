@@ -50,7 +50,7 @@ export default {
 .ticket-card::after {
   content: '';
   position: absolute;
-  top: 130rpx;
+  top: 180rpx; /* 从 130rpx 增加到 180rpx，给标题更多空间 */
   left: -12rpx;
   width: 24rpx;
   height: 24rpx;
@@ -61,7 +61,7 @@ export default {
 .ticket-card::before {
   content: '';
   position: absolute;
-  top: 130rpx;
+  top: 180rpx; /* 从 130rpx 增加到 180rpx */
   right: -12rpx;
   width: 24rpx;
   height: 24rpx;
@@ -71,7 +71,7 @@ export default {
 
 .ticket-split {
   border-bottom: 4rpx dashed rgba(255, 255, 255, 0.1);
-  margin-top: 24rpx;
+  margin-top: 32rpx; /* 从 24rpx 增加到 32rpx */
   margin-bottom: 24rpx;
 }
 
@@ -95,6 +95,16 @@ export default {
   font-weight: 800;
   margin-bottom: 8rpx;
   color: #F1F1F1;
+  /* 允许文字换行，最多显示2行 */
+  word-wrap: break-word;
+  word-break: break-all;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.4;
+  max-height: 84rpx; /* 30rpx * 1.4 * 2 ≈ 84rpx */
 }
 
 .t-time {

@@ -14,7 +14,7 @@
 			</view>
 			<view class="action-row">
 				<text class="highlight-text">{{ item.priceInfo }}</text>
-				<button class="btn-join" :class="{ 'btn-neon': item.isHot }">
+				<button class="btn-join" :class="btnClass">
 					{{ item.btnText || '报名' }}
 				</button>
 			</view>
@@ -38,6 +38,17 @@ export default {
 		isLarge: {
 			type: Boolean,
 			default: false
+		}
+	},
+	computed: {
+		btnClass() {
+			// 1. 已结束 -> Outlined Black/Lime
+			if (this.item.tag === '已结束' || (this.item.btnText && this.item.btnText.includes('回顾'))) {
+				return 'btn-outline-lime'
+			}
+			// 2. 进行中 (全部) -> Solid Lime (Neon)
+			// Unify style: All active actions are Green
+			return 'btn-neon'
 		}
 	},
 	methods: {
@@ -122,9 +133,15 @@ export default {
 }
 
 .btn-neon {
-	background: #CCFF00;
-	color: #050505;
-	border: none;
+	background: #CCFF00 !important;
+	color: #050505 !important;
+	border: none !important;
 	box-shadow: 0 0 10px rgba(204, 255, 0, 0.3);
+}
+
+.btn-outline-lime {
+	background-color: #000000 !important;
+	color: #CCFF00 !important;
+	border: 1px solid #CCFF00 !important;
 }
 </style>

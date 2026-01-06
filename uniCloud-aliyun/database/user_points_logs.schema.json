@@ -1,0 +1,73 @@
+{
+    "bsonType": "object",
+    "required": [
+        "user_id",
+        "type",
+        "amount",
+        "created_at"
+    ],
+    "permission": {
+        "read": "auth.uid == doc.user_id",
+        "create": false,
+        "update": false,
+        "delete": false
+    },
+    "properties": {
+        "_id": {
+            "description": "ID"
+        },
+        "user_id": {
+            "bsonType": "string",
+            "description": "用户ID",
+            "foreignKey": "uni-id-users._id"
+        },
+        "type": {
+            "bsonType": "int",
+            "description": "类型：1-获取，2-使用",
+            "enum": [
+                1,
+                2
+            ]
+        },
+        "amount": {
+            "bsonType": "int",
+            "description": "变动数量"
+        },
+        "balance": {
+            "bsonType": "int",
+            "description": "变动后余额"
+        },
+        "reason": {
+            "bsonType": "string",
+            "description": "变动原因",
+            "enum": [
+                "check_in",
+                "share_reward",
+                "share_view_reward",
+                "share_registration_reward",
+                "activity_join",
+                "exchange",
+                "admin_adjust",
+                "other"
+            ]
+        },
+        "description": {
+            "bsonType": "string",
+            "description": "描述文案"
+        },
+        "related_id": {
+            "bsonType": "string",
+            "description": "关联业务ID（如活动ID）"
+        },
+        "original_id": {
+            "bsonType": "string",
+            "description": "原始传入的ID（当使用guest_id查找时记录）"
+        },
+        "created_at": {
+            "bsonType": "timestamp",
+            "defaultValue": {
+                "$env": "now"
+            }
+        }
+    }
+}

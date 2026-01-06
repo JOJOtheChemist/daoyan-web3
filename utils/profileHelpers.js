@@ -260,6 +260,10 @@ export function loadProfileFromCache(cacheKey = 'userInfo') {
 export function saveProfileToCache(cacheKey = 'userInfo', data) {
     try {
         uni.setStorageSync(cacheKey, data)
+        // Emit global event for components to react
+        if (cacheKey === 'userInfo') {
+            uni.$emit('USER_INFO_UPDATED', data)
+        }
         return true
     } catch (e) {
         console.error('Save cache error:', e)
@@ -290,136 +294,57 @@ export function handleQrCodePreview(qrCodeUrl) {
  */
 export async function loadGuestInfo(guestId) {
     try {
-        console.log('[loadGuestInfo] === START ===')
-        console.log('[loadGuestInfo] guestId:', guestId)
+        console.log('[loadGuestInfo] === START ===', guestId)
 
-        const db = uniCloud.database()
-        const dbCmd = db.command
+        const appMain = uniCloud.importObject('app-main')
+        const res = await appMain.getGuestProfile({ id: guestId })
 
-        // Load guest profile - ONLY query guest_profiles table
-        console.log('[loadGuestInfo] Querying guest_profiles...')
-        const guestRes = await db.collection('guest_profiles')
-            .doc(guestId)
-            .get()
-
-        console.log('[loadGuestInfo] guestRes:', JSON.stringify(guestRes))
-
-        // Check if data exists in the response
-        if (!guestRes.result || !guestRes.result.data || guestRes.result.data.length === 0) {
-            console.error('[loadGuestInfo] No data returned!')
-            return {
-                success: false,
-                error: `嘉宾不存在 (ID: ${guestId})`
-            }
+        if (res.code !== 0 || !res.data) {
+            return { success: false, error: res.message || '未找到该用户或嘉宾资料' }
         }
 
-        const guest = guestRes.result.data[0]
-        console.log('[loadGuestInfo] guest:', JSON.stringify(guest))
+        const data = res.data
 
-        // Process identity tags
-        const { badge, tags } = processGuestIdentityTags(guest)
-
-        // Build userInfo - ONLY use fields from guest_profiles
+        // Map User/Guest Info
         const userInfo = {
-            _id: guest._id,
-            name: guest.name || '嘉宾',
-            title: guest.title || '',
-            avatar: guest.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + guestId,
-            badge,
-            bio: guest.bio || '探索科技与创新的未来 ✨',
-            tags,
-            level: (guest.type && guest.type.includes('expert')) ? 'PRO' : 'LV.1'
+            _id: data._id,
+            name: data.name || '用户',
+            title: data.title || (data.type === 'user' ? '社区成员' : ''),
+            avatar: data.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + data._id,
+            badge: data.type === 'user' ? (data.badge || 'USER') : processGuestIdentityTags(data).badge, // Simplify
+            bio: data.bio || '探索科技与创新的未来 ✨',
+            tags: data.tags || [],
+            level: (data.type && data.type.includes('expert')) ? 'PRO' : 'LV.1'
         }
 
-        console.log('[loadGuestInfo] userInfo:', JSON.stringify(userInfo))
+        // Special logic for badge if not handled by server
+        if (data.type === 'user' && !data.badge) {
+            const { badge } = processIdentityTags(data) // Use client helper if needed, but data structure might differ
+            userInfo.badge = badge
+        }
 
-        // Get actual follower count (fans)
-        const followRes = await db.collection('user_follows')
-            .where({
-                following_id: guestId,
-                following_type: 'guest'
-            })
-            .count()
-        const fansCount = followRes.result.total || 0
-
-        // Get actual dynamics count (posts)
-        const dynamicsRes = await db.collection('dynamics')
-            .where({
-                guest_id: guestId
-            })
-            .count()
-        const postsCount = dynamicsRes.result.total || 0
-
-        // Get actual activity count
-        const activityCountRes = await db.collection('activities')
-            .where({
-                speakers: dbCmd.elemMatch(dbCmd.eq(guestId))
-            })
-            .count()
-        const activityCount = activityCountRes.result.total || 0
-
-        // Stats in array format for StatsRow component
-        const stats = [
-            { value: activityCount.toString(), label: '参与活动' },
-            { value: '0', label: '支持产品' },
+        // Stats (from Server)
+        const stats = data.stats || [
+            { value: '0', label: '参与活动' },
+            { value: '0', label: '主理项目' },
             { value: '0', label: '关注' },
-            { value: fansCount.toString(), label: '粉丝' },
-            { value: postsCount.toString(), label: '动态' }
+            { value: '0', label: '粉丝' }
         ]
 
-        // Check if current user is following this guest
-        let isFollowed = false
-        try {
-            // Get UID from getCurrentUserInfo() or fallback to storage
-            let uid = null
-            const userInfo = uniCloud.getCurrentUserInfo()
-            if (userInfo && userInfo.uid) {
-                uid = userInfo.uid
-            } else {
-                // Fallback: try to decode from token if possible, or just skip
-                console.warn('[loadGuestInfo] UID not found in uniCloud.getCurrentUserInfo()')
-            }
-            if (uid) {
-                console.log('[loadGuestInfo] Checking follow for uid:', uid, 'guestId:', guestId)
-
-                // Use the database directly to check for either guest or user follow type
-                // This handles cases where a guest was followed before they were linked to a profile
-                const followDoc = await db.collection('user_follows')
-                    .where(dbCmd.and([
-                        { follower_id: uid },
-                        { following_id: guestId },
-                        dbCmd.or([
-                            { following_type: 'guest' },
-                            { following_type: 'user' }
-                        ])
-                    ]))
-                    .get()
-
-                isFollowed = followDoc.result.data.length > 0
-                console.log('[loadGuestInfo] isFollowed result:', isFollowed, 'count:', followDoc.result.data.length)
-            } else {
-                console.log('[loadGuestInfo] User not logged in, skipping follow check')
-            }
-        } catch (e) {
-            console.error('[loadGuestInfo] Check follow status error:', e)
-        }
-
-        console.log('[loadGuestInfo] fans:', fansCount, 'posts:', postsCount, 'isFollowed:', isFollowed)
-        console.log('[loadGuestInfo] === SUCCESS ===')
         return {
             success: true,
             userInfo,
             stats,
-            isFollowed,
-            projects: [],
-            wishList: []
+            projects: data.projects ? mapProjects(data.projects) : [],
+            wishList: [], // Todo: fetch wishlist if needed
+            isFollowed: false, // Handle in client or separate call
+            // Pass raw activities for other helpers if needed
+            rawActivities: data.activity_list || []
         }
+
     } catch (error) {
-        console.error('[loadGuestInfo] === ERROR ===', error)
-        return {
-            success: false,
-            error: error.message || '加载失败'
-        }
+        console.error('[loadGuestInfo] error:', error)
+        return { success: false, error: '加载失败' }
     }
 }
 
@@ -428,28 +353,20 @@ export async function loadGuestInfo(guestId) {
  * @param {string} guestId - 嘉宾ID (member_id from guest_profiles collection)
  * @returns {Promise<Object>} { success, upcomingTickets?, historyList?, error? }
  */
-export async function loadGuestActivities(guestId) {
+export async function loadGuestActivities(guestId, preloadedActivities = null) {
     try {
-        const db = uniCloud.database()
-        const dbCmd = db.command
+        let activitiesData = preloadedActivities
 
-        // Load activities where this guest is a speaker
-        const activitiesRes = await db.collection('activities')
-            .where({
-                speakers: dbCmd.elemMatch(dbCmd.eq(guestId))
-            })
-            .orderBy('start_date', 'desc')
-            .get()
-
-        if (!activitiesRes.result || !activitiesRes.result.data || activitiesRes.result.data.length === 0) {
-            return {
-                success: true,
-                upcomingTickets: [],
-                historyList: []
+        if (!activitiesData) {
+            // If not preloaded, fetch from cloud
+            const appMain = uniCloud.importObject('app-main')
+            const res = await appMain.getGuestProfile({ id: guestId })
+            if (res.code === 0 && res.data) {
+                activitiesData = res.data.activity_list || []
+            } else {
+                activitiesData = []
             }
         }
-
-        const activitiesData = activitiesRes.result.data
 
         const now = Date.now()
         const upcoming = []
@@ -464,14 +381,10 @@ export async function loadGuestActivities(guestId) {
             }
         })
 
-        // Map activities to the correct format
-        const upcomingTickets = mapUpcomingActivities(upcoming)
-        const historyList = mapPastActivities(past)
-
         return {
             success: true,
-            upcomingTickets,
-            historyList
+            upcomingTickets: mapUpcomingActivities(upcoming),
+            historyList: mapPastActivities(past)
         }
     } catch (error) {
         console.error('Load guest activities error:', error)

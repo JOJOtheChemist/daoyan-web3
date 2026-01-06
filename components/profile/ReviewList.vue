@@ -1,19 +1,28 @@
 <template>
   <view class="review-list">
-    <view class="my-review-card" v-for="(review, index) in reviewList" :key="index">
-      <view class="mr-top">
-        <view class="mr-target">
-          <text>评价了</text>
-          <image :src="review.targetIcon" class="mr-icon" mode="aspectFill"></image>
-          <text>{{ review.targetName }}</text>
+    <!-- 评价列表 -->
+    <view v-if="reviewList && reviewList.length > 0" class="reviews-container">
+      <view class="my-review-card" v-for="(review, index) in reviewList" :key="index">
+        <view class="mr-top">
+          <view class="mr-target">
+            <text>评价了</text>
+            <image :src="review.targetIcon" class="mr-icon" mode="aspectFill"></image>
+            <text>{{ review.targetName }}</text>
+          </view>
+          <view class="mr-stars">{{ review.stars }}</view>
         </view>
-        <view class="mr-stars">{{ review.stars }}</view>
+        <view class="mr-text">{{ review.content }}</view>
+        <view class="mr-footer">
+          <text>{{ review.date }}</text>
+          <text>获赞 {{ review.likes }}</text>
+        </view>
       </view>
-      <view class="mr-text">{{ review.content }}</view>
-      <view class="mr-footer">
-        <text>{{ review.date }}</text>
-        <text>获赞 {{ review.likes }}</text>
-      </view>
+    </view>
+    
+    <!-- 空状态 -->
+    <view v-else class="empty-state">
+      <text class="empty-text">暂无评价</text>
+      <text class="empty-hint">参加活动后快来发表评价吧</text>
     </view>
   </view>
 </template>
@@ -32,6 +41,12 @@ export default {
 
 <style scoped>
 .review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.reviews-container {
   display: flex;
   flex-direction: column;
   gap: 24rpx;
@@ -90,5 +105,25 @@ export default {
   color: #6B7280;
   display: flex;
   justify-content: space-between;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 100rpx 40rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.empty-text {
+  font-size: 28rpx;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.empty-hint {
+  font-size: 24rpx;
+  color: #475569;
 }
 </style>

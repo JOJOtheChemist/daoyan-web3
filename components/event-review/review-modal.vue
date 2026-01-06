@@ -81,8 +81,7 @@
 			>
 				<text v-if="!isSubmitting">发布评价</text>
 				<text v-else-if="isSubmitting && !submitSuccess">发布中...</text>
-				<text v-else>🎉 发布成功 +50积分</text>
-				<text v-if="!isSubmitting" class="submit-icon">✈️</text>
+				<text v-else>发布成功 +50积分</text>
 			</button>
 		</view>
 	</view>
@@ -102,10 +101,10 @@ export default {
 			rating: 0,
 			reviewText: '',
 			quickTags: [
-				{ text: '🔥 氛围炸裂', selected: false },
-				{ text: '📚 干货满满', selected: false },
-				{ text: '🤝 认识大佬', selected: false },
-				{ text: '🎵 音乐超好听', selected: false }
+				{ text: '氛围炸裂', selected: false },
+				{ text: '干货满满', selected: false },
+				{ text: '认识大佬', selected: false },
+				{ text: '音乐超好听', selected: false }
 			],
 			uploadedImages: [],
 			isSubmitting: false,
@@ -114,7 +113,7 @@ export default {
 	},
 	computed: {
 		ratingText() {
-			const texts = ['点击星星打分', '需要改进 😞', '勉强及格 😐', '还不错 🙂', '非常满意 😀', '超级推荐 🤩']
+			const texts = ['点击星星打分', '需要改进', '勉强及格', '还不错', '非常满意', '超级推荐']
 			return texts[this.rating] || texts[0]
 		}
 	},

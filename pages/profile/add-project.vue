@@ -63,6 +63,9 @@
 						label="BP 文件 / 产品介绍 (可选)"
 						tips="支持 PDF 格式，最大 15MB"
 					/>
+
+					<!-- 主创团队管理 -->
+					<CreatorManager v-model="formData.founders" />
 				</view>
 				
 				<!-- 提交按钮 -->
@@ -83,6 +86,7 @@ import FeaturesForm from '@/components/project-form/FeaturesForm.vue'
 import TagsSelector from '@/components/project-form/TagsSelector.vue'
 import ImageUploader from '@/components/project-form/ImageUploader.vue'
 import FileUploader from '@/components/project-form/FileUploader.vue'
+import CreatorManager from '@/components/project-form/CreatorManager.vue'
 
 export default {
 	components: {
@@ -90,7 +94,8 @@ export default {
 		FeaturesForm,
 		TagsSelector,
 		ImageUploader,
-		FileUploader
+		FileUploader,
+		CreatorManager
 	},
 	data() {
 		return {
@@ -103,7 +108,10 @@ export default {
 				logo_image: '',
 				bp_file_url: '',
 				bp_file_name: '',
-				features: []
+				bp_file_url: '',
+				bp_file_name: '',
+				features: [],
+				founders: []
 			},
 			isSubmitting: false
 		}
@@ -131,8 +139,14 @@ export default {
 			
 			try {
 				// 调用云对象提交产品
+				// 调用云对象提交产品
 				const appMain = uniCloud.importObject('app-main');
-				const res = await appMain.addProduct(this.formData);
+				// Convert founders object list to ID list for backend storage
+				const submitData = {
+					...this.formData,
+					founders: this.formData.founders.map(f => f._id)
+				};
+				const res = await appMain.addProduct(submitData);
 				
 				uni.hideLoading();
 				

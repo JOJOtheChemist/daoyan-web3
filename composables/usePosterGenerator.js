@@ -7,15 +7,50 @@ export default function usePosterGenerator() {
     const generateActivityPoster = async (activity, referrerId, instance, userInfo) => {
         if (!activity) return { success: false, message: '活动信息为空' }
 
+        return await generatePoster({
+            id: activity._id,
+            title: activity.title,
+            cover: activity.cover_image || (activity.images && activity.images[0]) || '',
+            qrcodeParams: {
+                activityId: activity._id,
+                referrerId: referrerId
+            },
+            userInfo,
+            type: 'activity' // activity or product
+        }, instance)
+    }
+
+    const generateProductPoster = async (product, referrerId, instance, userInfo) => {
+        if (!product) return { success: false, message: '产品信息为空' }
+
+        return await generatePoster({
+            id: product._id,
+            title: product.name,
+            cover: product.cover_image || product.coverImage || '',
+            qrcodeParams: {
+                productId: product._id,
+                referrerId: referrerId
+            },
+            userInfo,
+            type: 'product'
+        }, instance)
+    }
+
+    const generatePoster = async (data, instance) => {
         uni.showLoading({ title: '生成海报中...', mask: true })
 
         try {
             // 1. Get QR Code from Cloud
             const appMain = uniCloud.importObject('app-main')
-            const qrRes = await appMain.getShareQrcode({
-                activityId: activity._id,
-                referrerId: referrerId
-            })
+
+            let qrRes;
+            if (data.type === 'product') {
+                // Assuming we add a new method or use a generic one. 
+                // Let's assume we will use a new method or parameter for products
+                qrRes = await appMain.getProductShareQrcode(data.qrcodeParams)
+            } else {
+                qrRes = await appMain.getShareQrcode(data.qrcodeParams)
+            }
 
             if (qrRes.code !== 0 || !qrRes.data.qrcode_url) {
                 throw new Error(qrRes.message || '获取二维码失败')
@@ -24,10 +59,10 @@ export default function usePosterGenerator() {
             const qrUrl = qrRes.data.qrcode_url
 
             // 2. Download Images (Cover & QR)
-            const coverUrl = activity.cover_image || (activity.images && activity.images[0]) || ''
+            const coverUrl = data.cover
 
             if (!coverUrl) {
-                throw new Error('活动暂无封面图')
+                throw new Error('暂无封面图')
             }
 
             console.log('[Poster] Downloads:', { coverUrl, qrUrl })
@@ -37,6 +72,7 @@ export default function usePosterGenerator() {
                 getImageInfo(coverUrl),
                 downloadFile(qrUrl)
             ])
+
 
             const coverFile = coverInfo.path
 
@@ -80,7 +116,7 @@ export default function usePosterGenerator() {
             ctx.font = 'bold 32px sans-serif'
 
             // Title
-            const title = activity.title || '未命名活动'
+            const title = data.title || '未命名'
             // Top Padding: Reduced from 64 to 50
             // Vertical position relative to cover bottom
             const titleY = coverHeight + 50
@@ -103,8 +139,8 @@ export default function usePosterGenerator() {
 
             // Inviter Name
             // Position: Above Date (GAP 32px)
-            const inviterName = (userInfo && userInfo.nickname) ? userInfo.nickname : '好友'
-            ctx.fillText(`邀请人: ${inviterName}`, 40, height - 40 - 32)
+            const nickname = (data.userInfo && data.userInfo.nickname) ? data.userInfo.nickname : '好友'
+            ctx.fillText(`邀请人: ${nickname}`, 40, height - 40 - 32)
 
             // Wrap canvas drawing in a Promise
             return new Promise((resolve, reject) => {
@@ -195,6 +231,7 @@ export default function usePosterGenerator() {
     }
 
     return {
-        generateActivityPoster
+        generateActivityPoster,
+        generateProductPoster
     }
 }

@@ -6,15 +6,53 @@ module.exports = {
     async getHomeData() {
         const db = uniCloud.database()
         const _ = db.command
+        const now = Date.now()
 
-        // 获取热门活动 (状态=1 报名中 或 状态=3 已结束)
-        const activities = await db.collection('activities')
-            .where({
-                status: _.in([1, 3])
-            })
-            .orderBy('start_date', 'desc')
-            .limit(6)
-            .get()
+        // 1. 获取 "正在开始" (Active) 的活动
+        // 条件：无 status 限制，仅 end_date > now 或 end_date 为空
+        // 排序：按开始时间正序 (Soonest start / Ongoing oldest)
+        const activeWhere = db.command.or([
+            { end_date: _.gt(now) },
+            { end_date: _.eq(null) },
+            { end_date: _.eq("") }
+        ])
+
+        let finalActivities = []
+
+        try {
+            const activeRes = await db.collection('activities')
+                .where(activeWhere)
+                .orderBy('start_date', 'asc')
+                .limit(6)
+                .get()
+
+            finalActivities = activeRes.data || []
+        } catch (e) {
+            console.error('Active activities query failed:', e)
+        }
+
+        // 2. 补充 "已结束" (Past) 的活动
+        if (finalActivities.length < 6) {
+            const limit = 6 - finalActivities.length
+            // 条件：无 status 限制，必须 end_date <= now
+            const pastWhere = {
+                end_date: _.lte(now)
+            }
+
+            try {
+                const pastRes = await db.collection('activities')
+                    .where(pastWhere)
+                    .orderBy('start_date', 'desc') // 越晚开始（即离现在越近的过去）越靠前
+                    .limit(limit)
+                    .get()
+
+                finalActivities = [...finalActivities, ...(pastRes.data || [])]
+            } catch (e) {
+                console.error('Past activities query failed:', e)
+            }
+        }
+
+        const activities = { data: finalActivities }
 
         // 获取精选嘉宾 (type数组包含'guest')
         const guests = await db.collection('guest_profiles')
@@ -54,6 +92,7 @@ module.exports = {
 
         return {
             code: 0,
+            debug_time: new Date().toISOString(), // Debug: Check if code is updated
             data: {
                 activities: activities.data,
                 guests: guests.data,

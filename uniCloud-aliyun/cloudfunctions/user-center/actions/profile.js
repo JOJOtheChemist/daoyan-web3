@@ -19,20 +19,33 @@ module.exports = {
 
         let user = userRes.data[0]
 
+        // 初始化用户类型，默认为 ['user']
+        let userTypes = Array.isArray(user.type) ? user.type : ['user']
+
         // 如果有关联身份，合并嘉宾库的详细数据
         if (user.guest_id) {
             const guestRes = await db.collection('guest_profiles').doc(user.guest_id).get()
             if (guestRes.data.length > 0) {
                 const guest = guestRes.data[0]
+
+                // 合并类型记录
+                if (guest.type) {
+                    const gTypes = Array.isArray(guest.type) ? guest.type : [guest.type]
+                    userTypes = [...new Set([...userTypes, ...gTypes])]
+                }
+
                 // 合并字段，guest 库中的字段优先级更高
                 user = {
                     ...user,
+                    type: userTypes,
                     guest_info: guest, // 完整保留嘉宾原始信息
                     bio: guest.bio || user.bio || '',
                     identities: guest.identities || user.identities || [],
                     title: guest.title || user.title || ''
                 }
             }
+        } else {
+            user.type = userTypes
         }
 
         // 获取统计数据：收藏的产品数和活动数
@@ -94,6 +107,19 @@ module.exports = {
             totalFollowers += myGuestFollowers.total
         }
 
+        // [NEW] Get User Wallet (Balance)
+        try {
+            const walletRes = await db.collection('user_wallets').where({ user_id: auth.uid }).get()
+            if (walletRes.data.length > 0) {
+                user.balance = walletRes.data[0].balance || 0
+            } else {
+                user.balance = 0
+            }
+        } catch (we) {
+            console.error('[user-center] Get Wallet failed', we)
+            user.balance = 0
+        }
+
         user.stats = {
             productCount: productFavCount.total,
             activityCount: activityFavCount.total,
@@ -120,6 +146,34 @@ module.exports = {
         } catch (e) {
             console.error('[user-center] 获取主理项目失败', e)
             user.projects = []
+        }
+
+        // [NEW] 获取会员状态
+        try {
+            const membershipRes = await db.collection('memberships')
+                .where({
+                    user_id: auth.uid,
+                    status: 'active'
+                })
+                .get()
+
+            if (membershipRes.data.length > 0) {
+                const membership = membershipRes.data[0]
+                const isExpired = membership.expired_at && membership.expired_at < Date.now()
+                user.membership = {
+                    is_member: !isExpired,
+                    status: isExpired ? 'expired' : 'active',
+                    expired_at: membership.expired_at
+                }
+            } else {
+                user.membership = {
+                    is_member: false,
+                    status: 'none'
+                }
+            }
+        } catch (me) {
+            console.error('[user-center] 获取会员状态失败', me)
+            user.membership = { is_member: false, status: 'error' }
         }
 
         return {
@@ -312,6 +366,195 @@ module.exports = {
                 inviter_id: user._id,
                 nickname: user.nickname,
                 avatar: user.avatar
+            }
+        }
+    },
+
+    /**
+     * 更新个人资料
+     */
+    async updateMyProfile(ctx, params) {
+        const auth = authenticate(ctx)
+        if (!auth) return { code: 401, message: '未登录' }
+
+        const { nickname, avatar, bio, identities, social_links } = params
+        const db = uniCloud.database()
+        const usersCollection = db.collection('uni-id-users')
+
+        const updateData = {}
+        if (nickname !== undefined) updateData.nickname = nickname
+        if (avatar !== undefined) updateData.avatar = avatar
+        if (bio !== undefined) updateData.bio = bio
+        if (identities !== undefined) updateData.identities = identities
+        if (social_links !== undefined) updateData.social_links = social_links
+
+        if (Object.keys(updateData).length === 0) {
+            return { code: 0, message: '无须更新' }
+        }
+
+        // 1. 更新 uni-id-users
+        await usersCollection.doc(auth.uid).update(updateData)
+
+        // 2. 如果有关联嘉宾身份，同步更新 bio (nickname/avatar 一般只在 user 表维护，除非 guest 表也有冗余)
+        // 检查用户是否有关联 guest_id
+        const userRes = await usersCollection.doc(auth.uid).field({ guest_id: true }).get()
+        if (userRes.data.length > 0 && userRes.data[0].guest_id) {
+            const guestId = userRes.data[0].guest_id
+            const guestUpdateData = {}
+
+            // 如果 guest 库也存了 bio/identities，则同步更新
+            if (bio !== undefined) guestUpdateData.bio = bio
+            if (identities !== undefined) guestUpdateData.identities = identities
+
+            if (Object.keys(guestUpdateData).length > 0) {
+                await db.collection('guest_profiles').doc(guestId).update(guestUpdateData)
+            }
+        }
+
+        return {
+            code: 0,
+            message: '更新成功'
+        }
+    },
+
+    /**
+     * 获取用户参加的活动
+     */
+    async getUserActivities(ctx) {
+        const auth = authenticate(ctx)
+        if (!auth) return { code: 401, message: '未登录' }
+
+        const db = uniCloud.database()
+        const now = Date.now()
+
+        try {
+            // 查询用户的活动报名记录
+            const registrationsRes = await db.collection('registrations')
+                .where({
+                    user_id: auth.uid,
+                    status: 1 // 1=有效
+                })
+                .orderBy('created_at', 'desc')
+                .get()
+
+
+
+            if (registrationsRes.data.length === 0) {
+
+                return {
+                    code: 0,
+                    data: {
+                        upcomingActivities: [],
+                        pastActivities: []
+                    }
+                }
+            }
+
+            // 获取所有关联的活动详情
+            const activityIds = registrationsRes.data.map(r => r.activity_id)
+
+
+            const activitiesRes = await db.collection('activities')
+                .where({
+                    _id: db.command.in(activityIds)
+                })
+                .get()
+
+
+
+            // 创建活动ID到活动详情的映射
+            const activityMap = {}
+            activitiesRes.data.forEach(activity => {
+                activityMap[activity._id] = activity
+
+            })
+
+            // 分类活动：即将参加 vs 历史活动
+            const upcomingActivities = []
+            const pastActivities = []
+
+            // 使用 Set 来去重，防止同一活动多次报名导致重复显示
+            const processedActivityIds = new Set()
+
+            registrationsRes.data.forEach(registration => {
+                const activity = activityMap[registration.activity_id]
+                if (!activity) {
+
+                    return
+                }
+
+                // 如果已经处理过这个活动，跳过
+                if (processedActivityIds.has(activity._id)) {
+                    return
+                }
+                processedActivityIds.add(activity._id)
+
+                const activityData = {
+                    _id: activity._id,
+                    title: activity.title || activity.name,
+                    category: activity.category || 'EVENT',
+                    start_time: activity.start_time || activity.start_date || 0,
+                    end_time: activity.end_time || activity.end_date || 0,
+                    location: (activity.location && activity.location.name) || (activity.location && activity.location.address) || '线上',
+                    ticket_id: registration.ticket_id || registration._id,
+                    reviewed: registration.reviewed || false
+                }
+
+                // 优化判断逻辑：优先使用 end_time，如果活动还未结束就算"即将参加"
+                // 如果没有 end_time，则用 start_time 判断
+                let isUpcoming = false
+
+                const endTime = activity.end_time || activity.end_date
+                const startTime = activity.start_time || activity.start_date
+
+                if (endTime) {
+                    // 如果有结束时间，判断是否已结束
+                    isUpcoming = endTime > now
+
+                } else if (startTime) {
+                    // 如果没有结束时间但有开始时间，判断是否还未开始
+                    isUpcoming = startTime > now
+
+                } else {
+                    // 如果都没有，默认归为即将参加
+                    isUpcoming = true
+
+                }
+
+                if (isUpcoming) {
+                    upcomingActivities.push(activityData)
+                } else {
+                    pastActivities.push(activityData)
+                }
+            })
+
+
+
+            // 按时间排序（安全处理 undefined）
+            upcomingActivities.sort((a, b) => {
+                const timeA = a.start_time || 0
+                const timeB = b.start_time || 0
+                return timeA - timeB
+            })
+            pastActivities.sort((a, b) => {
+                const timeA = a.start_time || 0
+                const timeB = b.start_time || 0
+                return timeB - timeA
+            })
+
+            return {
+                code: 0,
+                data: {
+                    upcomingActivities,
+                    pastActivities
+                }
+            }
+        } catch (error) {
+            console.error('[user-center] 获取用户活动失败:', error)
+            return {
+                code: -1,
+                message: '获取活动失败',
+                error: error.message
             }
         }
     }

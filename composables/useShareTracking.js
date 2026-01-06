@@ -128,3 +128,33 @@ export async function getActivityShareStats(activityId) {
         return { code: -1, message: error.message }
     }
 }
+
+/**
+ * Generate Product Share Config
+ * @param {string} productId
+ * @param {string} productTitle
+ * @param {string} userId
+ * @param {string} imageUrl
+ * @param {string} nickname
+ */
+export function generateProductShareConfig(productId, productTitle, userId, imageUrl = '', nickname = '') {
+    const inviterText = nickname ? ` 邀请人: ${nickname}` : '';
+    const defaultTitle = `邀请体验产品 ${productTitle}${inviterText}`;
+    const shareImage = imageUrl || undefined
+
+    return {
+        // Share to Friend
+        shareAppMessage: {
+            title: defaultTitle,
+            path: `/pages/product-detail/product-detail?id=${productId}&from_user=${userId}`,
+            imageUrl: shareImage
+        },
+        // Share to Timeline
+        shareTimeline: {
+            title: defaultTitle,
+            query: `id=${productId}&from_user=${userId}`,
+            imageUrl: shareImage
+        }
+    }
+}
+

@@ -27,6 +27,13 @@ module.exports = {
             }
 
             const product = result.data[0];
+
+            // Increment View Count
+            await db.collection('products').doc(id).update({
+                view_count: db.command.inc(1)
+            });
+            product.view_count = (product.view_count || 0) + 1;
+
             console.log('Found product:', product.name, 'Founders ID list:', product.founders);
 
             // 如果有创始人ID列表，获取创始人详情 (从 guest_profiles 获取)
@@ -41,6 +48,58 @@ module.exports = {
                 console.log('Fetched founder details count:', founderRes.data.length);
             }
 
+            // Construct Dynamic Stats
+            // Request: View Count, Platform Rating (from reviews)
+            const viewCount = product.view_count || 0;
+            let ratingVal = '0.0';
+            let reviewCount = 0;
+
+            // [FIX] Always calculate fresh stats from product_reviews to ensure accuracy
+            // This prevents "0.0" rating when reviews actually exist but cached product.review_stats is out of sync
+            try {
+                const reviewsRes = await db.collection('product_reviews')
+                    .where({
+                        product_id: id,
+                        status: 'published'
+                    })
+                    .field({ rating: 1 })
+                    .get();
+
+                if (reviewsRes.data && reviewsRes.data.length > 0) {
+                    let total = 0;
+                    reviewsRes.data.forEach(r => {
+                        const v = parseFloat(r.rating);
+                        if (!isNaN(v)) total += v;
+                    });
+                    reviewCount = reviewsRes.data.length;
+                    ratingVal = (total / reviewCount).toFixed(1);
+
+                    // Optional: Update cache asynchronously if needed, but for now just use the fresh data
+                } else if (product.rating && product.rating.toString().includes('⭐')) {
+                    // Fallback to legacy string rating if no real reviews yet
+                    ratingVal = product.rating.replace('⭐', '');
+                }
+            } catch (err) {
+                console.error('Real-time rating calc error:', err);
+                // Fallback to cached stats if query fails
+                if (product.review_stats && product.review_stats.avg_score) {
+                    ratingVal = product.review_stats.avg_score.toFixed(1);
+                }
+            }
+
+            // Update the product object so frontend receives correct numbers
+            product.review_stats = {
+                count: reviewCount,
+                avg_score: parseFloat(ratingVal)
+            };
+
+            // Default Stats if not customized
+            product.stats = [
+                { label: "浏览量", value: String(viewCount), highlight: false },
+                { label: "平台评分", value: ratingVal, highlight: true }
+                // { label: "企业采纳率", value: "92%", highlight: false } // Removed or kept as optional
+            ];
+
             return {
                 code: 0,
                 data: product
@@ -49,7 +108,7 @@ module.exports = {
             console.error('Product Detail Query Error:', e);
             return {
                 code: -1,
-                message: '查询异常'
+                message: '查询异常: ' + e.message
             }
         }
     },
@@ -61,6 +120,9 @@ module.exports = {
         const db = uniCloud.database()
 
         const result = await db.collection('products')
+            .where({
+                status: 1
+            })
             .orderBy('order', 'desc')
             .orderBy('created_at', 'desc')
             .get()
@@ -92,6 +154,8 @@ module.exports = {
             const uid = auth.uid
 
             // 验证必填字段 (logo_image为可选)
+            // [Modified] Added 'founders' if needed, but keeping it flexible. 
+            // If founders is passed, we trust it (or validate roughly).
             const requiredFields = ['name', 'introduction', 'description', 'tags', 'cover_image']
             for (const field of requiredFields) {
                 if (!productData[field] ||
@@ -107,7 +171,8 @@ module.exports = {
             // 构建产品数据
             const product = {
                 ...productData,
-                creator_id: uid,  // 关联创建者
+                creator_id: uid,  // 关联提交者
+                founders: productData.founders || [], // [NEW] Save founders list
                 status: 0,  // 0: 待审核, 1: 已通过, 2: 已拒绝
                 created_at: Date.now(),
                 updated_at: Date.now()
@@ -277,7 +342,6 @@ module.exports = {
                     founders: founderIds,
                     created_at: Date.now()
                 },
-                // Insert other products without specific founders for now to keep it simple, or add others logic
                 {
                     name: "Notion AI",
                     description: "智能笔记助手，提升工作效率",
@@ -329,6 +393,299 @@ module.exports = {
                 code: -1,
                 message: '云端同步异常: ' + e.message
             }
+        }
+    },
+
+    /**
+     * 提交产品评价
+     * @param {Object} reviewData
+     */
+    async submitProductReview(reviewData) {
+        const db = uniCloud.database()
+        const { authenticate } = require('auth-utils')
+        const pointsController = require('./points')
+
+        const auth = authenticate(this)
+        if (!auth) {
+            return {
+                code: 401,
+                message: '请先登录'
+            }
+        }
+
+        const { product_id, rating, review_text, tags, images } = reviewData
+        const uid = auth.uid
+
+        if (!product_id || !rating) {
+            return {
+                code: -1,
+                message: '参数不完整'
+            }
+        }
+
+        try {
+            // 0. 检查是否重复评价
+            const existingReview = await db.collection('product_reviews').where({
+                product_id: product_id,
+                user_id: uid
+            }).count()
+
+            if (existingReview.total > 0) {
+                return {
+                    code: -1,
+                    message: '您已经评价过该产品'
+                }
+            }
+
+            // 1. 获取用户信息 (Optional for logic but good for completeness)
+            // const userRes = await db.collection('uni-id-users').doc(uid).field({ nickname: 1, avatar_file: 1 }).get()
+
+            // 2. 尝试获取 guest_profile
+            let guestId = null
+            const guestRes = await db.collection('guest_profiles').where({ uid: uid }).get()
+            if (guestRes.data && guestRes.data.length > 0) {
+                guestId = guestRes.data[0]._id
+            }
+
+            // 3. 创建评价记录
+            const review = {
+                product_id,
+                user_id: uid,
+                guest_id: guestId,
+                rating,
+                review_text,
+                tags: tags || [],
+                images: images || [],
+                status: 'published',
+                created_at: Date.now(),
+                updated_at: Date.now(),
+                helpful_count: 0
+            }
+
+            const addRes = await db.collection('product_reviews').add(review)
+
+            // 3.5 积分奖励
+            let pointsEarned = 50
+            if (review_text && review_text.length >= 50) pointsEarned = 100
+
+            try {
+                await pointsController.changePoints({
+                    userId: uid,
+                    amount: pointsEarned,
+                    reason: 'product_review',
+                    description: '评价产品奖励',
+                    relatedId: addRes.id
+                })
+            } catch (pointErr) {
+                console.error('Points Award Error:', pointErr)
+                // Consume error so review isn't rolled back effectively (user perspective)
+            }
+
+            // 4. 更新产品统计数据 (Recalculate Average in Memory)
+            // Use in-memory calculation to safely handle potential mixed types (string vs number) in legacy data
+            try {
+                const allReviewsRes = await db.collection('product_reviews')
+                    .where({
+                        product_id: product_id,
+                        status: 'published'
+                    })
+                    .field({ rating: 1 })
+                    .get()
+
+                let totalScore = 0
+                let count = 0
+
+                if (allReviewsRes.data && allReviewsRes.data.length > 0) {
+                    allReviewsRes.data.forEach(r => {
+                        // Ensure we parse whatever is there (string "5" or number 5)
+                        const val = parseFloat(r.rating)
+                        if (!isNaN(val)) {
+                            totalScore += val
+                            count++
+                        }
+                    })
+                }
+
+                const avgScore = count > 0 ? (totalScore / count) : 0
+
+                await db.collection('products').doc(product_id).update({
+                    review_stats: {
+                        count: count,
+                        avg_score: Number(avgScore.toFixed(1))
+                    }
+                })
+
+                console.log(`Product ${product_id} stats updated: Count=${count}, Avg=${avgScore.toFixed(1)}`)
+            } catch (aggErr) {
+                console.error('Stats Update Error:', aggErr)
+                // Consume error so the review submission itself doesn't fail for the user
+            }
+
+            return {
+                code: 0,
+                message: '评价成功',
+                data: {
+                    points_earned: pointsEarned
+                }
+            }
+        } catch (e) {
+            console.error('Submit Product Review Error:', e)
+            return {
+                code: -1,
+                message: '评价失败: ' + e.message
+            }
+        }
+    },
+
+    /**
+     * 获取产品评价列表
+     */
+    async getProductReviews({ product_id, page = 1, page_size = 20 }) {
+        const db = uniCloud.database()
+
+        try {
+            const skip = (page - 1) * page_size
+
+            const result = await db.collection('product_reviews')
+                .where({
+                    product_id: product_id,
+                    status: 'published'
+                })
+                .orderBy('created_at', 'desc')
+                .skip(skip)
+                .limit(page_size)
+                .get()
+
+            const reviews = result.data
+
+            for (let review of reviews) {
+                if (review.guest_id) {
+                    const guest = await db.collection('guest_profiles').doc(review.guest_id).field({ name: 1, avatar: 1 }).get()
+                    if (guest.data && guest.data.length > 0) {
+                        review.user_info = {
+                            nickname: guest.data[0].name,
+                            avatar: guest.data[0].avatar
+                        }
+                        continue
+                    }
+                }
+
+                if (review.user_id) {
+                    const user = await db.collection('uni-id-users').doc(review.user_id).field({ nickname: 1, avatar_file: 1, avatar: 1 }).get()
+                    if (user.data && user.data.length > 0) {
+                        const u = user.data[0]
+                        review.user_info = {
+                            nickname: u.nickname || '匿名用户',
+                            avatar: (u.avatar_file && u.avatar_file.url) ? u.avatar_file.url : (u.avatar || '')
+                        }
+                    }
+                }
+            }
+
+            return {
+                code: 0,
+                data: {
+                    reviews
+                }
+            }
+        } catch (e) {
+            console.error('Get Product Reviews Error:', e)
+            return {
+                code: -1,
+                message: '获取评价失败'
+            }
+        }
+    },
+
+    /**
+     * Generate Product Share QR Code
+     * @param {String} productId
+     * @param {String} referrerId
+     */
+    async getProductShareQrcode({ productId, referrerId }) {
+        if (!productId) return { code: -1, message: 'ID required' };
+
+        const db = uniCloud.database();
+        const collection = db.collection('share_codes');
+
+        try {
+            // 1. Generate or Retrieve Short Code
+            function generateShortCode() {
+                const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+                let res = '';
+                for (let i = 0; i < 6; i++) {
+                    res += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                return res;
+            }
+
+            let shortCode = generateShortCode();
+
+            await collection.doc(shortCode).set({
+                params: { productId, referrerId, type: 'product' },
+                created_at: Date.now()
+            });
+
+            // 2. Call WeChat API
+            const scene = `s=${shortCode}`;
+
+            // Use hardcoded APPID/SECRET or fetch from config
+            // Assuming same config as activity
+            const APPID = 'wx57bdd59a7a3a3e9f';
+            const SECRET = 'de106a6f68e226e62d2271ed0b655b18';
+
+            const tokenRes = await uniCloud.httpclient.request(
+                `https://api.weixin.qq.com/cgi-bin/token?grant_type=client_credential&appid=${APPID}&secret=${SECRET}`,
+                { method: 'GET', dataType: 'json' }
+            );
+
+            if (!tokenRes.data.access_token) {
+                throw new Error('Get access token failed');
+            }
+
+            const accessToken = tokenRes.data.access_token;
+
+            const codeRes = await uniCloud.httpclient.request(
+                `https://api.weixin.qq.com/wxa/getwxacodeunlimit?access_token=${accessToken}`,
+                {
+                    method: 'POST',
+                    dataType: 'arraybuffer',
+                    headers: { 'Content-Type': 'application/json' },
+                    data: {
+                        scene: scene,
+                        page: 'pages/product-detail/product-detail', // Point to product detail page
+                        width: 430,
+                        check_path: false,
+                        env_version: 'trial' // Use 'trial' for testing
+                    }
+                }
+            );
+
+            if (codeRes.data.byteLength < 1000) {
+                const errText = Buffer.from(codeRes.data).toString();
+                console.error('WeChat QR Error:', errText);
+                throw new Error('WeChat generation failed: ' + errText);
+            }
+
+            // 3. Upload to Cloud Storage
+            const timestamp = Date.now();
+            const fileName = `product-share/${productId}-${shortCode}.png`;
+            const uploadRes = await uniCloud.uploadFile({
+                cloudPath: fileName,
+                fileContent: Buffer.from(codeRes.data)
+            });
+
+            return {
+                code: 0,
+                data: {
+                    qrcode_url: uploadRes.fileID,
+                    short_code: shortCode
+                }
+            };
+
+        } catch (e) {
+            console.error('getProductShareQrcode Error:', e);
+            return { code: -1, message: 'Generate failed: ' + e.message };
         }
     }
 }

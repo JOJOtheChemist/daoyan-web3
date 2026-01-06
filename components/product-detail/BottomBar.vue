@@ -5,10 +5,10 @@
         :class="['icon-box', liked ? 'active' : '']" 
         @tap="handleLike"
       >
-        <text>{{ liked ? '❤️' : '🤍' }}</text>
+        <uni-icons :type="liked ? 'heart-filled' : 'heart'" size="24" :color="liked ? '#ef4444' : '#F1F1F1'"></uni-icons>
       </view>
-      <view class="icon-box" @tap="handleShare">
-        <text>🔗</text>
+      <view class="icon-box share-box" @tap="handleShare">
+        <text class="share-text">转发</text>
       </view>
       <view v-if="bpFileUrl" class="icon-box bp-btn" @tap="handleViewBP">
         <text>BP</text>
@@ -40,7 +40,6 @@ export default {
     },
     handleShare() {
       this.$emit('share');
-      uni.showToast({ title: '分享功能开发中', icon: 'none' });
     },
     handleCTA() {
       this.$emit('cta-click');
@@ -94,6 +93,19 @@ export default {
 
 .icon-box.active {
   background: rgba(239, 68, 68, 0.2);
+}
+
+.icon-box.share-box {
+  width: auto;
+  padding: 0 24rpx;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 40rpx;
+}
+
+.share-text {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #F1F1F1;
 }
 
 .icon-box.bp-btn {

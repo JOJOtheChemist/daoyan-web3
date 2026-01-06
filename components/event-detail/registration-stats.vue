@@ -26,12 +26,13 @@
 
 		<view class="participants-row">
 			<view class="avatar-group">
-				<!-- Show placeholder avatars if 0, or actual ones if > 0 -->
-				<template v-if="currentStats.current > 0">
-					<image v-for="i in Math.min(currentStats.current, 4)" :key="i" 
-						:src="'https://api.dicebear.com/7.x/avataaars/svg?seed=' + (activity._id + i)" 
+				<!-- Show real participants if any -->
+				<template v-if="currentStats.participants && currentStats.participants.length > 0">
+					<image v-for="(p, i) in currentStats.participants" :key="i" 
+						:src="p.avatar" 
 						class="participant-avatar" 
-						mode="aspectFill" />
+						mode="aspectFill"
+						@tap="goUserDetail(p)" />
 				</template>
 				<template v-else>
 					<view class="participant-avatar empty-avatar" v-for="i in 3" :key="'e'+i">
@@ -60,8 +61,12 @@ export default {
 				total: 100,
 				ratios: [
 					{ label: '投资人', value: 0, color: '#CCFF00' },
-					{ label: '主理人', value: 0, color: '#3A41C6' },
-					{ label: '开发者', value: 0, color: '#6C5DD3' }
+					{ label: '创业者', value: 0, color: '#3A41C6' },
+					{ label: '行业专家', value: 0, color: '#6C5DD3' },
+					{ label: '设计师', value: 0, color: '#4ADE80' },
+					{ label: '运营者', value: 0, color: '#FF6B6B' },
+					{ label: '开发者', value: 0, color: '#2D9CDB' },
+					{ label: '自媒体', value: 0, color: '#F2994A' }
 				]
 			};
 			if (!this.activity || !this.activity.registration_stats) return defaults;
@@ -70,7 +75,8 @@ export default {
 			return {
 				current: stats.current || 0,
 				total: stats.total || 0,
-				ratios: (stats.ratios && stats.ratios.length > 0) ? stats.ratios : defaults.ratios
+				ratios: (stats.ratios && stats.ratios.length > 0) ? stats.ratios : defaults.ratios,
+				participants: stats.recent_participants || []
 			};
 		},
 		totalRatio() {
@@ -82,6 +88,12 @@ export default {
 			if (!this.activity) return;
 			uni.navigateTo({
 				url: `/pages/participants/index?id=${this.activity._id}`
+			});
+		},
+		goUserDetail(p) {
+			if (!p || !p._id) return;
+			uni.navigateTo({
+				url: `/pages/user-profile/user-profile?id=${p._id}`
 			});
 		}
 	}
@@ -123,9 +135,10 @@ export default {
 }
 
 .stats-bars {
-	display: flex;
-	flex-direction: column;
-	gap: 20rpx;
+	display: grid;
+	grid-template-columns: repeat(4, 1fr); /* Four columns */
+	column-gap: 16rpx;
+	row-gap: 16rpx;
 	margin-bottom: 32rpx;
 }
 

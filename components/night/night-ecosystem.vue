@@ -128,7 +128,15 @@
 		props: {
 			partners: {
 				type: Array,
-				default: () => []
+				default: () => [
+					{ name: "中关村创业大街", logo: "https://mp-acf0fccd-b0c4-47f7-bc1b-a0497d3ffe6a.cdn.bspapp.com/%E5%90%88%E4%BD%9Clogo/%E4%B8%AD%E5%85%B3%E6%9D%91logo.png", order: 100 },
+					{ name: "九块积木", logo: "https://mp-acf0fccd-b0c4-47f7-bc1b-a0497d3ffe6a.cdn.bspapp.com/%E5%90%88%E4%BD%9Clogo/%E4%B9%9D%E5%9D%97%E7%A7%AF%E6%9C%A8rgb%E9%BB%91%E7%99%BD.png", order: 90 },
+					{ name: "金砖公司", logo: "https://mp-acf0fccd-b0c4-47f7-bc1b-a0497d3ffe6a.cdn.bspapp.com/%E5%90%88%E4%BD%9Clogo/%E4%BC%81%E5%AE%A3-%E9%87%91%E7%A0%96%E5%85%AC%E5%8F%B8%E7%AE%80%E7%A7%B0%EF%BC%88%E5%85%A8%2B%E8%8B%B1%E6%96%87%EF%BC%89.png", order: 80 },
+					{ name: "易佰众创", logo: "https://mp-acf0fccd-b0c4-47f7-bc1b-a0497d3ffe6a.cdn.bspapp.com/%E5%90%88%E4%BD%9Clogo/%E6%98%93%E4%BD%B0%E4%BC%97%E5%88%9B.png", order: 70 },
+					{ name: "由外", logo: "https://mp-acf0fccd-b0c4-47f7-bc1b-a0497d3ffe6a.cdn.bspapp.com/%E5%90%88%E4%BD%9Clogo/%E7%94%B1%E5%A4%96logo.png", order: 60 },
+					{ name: "索亚普", logo: "https://mp-acf0fccd-b0c4-47f7-bc1b-a0497d3ffe6a.cdn.bspapp.com/%E5%90%88%E4%BD%9Clogo/%E7%B4%A2%E4%BA%9A%E6%99%AE%20%E6%A0%87%E5%BF%97_transparent.png", order: 50 },
+					{ name: "车库咖啡", logo: "https://mp-acf0fccd-b0c4-47f7-bc1b-a0497d3ffe6a.cdn.bspapp.com/%E5%90%88%E4%BD%9Clogo/%E8%BD%A6%E5%BA%93%E5%92%96%E5%95%A1logo-%E7%99%BD%E8%89%B2%E9%80%8F%E6%98%8E.png", order: 40 }
+				]
 			},
 			experts: {
 				type: Array,
@@ -140,13 +148,31 @@
 			}
 		},
 		computed: {
+			displayPartners() {
+				let list = []
+				if (!this.partners || this.partners.length === 0) {
+					list = [
+						{ name: "中关村创业大街", logo: "https://mp-acf0fccd-b0c4-47f7-bc1b-a0497d3ffe6a.cdn.bspapp.com/%E5%90%88%E4%BD%9Clogo/%E4%B8%AD%E5%85%B3%E6%9D%91logo.png", order: 100 },
+						{ name: "九块积木", logo: "https://mp-acf0fccd-b0c4-47f7-bc1b-a0497d3ffe6a.cdn.bspapp.com/%E5%90%88%E4%BD%9Clogo/%E4%B9%9D%E5%9D%97%E7%A7%AF%E6%9C%A8rgb%E9%BB%91%E7%99%BD.png", order: 90 },
+						{ name: "金砖公司", logo: "https://mp-acf0fccd-b0c4-47f7-bc1b-a0497d3ffe6a.cdn.bspapp.com/%E5%90%88%E4%BD%9Clogo/%E4%BC%81%E5%AE%A3-%E9%87%91%E7%A0%96%E5%85%AC%E5%8F%B8%E7%AE%80%E7%A7%B0%EF%BC%88%E5%85%A8%2B%E8%8B%B1%E6%96%87%EF%BC%89.png", order: 80 },
+						{ name: "易佰众创", logo: "https://mp-acf0fccd-b0c4-47f7-bc1b-a0497d3ffe6a.cdn.bspapp.com/%E5%90%88%E4%BD%9Clogo/%E6%98%93%E4%BD%B0%E4%BC%97%E5%88%9B.png", order: 70 },
+						{ name: "由外", logo: "https://mp-acf0fccd-b0c4-47f7-bc1b-a0497d3ffe6a.cdn.bspapp.com/%E5%90%88%E4%BD%9Clogo/%E7%94%B1%E5%A4%96logo.png", order: 60 },
+						{ name: "索亚普", logo: "https://mp-acf0fccd-b0c4-47f7-bc1b-a0497d3ffe6a.cdn.bspapp.com/%E5%90%88%E4%BD%9Clogo/%E7%B4%A2%E4%BA%9A%E6%99%AE%20%E6%A0%87%E5%BF%97_transparent.png", order: 50 },
+						{ name: "车库咖啡", logo: "https://mp-acf0fccd-b0c4-47f7-bc1b-a0497d3ffe6a.cdn.bspapp.com/%E5%90%88%E4%BD%9Clogo/%E8%BD%A6%E5%BA%93%E5%92%96%E5%95%A1logo-%E7%99%BD%E8%89%B2%E9%80%8F%E6%98%8E.png", order: 40 }
+					]
+				} else {
+					list = this.partners
+				}
+				// 过滤掉没有 logo 且没有名字的无效数据
+				return list.filter(item => item && (item.logo || item.name))
+			},
 			partnersRow1() {
-				if (!this.partners || this.partners.length === 0) return []
-				return this.partners.slice(0, Math.ceil(this.partners.length / 2))
+				const list = this.displayPartners
+				return list.slice(0, Math.ceil(list.length / 2))
 			},
 			partnersRow2() {
-				if (!this.partners || this.partners.length === 0) return []
-				return this.partners.slice(Math.ceil(this.partners.length / 2))
+				const list = this.displayPartners
+				return list.slice(Math.ceil(list.length / 2))
 			}
 		},
 		methods: {

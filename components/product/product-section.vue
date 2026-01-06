@@ -34,9 +34,15 @@
 					<view class="card-footer">
 						<view class="prod-meta">
 							<view class="prod-tag" :class="{highlight: item.is_highlight}">{{ item.tags && item.tags[0] }}</view>
-							<text class="rating">{{ item.rating }}</text>
 						</view>
-						<view class="prod-name">{{ item.name }}</view>
+						
+						<view class="name-row">
+							<view class="prod-name">{{ item.name }}</view>
+							<view class="rating-inline" v-if="hasScore(item)">
+								<text class="rating-star">★</text>
+								<text class="rating-score">{{ getScore(item) }}</text>
+							</view>
+						</view>
 						<view class="prod-desc">{{ item.description }}</view>
 					</view>
 				</view>
@@ -49,7 +55,7 @@
 
 <script>
 	export default {
-		name: 'NightProductsSection',
+		name: 'ProductSection',
 		props: {
 			products: {
 				type: Array,
@@ -60,18 +66,62 @@
 				default: false
 			}
 		},
+		mounted() {
+			console.log('ProductSection mounted, products:', this.products);
+		},
+		watch: {
+			products: {
+				handler(newVal) {
+					console.log('ProductSection products updated:', newVal);
+					if (newVal && newVal.length > 0) {
+						console.log('Sample product score:', this.getScore(newVal[0]));
+					}
+				},
+				deep: true,
+				immediate: true
+			}
+		},
 		methods: {
 			goToProductDetail(index) {
 				const item = this.products[index]
+				console.log('Clicked product:', item)
+				
 				if (!item) return
+				
+				// Fallback: check _id first, then id
+				const productId = item._id || item.id
+				
+				if (!productId) {
+					console.error('Product ID missing for item:', item)
+					uni.showToast({
+						title: '产品ID缺失',
+						icon: 'none'
+					})
+					return
+				}
+				
 				uni.navigateTo({
-					url: `/pages/product-detail/product-detail?id=${item._id}`
+					url: `/pages/product-detail/product-detail?id=${productId}`
 				})
 			},
 			getPlaceholder(name) {
 				if (!name) return 'AI'
 				return name.substring(0, 2).toUpperCase()
-			}
+			},
+			hasScore(item) {
+				const s = this.getScore(item);
+				return s !== 0 && s !== '0' && s !== '0.0' && s !== '';
+			},
+			getScore(item) {
+				if (item.review_stats && item.review_stats.avg_score > 0) {
+					return Number(item.review_stats.avg_score).toFixed(1);
+				}
+				if (item.rating) {
+					// Fallback to legacy string rating if no real reviews yet
+					return String(item.rating).replace('⭐', '').trim();
+				}
+				return 0;
+			},
 		}
 	}
 </script>
@@ -176,14 +226,49 @@
 		color: #64748b;
 	}
 
+	/* New Layout Styles */
+	.name-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-bottom: 4px;
+	}
+	
 	.prod-name {
 		font-weight: 700;
 		font-size: 14px;
 		color: #F1F1F1;
-		margin-bottom: 4px;
-		white-space: normal;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		flex: 1;
+		margin-bottom: 0; /* Reset */
+		margin-right: 4px;
 	}
 	
+	.rating-inline {
+		display: flex;
+		align-items: center;
+		gap: 2px;
+		background: rgba(255, 255, 255, 0.1);
+		padding: 2px 4px;
+		border-radius: 4px;
+		flex-shrink: 0;
+	}
+	
+	.rating-star {
+		font-size: 10px;
+		color: #FFD700;
+		line-height: 1;
+	}
+	
+	.rating-score {
+		font-size: 10px;
+		color: #CCFF00;
+		font-weight: 700;
+		line-height: 1;
+	}
+
 	.prod-desc {
 		font-size: 10px; 
 		color: #94a3b8; 
@@ -192,6 +277,10 @@
 		border-radius: 8px;
 		white-space: normal;
         line-height: 1.4;
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		overflow: hidden;
 	}
 
 	/* Skeleton Styles */

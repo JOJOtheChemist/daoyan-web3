@@ -2,7 +2,7 @@
     "bsonType": "object",
     "required": [
         "activity_id",
-        "viewer_id",
+        "viewer_uni_id",
         "view_date",
         "created_at"
     ],
@@ -10,13 +10,21 @@
         "_id": {
             "description": "记录ID"
         },
-        "referrer_id": {
+        "viewer_uni_id": {
             "bsonType": "string",
-            "description": "转发者用户ID（如果是通过转发进来的）"
+            "description": "浏览者uni-id-users._id"
         },
-        "viewer_id": {
+        "viewer_guest_id": {
             "bsonType": "string",
-            "description": "浏览者用户ID"
+            "description": "浏览者guest_profiles._id（可为空）"
+        },
+        "referrer_uni_id": {
+            "bsonType": "string",
+            "description": "转发者uni-id-users._id（可为空）"
+        },
+        "referrer_guest_id": {
+            "bsonType": "string",
+            "description": "转发者guest_profiles._id（可为空）"
         },
         "activity_id": {
             "bsonType": "string",

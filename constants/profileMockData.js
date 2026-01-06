@@ -1,10 +1,7 @@
 // Profile mock data constants
 // 个人资料页面的模拟数据
 
-export const DEFAULT_CONTACTS = [
-    { icon: '📧', label: 'contact@zgc.ai' },
-    { icon: '🌐', label: '个人主页' }
-]
+export const DEFAULT_CONTACTS = []
 
 export const DEFAULT_VIPINFO = {
     type: 'PRO 会员',

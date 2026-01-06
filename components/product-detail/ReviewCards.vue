@@ -32,6 +32,18 @@
           </view>
           <text class="rc-stars">{{ generateStars(review.stars) }}</text>
           <text class="rc-content">{{ review.content }}</text>
+          
+          <!-- Image Grid -->
+          <view v-if="review.images && review.images.length > 0" class="rc-images">
+            <image 
+              v-for="(img, imgIndex) in review.images" 
+              :key="imgIndex"
+              :src="img"
+              class="rc-img-thumb"
+              mode="aspectFill"
+              @tap.stop="previewImage(review.images, imgIndex)"
+            ></image>
+          </view>
         </view>
       </view>
     </scroll-view>
@@ -57,13 +69,15 @@ export default {
           username: '@UI_Designer_V',
           avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=U1',
           stars: 5,
-          content: '生成的矢量图质量非常高，直接省去了我 50% 的画图标时间，神器！'
+          content: '生成的矢量图质量非常高，直接省去了我 50% 的画图标时间，神器！',
+          images: []
         },
         {
           username: '@Product_X',
           avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=U2',
           stars: 4,
-          content: '风格迁移功能很惊艳，但是目前的额度有点少，希望增加企业版。'
+          content: '风格迁移功能很惊艳，但是目前的额度有点少，希望增加企业版。',
+          images: []
         }
       ]
     }
@@ -76,7 +90,12 @@ export default {
     },
     handleWriteReview() {
       this.$emit('write-review');
-      uni.showToast({ title: '评价功能开发中', icon: 'none' });
+    },
+    previewImage(images, index) {
+      uni.previewImage({
+        urls: images,
+        current: index
+      });
     }
   }
 }
@@ -241,5 +260,20 @@ export default {
   line-height: 1.5;
   color: rgba(241, 241, 241, 0.8);
   min-height: 80rpx;
+  white-space: pre-wrap; /* Allow text wrapping */
+}
+
+.rc-images {
+  margin-top: 24rpx;
+  display: flex;
+  gap: 16rpx;
+}
+
+.rc-img-thumb {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 16rpx;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: #2a2a2a;
 }
 </style>

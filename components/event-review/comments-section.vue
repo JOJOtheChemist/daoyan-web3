@@ -1,7 +1,7 @@
 <template>
-	<view class="comments-card" v-if="(comments && comments.length > 0) || (outcomes && outcomes.partnerships)">
+	<view class="comments-card">
 		<view class="card-head">
-			<view class="head-title">🏆 成果 & 评价</view>
+			<view class="head-title">成果与评价</view>
 			<text class="head-link" v-if="satisfaction">满意度 {{ satisfaction }}%</text>
 		</view>
 		
@@ -31,16 +31,31 @@
 					</view>
 					<text class="c-stars">{{ renderStars(comment.rating) }}</text>
 				</view>
-				<text class="c-text">{{ comment.text }}</text>
+				<text class="c-text" v-if="comment.text">{{ comment.text }}</text>
+				<!-- 评价图片 -->
+				<view class="c-images" v-if="comment.images && comment.images.length > 0">
+					<image 
+						v-for="(img, imgIdx) in comment.images" 
+						:key="imgIdx"
+						:src="img" 
+						class="c-image"
+						mode="aspectFill"
+						@tap="previewImage(comment.images, imgIdx)"
+					/>
+				</view>
 			</view>
 		</view>
-		<view class="empty-comments" v-else-if="outcomes && outcomes.partnerships">
-			<text>暂无评价信息</text>
+		
+		<!-- 暂无评价 -->
+		<view class="empty-comments" v-else>
+			<text class="empty-icon">💭</text>
+			<text class="empty-text">暂无评价</text>
+			<text class="empty-hint">快来发表第一条评价吧</text>
 		</view>
 		
 		<!-- 评价引导 -->
 		<view class="feedback-cta">
-			<text class="cta-text">本次体验如何？打个分吧 👇</text>
+			<text class="cta-text">本次体验如何?打个分吧</text>
 			<view class="star-input">
 				<text 
 					v-for="star in 5" 
@@ -51,8 +66,7 @@
 				>★</text>
 			</view>
 			<button class="write-btn" @tap="onWriteReview">
-				<text class="btn-icon">✏️</text>
-				写评价，赢积分
+				写评价,赢积分
 			</button>
 		</view>
 	</view>
@@ -91,6 +105,12 @@ export default {
 		},
 		onWriteReview() {
 			this.$emit('write-review', this.tempRating);
+		},
+		previewImage(images, current) {
+			uni.previewImage({
+				urls: images,
+				current: current
+			})
 		}
 	}
 }
@@ -98,32 +118,19 @@ export default {
 
 <style scoped>
 .comments-card {
-	background: #FFFFFF;
+	background: rgba(255, 255, 255, 0.03);
+	backdrop-filter: blur(20px);
+	border: 1px solid rgba(255, 255, 255, 0.05);
 	border-radius: 48rpx;
-	padding: 48rpx 40rpx 80rpx 40rpx;
-	margin-bottom: 24rpx;
-	box-shadow: 0 20rpx 60rpx rgba(108, 93, 211, 0.08);
-	position: relative;
-}
-
-.comments-card::after {
-	content: "";
-	position: absolute;
-	bottom: 0;
-	left: 0;
-	right: 0;
-	height: 24rpx;
-	background: radial-gradient(circle, transparent 70%, #F6F3FF 75%) 0 0;
-	background-size: 40rpx 40rpx;
-	transform: rotate(180deg);
-	z-index: 1;
+	padding: 32rpx 40rpx;
+	margin: 24rpx 0;
 }
 
 .card-head {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
-	margin-bottom: 32rpx;
+	margin-bottom: 24rpx;
 }
 
 .head-title {
@@ -132,28 +139,29 @@ export default {
 	display: flex;
 	align-items: center;
 	gap: 16rpx;
+	color: #F1F1F1;
 }
 
 .head-title::before {
 	content: '';
 	width: 8rpx;
 	height: 32rpx;
-	background: #C4F82B;
+	background: #CCFF00;
 	border-radius: 4rpx;
 }
 
 .head-link {
 	font-size: 24rpx;
-	color: #6C5DD3;
+	color: #CCFF00;
 	font-weight: 600;
 }
 
 .outcome-row {
 	display: flex;
 	gap: 20rpx;
-	margin-bottom: 40rpx;
-	background: #F9FAFB;
-	padding: 24rpx;
+	margin-bottom: 28rpx;
+	background: rgba(255, 255, 255, 0.05);
+	padding: 20rpx;
 	border-radius: 32rpx;
 }
 
@@ -166,20 +174,20 @@ export default {
 }
 
 .divider {
-	border-left: 2rpx solid #E5E7EB;
-	border-right: 2rpx solid #E5E7EB;
+	border-left: 2rpx solid rgba(255, 255, 255, 0.1);
+	border-right: 2rpx solid rgba(255, 255, 255, 0.1);
 }
 
 .o-num {
 	font-size: 36rpx;
 	font-weight: 900;
-	color: #6C5DD3;
+	color: #CCFF00;
 	line-height: 1.2;
 }
 
 .o-label {
 	font-size: 20rpx;
-	color: #6B7280;
+	color: #94a3b8;
 	margin-top: 8rpx;
 }
 
@@ -187,11 +195,11 @@ export default {
 	display: flex;
 	flex-direction: column;
 	gap: 24rpx;
-	margin-bottom: 40rpx;
+	margin-bottom: 28rpx;
 }
 
 .comment-box {
-	border-bottom: 2rpx dashed #E5E7EB;
+	border-bottom: 2rpx dashed rgba(255, 255, 255, 0.1);
 	padding-bottom: 24rpx;
 }
 
@@ -213,34 +221,76 @@ export default {
 }
 
 .c-avatar {
-	width: 48rpx;
-	height: 48rpx;
+	width: 56rpx;
+	height: 56rpx;
 	border-radius: 50%;
-	background: #eee;
+	background: rgba(255, 255, 255, 0.1);
+	border: 2rpx solid rgba(255, 255, 255, 0.1);
 }
 
 .c-name {
-	font-size: 24rpx;
+	font-size: 26rpx;
 	font-weight: 700;
+	color: #F1F1F1;
 }
 
 .c-stars {
-	color: #F59E0B;
+	color: #CCFF00;
 	font-size: 20rpx;
 	letter-spacing: -2rpx;
 }
 
 .c-text {
+	font-size: 26rpx;
+	color: #CBD5E1;
+	line-height: 1.6;
+	margin-bottom: 12rpx;
+}
+
+.c-images {
+	display: flex;
+	gap: 12rpx;
+	flex-wrap: wrap;
+}
+
+.c-image {
+	width: 160rpx;
+	height: 160rpx;
+	border-radius: 16rpx;
+	background: rgba(255, 255, 255, 0.05);
+	border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.empty-comments {
+	text-align: center;
+	padding: 20rpx 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8rpx;
+}
+
+.empty-icon {
+	font-size: 48rpx;
+	opacity: 0.3;
+}
+
+.empty-text {
 	font-size: 24rpx;
-	color: #4B5563;
-	line-height: 1.5;
+	color: #64748b;
+	font-weight: 600;
+}
+
+.empty-hint {
+	font-size: 22rpx;
+	color: #475569;
 }
 
 .feedback-cta {
-	background: linear-gradient(135deg, #F5F3FF 0%, #FFFFFF 100%);
-	border: 2rpx solid rgba(108, 93, 211, 0.2);
+	background: rgba(204, 255, 0, 0.05);
+	border: 2rpx solid rgba(204, 255, 0, 0.2);
 	border-radius: 32rpx;
-	padding: 32rpx;
+	padding: 24rpx;
 	text-align: center;
 }
 
@@ -248,7 +298,7 @@ export default {
 	font-size: 24rpx;
 	font-weight: 700;
 	margin-bottom: 20rpx;
-	color: #1F2937;
+	color: #CBD5E1;
 	display: block;
 }
 
@@ -261,12 +311,12 @@ export default {
 
 .si-star {
 	font-size: 40rpx;
-	color: #E5E7EB;
+	color: rgba(255, 255, 255, 0.2);
 	transition: color 0.2s;
 }
 
 .si-star.active {
-	color: #F59E0B;
+	color: #CCFF00;
 }
 
 .write-btn {
@@ -274,8 +324,8 @@ export default {
 	background: #1F2937;
 	color: #C4F82B;
 	border: none;
-	padding: 10rpx 0;
-	border-radius: 20rpx;
+	padding: 12rpx 0;
+	border-radius: 24rpx;
 	font-size: 26rpx;
 	font-weight: 700;
 	display: flex;
@@ -286,9 +336,5 @@ export default {
 
 .write-btn::after {
 	border: none;
-}
-
-.btn-icon {
-	font-size: 28rpx;
 }
 </style>

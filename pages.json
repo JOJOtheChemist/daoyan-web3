@@ -61,6 +61,14 @@
 			}
 		},
 		{
+			"path": "pages/participants/index",
+			"style": {
+				"navigationBarTitleText": "参与者列表",
+				"navigationStyle": "custom",
+				"backgroundColor": "#050505"
+			}
+		},
+		{
 			"path": "pages/event-review/index",
 			"style": {
 				"navigationBarTitleText": "活动回顾",
@@ -138,6 +146,14 @@
 			}
 		},
 		{
+			"path": "pages/debug/points-debug",
+			"style": {
+				"navigationBarTitleText": "积分调试",
+				"navigationStyle": "custom",
+				"backgroundColor": "#050505"
+			}
+		},
+		{
 			"path": "pages/profile/membership-pay",
 			"style": {
 				"navigationBarTitleText": "创坛会员",
@@ -196,6 +212,22 @@
 			"style": {
 				"backgroundColor": "#F8F8F8",
 				"navigationBarTitleText": "收银台"
+			}
+		},
+		{
+			"path": "pages/profile/edit-profile",
+			"style": {
+				"navigationBarTitleText": "编辑资料",
+				"navigationStyle": "custom",
+				"backgroundColor": "#050505"
+			}
+		},
+		{
+			"path": "pages/activity/my-tickets/my-tickets",
+			"style": {
+				"navigationBarTitleText": "我的票务",
+				"navigationStyle": "custom",
+				"backgroundColor": "#050505"
 			}
 		}
 	],

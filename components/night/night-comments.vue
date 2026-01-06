@@ -8,7 +8,7 @@
 					class="bubble" 
 					:style="{ animationDelay: (index * 0.4) + 's' }"
 				>
-					<image :src="comment.avatar" class="bubble-img"></image>
+					<image :src="comment.avatar" class="bubble-img" mode="aspectFill"></image>
 					<text class="bubble-text">{{ comment.text }}</text>
 				</view>
 			</template>
@@ -25,7 +25,24 @@
 		props: {
 			comments: {
 				type: Array,
-				default: () => []
+				default: () => [
+					{
+						avatar: 'https://mp-acf0fccd-b0c4-47f7-bc1b-a0497d3ffe6a.cdn.bspapp.com/guests-temp/activity_38/Abby.jpg',
+						text: '现场氛围太棒了，这才是真正的极客聚会！'
+					},
+					{
+						avatar: 'https://mp-acf0fccd-b0c4-47f7-bc1b-a0497d3ffe6a.cdn.bspapp.com/guests-temp/activity_42/Yutong.jpg',
+						text: '既然来了就要玩得开心，认识了很多新朋友'
+					},
+					{
+						avatar: 'https://mp-acf0fccd-b0c4-47f7-bc1b-a0497d3ffe6a.cdn.bspapp.com/guests-temp/activity_02/宋凯.jpg',
+						text: '活动组织的很专业，有很多干货分享'
+					},
+					{
+						avatar: 'https://mp-acf0fccd-b0c4-47f7-bc1b-a0497d3ffe6a.cdn.bspapp.com/guests-temp/activity_08/Jerry.png',
+						text: '期待下一次活动，一定要再来！'
+					}
+				]
 			}
 		}
 	}
@@ -65,6 +82,7 @@
 		width: 16px; 
 		height: 16px; 
 		border-radius: 50%;
+		object-fit: cover;
 	}
 
 	.bubble-text {

@@ -6,8 +6,8 @@
 		
 		<scroll-view class="team-scroll" scroll-x="true" enable-flex="true" show-scrollbar="false">
 			<view class="team-grid">
-				<!-- Skeleton State -->
-				<template v-if="loading || coreTeam.length === 0">
+				<!-- Skeleton State (Only if loading is strictly true) -->
+				<template v-if="loading">
 					<view v-for="i in 4" :key="'sk-'+i" class="member-card skeleton">
 						<view class="member-info">
 							<view class="avatar-wrapper sk-bg" style="border-radius: 50%;"></view>
@@ -19,9 +19,9 @@
 					</view>
 				</template>
 
-				<!-- Members from DB -->
+				<!-- Members from DB (Hardcoded override) -->
 				<template v-else>
-					<view class="member-card" v-for="(member, index) in coreTeam" :key="member._id || index" @click="goToUserProfile(index)">
+					<view class="member-card" v-for="(member, index) in displayTeam" :key="member._id || index" @click="goToUserProfile(index)">
 						<view class="member-info">
 							<view class="avatar-wrapper">
 								<image :src="member.avatar" class="member-avatar" mode="aspectFill"></image>
@@ -32,7 +32,7 @@
 								<text class="member-role">{{member.title}}</text>
 							</view>
 						</view>
-						<view class="view-profile">
+						<view class="view-profile" v-if="member._id && member._id !== 'bj'">
 							<view class="arrow-icon"></view>
 						</view>
 					</view>
@@ -60,12 +60,56 @@
 			loading: {
 				type: Boolean,
 				default: false
+			},
+			beijingHost: {
+				type: Object,
+				default: null
+			}
+		},
+		computed: {
+			displayTeam() {
+				// Use passed host profile if available, otherwise use hardcoded fallback
+				const host = this.beijingHost ? {
+					...this.beijingHost,
+					// Override title/avatar only if needed or keep original? user wanted specific title
+					title: '中关村创坛 & 由外发起人', 
+					avatar: this.beijingHost.avatar || 'https://mp-acf0fccd-b0c4-47f7-bc1b-a0497d3ffe6a.cdn.bspapp.com/cloudstorage/a47661c3-0ec0-4397-8cd1-1b6bf201fa6c.jpg'
+				} : {
+					name: '建骞',
+					title: '中关村创坛 & 由外发起人',
+					avatar: 'https://mp-acf0fccd-b0c4-47f7-bc1b-a0497d3ffe6a.cdn.bspapp.com/cloudstorage/a47661c3-0ec0-4397-8cd1-1b6bf201fa6c.jpg'
+				}
+
+				return [
+					host,
+					{
+						name: '招募中',
+						title: '上海主理人',
+						avatar: 'https://api.dicebear.com/7.x/initials/svg?seed=SH&backgroundColor=1c1c1e&textColor=F1F1F1'
+					},
+					{
+						name: '招募中',
+						title: '深圳主理人',
+						avatar: 'https://api.dicebear.com/7.x/initials/svg?seed=SZ&backgroundColor=1c1c1e&textColor=F1F1F1'
+					},
+					{
+						name: '招募中',
+						title: '杭州主理人',
+						avatar: 'https://api.dicebear.com/7.x/initials/svg?seed=HZ&backgroundColor=1c1c1e&textColor=F1F1F1'
+					}
+				]
 			}
 		},
 		methods: {
 			goToUserProfile(index) {
-				const item = this.coreTeam[index]
-				if (!item) return
+				const item = this.displayTeam[index]
+				
+				// Prevent navigation for placeholders or missing IDs
+				if (!item || !item._id) {
+					// Silent return for placeholders, no toast needed as per "if not there, not there"
+					return
+				}
+				
 				uni.navigateTo({
 					url: `/pages/user-profile/user-profile?id=${item._id}`
 				})

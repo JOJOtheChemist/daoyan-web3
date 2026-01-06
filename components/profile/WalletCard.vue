@@ -49,8 +49,8 @@ export default {
     wallet: {
       type: Object,
       default: () => ({
-        points: '3,420',
-        earnings: '840'
+        points: 0,
+        earnings: '0'
       })
     },
     isMember: {

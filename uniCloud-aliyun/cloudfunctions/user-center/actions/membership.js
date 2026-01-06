@@ -210,6 +210,19 @@ module.exports = {
             })
         }
 
+        // [NEW] 同步更新 uni-id-users 的 type，增加 'vip' 身份
+        const userRes = await db.collection('uni-id-users').doc(order.user_id).get()
+        if (userRes.data.length > 0) {
+            const user = userRes.data[0]
+            let types = Array.isArray(user.type) ? [...user.type] : ['user']
+            if (!types.includes('vip')) {
+                types.push('vip')
+            }
+            await db.collection('uni-id-users').doc(order.user_id).update({
+                type: types
+            })
+        }
+
         // 4. 更新订单状态为已完成业务处理 (status=2)
         await db.collection('membership_orders').doc(orderId).update({
             status: 2

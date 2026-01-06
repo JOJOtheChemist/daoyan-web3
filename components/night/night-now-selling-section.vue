@@ -23,29 +23,20 @@
 
 				<!-- Activities from DB -->
 				<template v-else>
-					<view v-for="(item, index) in activities" :key="item._id || index" 
-						class="activity-card" @click="goToActivityDetail(index)">
-						<view class="activity-img-wrap" :class="'activity-bg-' + ((index % 4) + 1)">
-							<image v-if="item.cover_image" :src="item.cover_image" class="activity-cover" mode="aspectFill"></image>
-							<view class="status-badge" :class="{'bg-lime': item.price === 0}">
-								{{ formatStatus(item) }}
-							</view>
-						</view>
-						<view class="activity-info">
-							<view>
-								<text class="activity-title">{{ item.title }}</text>
-								<text class="date">{{ formatDate(item.start_date) }}</text>
-							</view>
-							<view class="price-row">
-								<text class="price" :class="{'text-lime': item.price === 0}">
-									{{ formatPrice(item) }}
-								</text>
-								<button class="btn-action" :class="{'btn-lime': item.price === 0}">
-									{{ formatAction(item) }}
-								</button>
-							</view>
-						</view>
-					</view>
+					<block v-for="(item, index) in activities" :key="item._id || index">
+						<night-home-card-review 
+							v-if="isActivityEnded(item) || item.status === 3"
+							:item="item" 
+							:index="index"
+							@click="$emit('click', index); goToActivityDetail(index)" 
+						/>
+						<night-home-card-active 
+							v-else
+							:item="item" 
+							:index="index"
+							@click="$emit('click', index); goToActivityDetail(index)" 
+						/>
+					</block>
 				</template>
 				
 				<view v-if="!loading && activities.length === 0" class="empty-state">
@@ -60,11 +51,17 @@
 
 <script>
 	/**
-	 * Section component for "Now Selling" activities.
 	 * Extracted from Hero component.
 	 */
+	import NightHomeCardActive from '@/components/night/items/night-home-card-active.vue'
+	import NightHomeCardReview from '@/components/night/items/night-home-card-review.vue'
+
 	export default {
 		name: 'NightNowSellingSection',
+		components: {
+			NightHomeCardActive,
+			NightHomeCardReview
+		},
 		props: {
 			activities: {
 				type: Array,
@@ -92,37 +89,6 @@
 			uni.navigateTo({
 				url: `/pages/activity-detail/activity-detail?id=${activity._id}`
 			})
-		},
-		formatDate(timestamp) {
-			if (!timestamp) return ''
-			const date = new Date(timestamp)
-			const mm = date.getMonth() + 1
-			const dd = date.getDate()
-			const week = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][date.getDay()]
-			return `${mm}.${dd} ${week}`
-		},
-		formatStatus(item) {
-			// 优先根据计算逻辑判断
-			if (this.isActivityEnded(item)) {
-				return '已结束'
-			}
-			const statusMap = {
-				1: '热卖中',
-				2: '已售罄'
-			}
-			return item.price === 0 && (item.status === 1) ? '免费' : statusMap[item.status] || '报名中'
-		},
-		formatPrice(item) {
-			if (item.price === 0) return 'Free'
-			return `${item.currency === 'POINTS' ? '' : '¥'}${item.price}${item.currency === 'POINTS' ? ' 积分' : ''}`
-		},
-		formatAction(item) {
-			// 动态判断是否已结束
-			if (this.isActivityEnded(item) || item.status === 3) {
-				return '回顾'
-			}
-			if (item.status === 2) return '已售罄'
-			return item.price === 0 ? '立刻报名' : '立刻抢购'
 		},
 		// 解析活动时间字符串
 		parseActivityTime(rawTime) {
@@ -155,6 +121,7 @@
 		},
 		// 判断活动是否已结束
 		isActivityEnded(activity) {
+			if (!activity) return false // Safeguard against null/undefined
 			const now = Date.now()
 
 			// 1. 优先使用 end_date (由 DB 自动生成或手动设置)
@@ -182,6 +149,15 @@
 			
 			// 4. 最后依赖 status 字段
 			return activity.status === 3
+		},
+		getBtnClass(item) {
+			if (this.isActivityEnded(item) || item.status === 3) {
+				return 'btn-outline-lime'
+			}
+			if (item.price === 0) {
+				return 'btn-lime'
+			}
+			return ''
 		}
 	}
 }
@@ -243,123 +219,6 @@
 		display: flex;
 		flex-direction: row;
 		white-space: nowrap;
-	}
-
-	.activity-card {
-		width: 260px;
-		min-width: 260px;
-		height: 240px;
-		background-color: #121212;
-		border-radius: 28px;
-		padding: 4px;
-		margin-right: 16px;
-		display: inline-flex;
-		flex-direction: column;
-		border: 1px solid rgba(255, 255, 255, 0.05);
-		flex-shrink: 0; 
-		box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-	}
-
-	.activity-img-wrap {
-		width: 100%;
-		height: 128px;
-		position: relative;
-		border-radius: 24px;
-		overflow: hidden;
-	}
-
-	.activity-cover {
-		width: 100%;
-		height: 100%;
-		position: absolute;
-		top: 0;
-		left: 0;
-		z-index: 0;
-	}
-
-	.activity-bg-1 {
-		background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-	}
-	
-	.activity-bg-2 {
-		background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
-	}
-	
-	.activity-bg-3 {
-		background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
-	}
-
-	.status-badge {
-		position: absolute;
-		top: 8px;
-		left: 8px;
-		background: rgba(0, 0, 0, 0.6);
-		backdrop-filter: blur(4px);
-		color: white;
-		font-size: 10px;
-		padding: 4px 8px;
-		border-radius: 999px;
-	}
-	.bg-lime { background-color: #CCFF00; color: #050505; font-weight: 700; }
-
-	.activity-info {
-		padding: 16px;
-		flex: 1;
-		display: flex;
-		flex-direction: column;
-		justify-content: space-between;
-	}
-
-	.activity-title {
-		font-size: 16px;
-		font-weight: 700;
-		color: #F1F1F1;
-		display: -webkit-box;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		line-height: 1.3;
-	}
-
-	.date {
-		font-size: 11px;
-		color: #6b7280;
-		margin-top: 4px;
-		display: block;
-	}
-
-	.price-row {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		width: 100%;
-		margin-top: 8px;
-	}
-
-	.price {
-		font-size: 18px;
-		font-weight: 900;
-		color: #F1F1F1;
-	}
-	.text-lime { color: #CCFF00; }
-
-	.btn-action {
-		background-color: #1E1E1E;
-		color: white;
-		padding: 4px 12px;
-		border-radius: 999px;
-		font-size: 11px;
-		font-weight: 700;
-		border: 1px solid rgba(255,255,255,0.1);
-		margin: 0;
-		line-height: 20px;
-	}
-
-	.btn-lime {
-		background-color: #CCFF00;
-		color: #050505;
-		border: none;
 	}
 
 	/* Skeleton Styles */

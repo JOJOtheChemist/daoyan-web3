@@ -319,20 +319,17 @@ await coursesCollection.add(courses)
 // ============================================
 const partnersCollection = db.collection('partners')
 
+// 清空现有合作伙伴，避免重复
+await partnersCollection.remove()
+
 const partners = [
-  { name: "中关村创业大街", logo: "https://www.zgcstreet.com/static/images/logo.png", order: 100 },
-  { name: "OpenAI", logo: "https://upload.wikimedia.org/wikipedia/commons/4/4d/OpenAI_Logo.svg", order: 90 },
-  { name: "NVIDIA", logo: "https://upload.wikimedia.org/wikipedia/commons/2/21/Nvidia_logo.svg", order: 80 },
-  { name: "Microsoft", logo: "https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg", order: 70 },
-  { name: "Google", logo: "https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg", order: 60 },
-  { name: "Meta", logo: "https://upload.wikimedia.org/wikipedia/commons/7/7b/Meta_Platforms_Inc._logo.svg", order: 50 },
-  { name: "Apple", logo: "https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg", order: 40 },
-  { name: "Anthropic", logo: "https://upload.wikimedia.org/wikipedia/commons/c/c5/Anthropic_logo.svg", order: 35 },
-  { name: "Stability AI", logo: "https://upload.wikimedia.org/wikipedia/en/thumb/0/02/Stability_AI_logo.svg/1024px-Stability_AI_logo.svg.png", order: 30 },
-  { name: "Mistral AI", logo: "https://mistral.ai/images/logo.svg", order: 25 },
-  { name: "Hugging Face", logo: "https://huggingface.co/front/assets/huggingface_logo-noborder.svg", order: 20 },
-  { name: "Character.AI", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Character_AI_logo.svg/1024px-Character_AI_logo.svg.png", order: 15 },
-  { name: "Midjourney", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Midjourney_Emblem.svg/1024px-Midjourney_Emblem.svg.png", order: 10 }
+  { name: "中关村创业大街", logo: "https://mp-acf0fccd-b0c4-47f7-bc1b-a0497d3ffe6a.cdn.bspapp.com/%E5%90%88%E4%BD%9Clogo/%E4%B8%AD%E5%85%B3%E6%9D%91logo.png", order: 100 },
+  { name: "九块积木", logo: "https://mp-acf0fccd-b0c4-47f7-bc1b-a0497d3ffe6a.cdn.bspapp.com/%E5%90%88%E4%BD%9Clogo/%E4%B9%9D%E5%9D%97%E7%A7%AF%E6%9C%A8rgb%E9%BB%91%E7%99%BD.png", order: 90 },
+  { name: "金砖公司", logo: "https://mp-acf0fccd-b0c4-47f7-bc1b-a0497d3ffe6a.cdn.bspapp.com/%E5%90%88%E4%BD%9Clogo/%E4%BC%81%E5%AE%A3-%E9%87%91%E7%A0%96%E5%85%AC%E5%8F%B8%E7%AE%80%E7%A7%B0%EF%BC%88%E5%85%A8%2B%E8%8B%B1%E6%96%87%EF%BC%89.png", order: 80 },
+  { name: "易佰众创", logo: "https://mp-acf0fccd-b0c4-47f7-bc1b-a0497d3ffe6a.cdn.bspapp.com/%E5%90%88%E4%BD%9Clogo/%E6%98%93%E4%BD%B0%E4%BC%97%E5%88%9B.png", order: 70 },
+  { name: "由外", logo: "https://mp-acf0fccd-b0c4-47f7-bc1b-a0497d3ffe6a.cdn.bspapp.com/%E5%90%88%E4%BD%9Clogo/%E7%94%B1%E5%A4%96logo.png", order: 60 },
+  { name: "索亚普", logo: "https://mp-acf0fccd-b0c4-47f7-bc1b-a0497d3ffe6a.cdn.bspapp.com/%E5%90%88%E4%BD%9Clogo/%E7%B4%A2%E4%BA%9A%E6%99%AE%20%E6%A0%87%E5%BF%97_transparent.png", order: 50 },
+  { name: "车库咖啡", logo: "https://mp-acf0fccd-b0c4-47f7-bc1b-a0497d3ffe6a.cdn.bspapp.com/%E5%90%88%E4%BD%9Clogo/%E8%BD%A6%E5%BA%93%E5%92%96%E5%95%A1logo-%E7%99%BD%E8%89%B2%E9%80%8F%E6%98%8E.png", order: 40 }
 ]
 
 await partnersCollection.add(partners)

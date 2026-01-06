@@ -1,0 +1,95 @@
+{
+    "bsonType": "object",
+    "description": "活动评价表 - 存储用户对已结束活动的评价和反馈",
+    "required": [
+        "activity_id",
+        "user_id",
+        "rating"
+    ],
+    "permission": {
+        "read": true,
+        "create": "auth.uid != null",
+        "update": "doc.user_id == auth.uid",
+        "delete": "doc.user_id == auth.uid"
+    },
+    "properties": {
+        "_id": {
+            "description": "存储文档 ID(UniCloud DB 自动生成的 ID)"
+        },
+        "activity_id": {
+            "bsonType": "string",
+            "description": "关联的活动ID",
+            "foreignKey": "activities._id"
+        },
+        "user_id": {
+            "bsonType": "string",
+            "description": "评价用户的uni-id-users._id",
+            "foreignKey": "uni-id-users._id"
+        },
+        "guest_id": {
+            "bsonType": "string",
+            "description": "可选 - 评价用户的guest_profiles._id(如果有)",
+            "foreignKey": "guest_profiles._id"
+        },
+        "rating": {
+            "bsonType": "int",
+            "description": "评分(1-5星)",
+            "minimum": 1,
+            "maximum": 5
+        },
+        "review_text": {
+            "bsonType": "string",
+            "description": "评价文字内容",
+            "maxLength": 500
+        },
+        "tags": {
+            "bsonType": "array",
+            "description": "快捷标签数组",
+            "items": {
+                "bsonType": "string"
+            }
+        },
+        "images": {
+            "bsonType": "array",
+            "description": "评价图片URL数组(最多3张)",
+            "maxItems": 3,
+            "items": {
+                "bsonType": "string"
+            }
+        },
+        "is_anonymous": {
+            "bsonType": "bool",
+            "description": "是否匿名评价",
+            "defaultValue": false
+        },
+        "helpful_count": {
+            "bsonType": "int",
+            "description": "有用计数(点赞数)",
+            "defaultValue": 0
+        },
+        "status": {
+            "bsonType": "string",
+            "description": "评价状态: published(已发布), hidden(已隐藏), deleted(已删除)",
+            "enum": [
+                "published",
+                "hidden",
+                "deleted"
+            ],
+            "defaultValue": "published"
+        },
+        "created_at": {
+            "bsonType": "timestamp",
+            "description": "创建时间",
+            "forceDefaultValue": {
+                "$env": "now"
+            }
+        },
+        "updated_at": {
+            "bsonType": "timestamp",
+            "description": "更新时间",
+            "forceDefaultValue": {
+                "$env": "now"
+            }
+        }
+    }
+}

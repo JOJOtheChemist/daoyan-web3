@@ -3,19 +3,13 @@
 module.exports = {
     _before: function () {
         // 鉴权检查
-        // 这里的 getUniIdToken 只是初步检查，具体内容在业务方法中会再次校验和解析
         const token = this.getUniIdToken()
         if (!token) {
             throw new Error('请先登录')
         }
     },
 
-    /**
-     * 创建订单
-     * @param {String} itemId - 项目ID（活动/课程/产品）
-     * @param {String} itemType - 项目类型 activity/course/product
-     * @param {String} ticketName - 门票名称 (itemType为activity时必填)
-     */
+
     async createOrder({ itemId, itemType, ticketName }) {
         if (!itemId || !itemType) {
             return {
@@ -24,7 +18,23 @@ module.exports = {
             }
         }
 
-        const uid = this.getUniIdToken().uid
+        // 核心修复：确保 itemId 是字符串且 uid 存在
+        console.log('[order-center] createOrder params:', JSON.stringify({ itemId, itemType, ticketName }))
+
+        if (!itemId) return { code: -1, message: '项目ID判定为空' }
+        if (typeof itemId !== 'string' && typeof itemId !== 'number') {
+            // 如果 itemId 是对象，直接拒绝
+            console.error('[order-center] itemId is invalid type:', typeof itemId)
+            return { code: -1, message: '无效的项目ID格式' }
+        }
+
+        const uid = extractUid(this.getUniIdToken())
+        console.log('[order-center] Resolved UID:', uid)
+
+        if (!uid) {
+            return { code: -1, message: '用户信息异常，请重新登录' }
+        }
+
         const db = uniCloud.database()
         const _ = db.command
 
@@ -59,8 +69,23 @@ module.exports = {
 
         itemData = itemResult.data[0]
 
+        // 核心：防止重复报名
+        if (itemType === 'activity') {
+            const existingReg = await db.collection('registrations')
+                .where({
+                    activity_id: itemId,
+                    user_id: uid,
+                    status: 1 // 1=有效
+                })
+                .count()
+
+            if (existingReg.total > 0) {
+                return { code: -1, message: '您已报名参加此活动，无需重复报名' }
+            }
+        }
+
         // 获取全部可用门票（含数据库配置及全局默认）
-        const availableTickets = this.getAvailableTickets(itemData)
+        const availableTickets = getAvailableTickets(itemData)
 
         // 确定金额和货币
         let amount = 0
@@ -75,11 +100,25 @@ module.exports = {
             amount = ticketInfo.price || 0
             currency = ticketInfo.currency || 'CNY'
 
-            // 特殊逻辑：VIP年票
-            if (ticketName === 'VIP年票') {
-                const userRes = await db.collection('uni-id-users').doc(uid).get()
-                const user = userRes.data[0]
-                const isVip = user.guest_id || (user.role && user.role.includes('vip'))
+            // 获取用户信息用于身份校验
+            const userRes = await db.collection('uni-id-users').doc(uid).get()
+            const user = userRes.data[0]
+            const userTypes = user.type || ['user']
+
+            // 校验特定门票身份
+            if (ticketName === '学生票') {
+                if (!userTypes.includes('student')) {
+                    return { code: -1, message: '该门票仅限认证学生购买' }
+                }
+                amount = 0
+            } else if (ticketName === '嘉宾票') {
+                if (!userTypes.includes('guest') && !user.guest_id) {
+                    return { code: -1, message: '该门票仅限特邀嘉宾购买' }
+                }
+                amount = 0
+            } else if (ticketName === 'VIP年票') {
+                const isVip = userTypes.includes('guest') || userTypes.includes('builder') ||
+                    userTypes.includes('vip')
                 if (isVip) {
                     amount = 0
                 } else {
@@ -134,7 +173,26 @@ module.exports = {
 
         // 如果是活动报名，同步创建 registration 记录
         if (itemType === 'activity') {
-            await db.collection('registrations').add({
+            // Ensure we have user info to get identities
+            let userIdentities = []
+            try {
+                // Check if we already fetched user (e.g. for VIP/Points check) - optimization
+                // or just fetch fresh fields
+                const uRes = await db.collection('uni-id-users').doc(uid).field({ identities: 1, identity: 1 }).get()
+                if (uRes.data && uRes.data.length > 0) {
+                    const u = uRes.data[0]
+                    if (Array.isArray(u.identities)) {
+                        userIdentities = u.identities
+                    } else if (u.identity) {
+                        // Fallback for flat identity field
+                        userIdentities = [u.identity]
+                    }
+                }
+            } catch (e) {
+                console.error('Fetch user identities error:', e)
+            }
+
+            const regData = {
                 activity_id: itemId,
                 user_id: uid,
                 status: orderStatus === 1 ? 1 : 0, // 1=有效, 0=未支付
@@ -143,8 +201,22 @@ module.exports = {
                 currency: currency,
                 payment_id: orderId,
                 payment_status: orderStatus,
+                identities: userIdentities, // Save identities array
+                identity: userIdentities.length > 0 ? userIdentities[0] : '', // Save primary identity for legacy support
                 created_at: Date.now()
-            })
+            }
+
+            await db.collection('registrations').add(regData)
+
+            // 如果已经支付（积分或免费），同步更新活动统计
+            if (orderStatus === 1) {
+                await db.collection('activity_stats')
+                    .where({ activity_id: itemId })
+                    .update({
+                        total_registrations: _.inc(1),
+                        updated_at: Date.now()
+                    })
+            }
         }
 
         return {
@@ -171,61 +243,12 @@ module.exports = {
             }
         }
 
-        let uid
+        let uid = extractUid(this.getUniIdToken())
         let openid
 
-        // 获取 token，可能是对象也可能是字符串
         const rawToken = this.getUniIdToken()
-        console.log('[createRechargeOrder] rawToken:', rawToken)
-
-        // 1. 如果是对象且有 uid，直接使用
-        if (rawToken && typeof rawToken === 'object' && rawToken.uid) {
-            uid = rawToken.uid
+        if (rawToken && typeof rawToken === 'object') {
             openid = rawToken.openid
-            console.log('Token is object, uid:', uid)
-        }
-        // 2. 如果是字符串，尝试解析
-        else if (typeof rawToken === 'string') {
-            console.log('Token is string, attempting parse...')
-            try {
-                // 方式 A: 尝试 auth-utils
-                try {
-                    const authUtils = require('auth-utils')
-                    const decoded = authUtils.parseToken(rawToken)
-                    if (decoded && decoded.uid) {
-                        uid = decoded.uid
-                        openid = decoded.openid
-                        console.log('auth-utils parsed uid:', uid)
-                    }
-                } catch (e) { console.error('auth-utils error:', e) }
-
-                // 方式 B: 如果 auth-utils 失败或未安装，手动解 Base64
-                if (!uid) {
-                    // 假设是 Base64 编码的 JSON
-                    try {
-                        const decodedStr = Buffer.from(rawToken, 'base64').toString('utf-8')
-                        // 有时候可能是 jwt "header.payload.sig"，这里简单尝试直接解，或者解中间段
-                        let jsonStr = decodedStr
-                        if (decodedStr.startsWith('{')) {
-                            // 看起来像 JSON
-                        } else {
-                            // 尝试 JWT 格式？
-                            // 暂时只处理简单的 base64 json (根据用户报错信息 eyJ... 看起来就是直接的 json)
-                        }
-
-                        const decodedObj = JSON.parse(jsonStr)
-                        if (decodedObj.uid) {
-                            uid = decodedObj.uid
-                            openid = decodedObj.openid
-                            console.log('Base64 parsed uid:', uid)
-                        }
-                    } catch (e) {
-                        console.error('Base64 parse error:', e)
-                    }
-                }
-            } catch (e) {
-                console.error('[createRechargeOrder] Token parsing failed:', e)
-            }
         }
 
         if (!uid) {
@@ -378,13 +401,22 @@ module.exports = {
                 paid_at: Date.now()
             })
 
-        // 如果是活动订单，更新报名状态
+        // 如果是活动订单，更新报名状态和统计
         if (order.item_type === 'activity') {
+            const _ = db.command
             await db.collection('registrations')
                 .where({ payment_id: orderId })
                 .update({
                     status: 1, // 有效
                     payment_status: 1
+                })
+
+            // 更新活动统计
+            await db.collection('activity_stats')
+                .where({ activity_id: order.item_id })
+                .update({
+                    total_registrations: _.inc(1),
+                    updated_at: Date.now()
                 })
         }
 
@@ -392,52 +424,101 @@ module.exports = {
             code: 0,
             message: '支付成功'
         }
-    },
+    }
+}
 
-    /**
-     * 获取指定活动的所有可用门票（合并数据库配置与全局默认）
-     */
-    getAvailableTickets(activity) {
-        const platformTickets = [
-            {
-                name: "积分兑换",
-                price: 3990,
-                currency: "POINTS",
-                description: "使用 3990 积分即可兑换"
-            },
-            {
-                name: "学生票",
-                price: 0,
-                currency: "CNY",
-                is_student: true,
-                description: "学生专属免费票"
-            },
-            {
-                name: "嘉宾票",
-                price: 0,
-                currency: "CNY",
-                is_guest: true,
-                description: "特邀嘉宾免费票"
-            },
-            {
-                name: "VIP年票",
-                price: 0.1,
-                currency: "CNY",
-                description: "如果是 VIP 则免费"
+/**
+ * 获取指定活动的所有可用门票（合并数据库配置与全局默认）
+ */
+function getAvailableTickets(activity) {
+    const platformTickets = [
+        {
+            name: "积分兑换",
+            price: 1,
+            currency: "POINTS",
+            description: "使用 1 积分即可兑换"
+        },
+        {
+            name: "学生票",
+            price: 0,
+            currency: "CNY",
+            is_student: true,
+            description: "学生专属免费票"
+        },
+        {
+            name: "嘉宾票",
+            price: 0,
+            currency: "CNY",
+            is_guest: true,
+            description: "特邀嘉宾免费票"
+        },
+        {
+            name: "VIP年票",
+            price: 0.1,
+            currency: "CNY",
+            description: "如果是 VIP 则免费"
+        }
+    ]
+
+    let tickets = [...platformTickets]
+
+    // 合并活动自定义门票 (去重)
+    if (activity.ticket_types && activity.ticket_types.length > 0) {
+        activity.ticket_types.forEach(t => {
+            if (!tickets.find(existing => existing.name === t.name)) {
+                tickets.push(t)
             }
-        ]
+        })
+    }
 
-        let tickets = [...platformTickets]
+    return tickets
+}
 
-        // 合并活动自定义门票 (去重)
-        if (activity.ticket_types && activity.ticket_types.length > 0) {
-            activity.ticket_types.forEach(t => {
-                if (!tickets.find(existing => existing.name === t.name)) {
-                    tickets.push(t)
-                }
-            })
+/**
+ * 从 Token 中提取用户ID
+ */
+function extractUid(rawToken) {
+    if (!rawToken) return null
+    console.log('[order-center] extractUid rawToken:', JSON.stringify(rawToken))
+
+    // 1. 如果 rawToken 是对象 (Cloud Object 自动解析)
+    if (typeof rawToken === 'object') {
+        if (rawToken.uid) return String(rawToken.uid)
+        if (rawToken._id) return String(rawToken._id)
+    }
+
+    // 2. 如果 rawToken 是字符串 (JWT)
+    if (typeof rawToken === 'string' && rawToken.length > 0) {
+        try {
+            // 优先尝试 auth-utils
+            const authUtils = require('auth-utils')
+            const decoded = authUtils.parseToken(rawToken)
+            if (decoded && decoded.uid) return String(decoded.uid)
+        } catch (e) {
+            console.error('[order-center] auth-utils parse failed:', e)
         }
 
-        return tickets
+        // 兜底尝试手动解 payload 段 (JWT: header.payload.signature)
+        try {
+            const parts = rawToken.split('.')
+            if (parts.length === 3) {
+                const payload = JSON.parse(Buffer.from(parts[1], 'base64').toString('utf-8'))
+                if (payload.uid) return String(payload.uid)
+            }
+        } catch (e) {
+            console.error('[order-center] JWT manual parse failed:', e)
+        }
+
+        // 兜底尝试整串 base64 解码 (兼容老版本或透传)
+        try {
+            const decodedStr = Buffer.from(rawToken, 'base64').toString('utf-8')
+            const decodedObj = JSON.parse(decodedStr)
+            if (decodedObj.uid) return String(decodedObj.uid)
+        } catch (e) {
+            console.error('[order-center] Base64 whole parse failed:', e)
+        }
     }
+
+    console.error('[order-center] Failed to extract UID from token')
+    return null
 }

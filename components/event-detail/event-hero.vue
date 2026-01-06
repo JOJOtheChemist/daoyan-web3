@@ -57,7 +57,17 @@ export default {
 	},
 	methods: {
 		goBack() {
-			uni.navigateBack();
+			// 检查页面栈，如果只有一个页面（没有上一页），则跳转到首页
+			const pages = getCurrentPages()
+			if (pages.length <= 1) {
+				// 没有上一页，跳转到首页
+				uni.switchTab({
+					url: '/pages/index/index'
+				})
+			} else {
+				// 有上一页，正常返回
+				uni.navigateBack()
+			}
 		},
 		onShare() {
 			uni.showToast({

@@ -9,9 +9,16 @@
       <view class="v-info">
         <view class="v-name">
           {{ userInfo.name || '点击登录' }}
-          <text v-if="userInfo.badge" class="v-badge">{{ userInfo.badge }}</text>
-          <text v-if="isMember" class="vip-badge">VIP 会员</text>
+          <view class="edit-btn-inline" @click.stop="goEditProfile">
+              <text class="edit-icon">✎</text>
+              <text class="edit-text">完善资料</text>
+          </view>
         </view>
+        
+        <view class="v-badges-row" v-if="isMember">
+            <text v-if="isMember" class="vip-badge">VIP 会员</text>
+        </view>
+
         <view class="v-bio">{{ userInfo.bio || '登录后开启更多精彩功能' }}</view>
         <!-- 认领入口 -->
         <view v-if="userInfo.name && !userInfo.guest_id" class="claim-entry" @click.stop="goClaim">
@@ -23,8 +30,11 @@
     
     <!-- 标签行 -->
     <view class="v-tags">
+      <text v-if="userInfo.badge" class="v-tag active-tag">{{ userInfo.badge }}</text>
       <text class="v-tag" v-for="(tag, index) in userInfo.tags" :key="index">{{ tag }}</text>
     </view>
+    
+    <!-- 二维码邀请按钮 -->
     
     <!-- 二维码邀请按钮 -->
     <view class="qr-btn" @click="handleQrClick">
@@ -60,6 +70,10 @@ export default {
         uni.navigateTo({
           url: '/pages/login-entry/index'
         })
+      } else if (this.userInfo.uid || this.userInfo._id) {
+        uni.navigateTo({
+          url: `/pages/user-profile/user-profile?id=${this.userInfo.uid || this.userInfo._id}`
+        })
       }
     },
     handleQrClick() {
@@ -73,6 +87,11 @@ export default {
     goMembership() {
       uni.navigateTo({
         url: '/pages/profile/membership-pay'
+      })
+    },
+    goEditProfile() {
+      uni.navigateTo({
+        url: '/pages/profile/edit-profile'
       })
     }
   }
@@ -133,11 +152,19 @@ export default {
   font-size: 38rpx;
   font-weight: 800;
   color: #F1F1F1;
-  margin-bottom: 8rpx;
+  margin-bottom: 4rpx;
   display: flex;
   align-items: center;
-  gap: 10rpx;
+  gap: 16rpx;
   flex-wrap: wrap;
+}
+
+.v-badges-row {
+    display: flex;
+    align-items: center;
+    gap: 10rpx;
+    margin-bottom: 8rpx;
+    flex-wrap: wrap;
 }
 
 .v-badge {
@@ -157,7 +184,7 @@ export default {
   padding: 4rpx 10rpx;
   border-radius: 6rpx;
   font-weight: 800;
-  margin-left: 10rpx;
+  margin-left: 0;
   box-shadow: 0 0 10rpx rgba(255, 215, 0, 0.4);
 }
 
@@ -237,9 +264,14 @@ export default {
   border: 1px solid rgba(204, 255, 0, 0.2);
 }
 
+.active-tag {
+  background: rgba(204, 255, 0, 0.2);
+  border: 1px solid rgba(204, 255, 0, 0.4);
+}
+
 .qr-btn {
   position: absolute;
-  top: 40rpx;
+  top: 56rpx;
   right: 40rpx;
   display: flex;
   flex-direction: column;
@@ -276,5 +308,25 @@ export default {
   font-weight: 600;
   text-align: center;
   line-height: 1.2;
+}
+
+.edit-btn-inline {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 4rpx 12rpx;
+  border-radius: 30rpx;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.edit-icon {
+  font-size: 20rpx;
+  color: rgba(255, 255, 255, 0.8);
+}
+.edit-text {
+  font-size: 20rpx;
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 500;
 }
 </style>

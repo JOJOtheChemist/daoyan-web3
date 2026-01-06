@@ -1,7 +1,8 @@
 {
     "name": "app-main",
     "dependencies": {
-        "auth-utils": "file:../../common/auth-utils"
+        "auth-utils": "file:../../common/auth-utils",
+        "points-utils": "file:../../common/points-utils"
     },
     "extensions": []
 }

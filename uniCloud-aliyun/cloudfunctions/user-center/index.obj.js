@@ -33,6 +33,12 @@ module.exports = {
     async resolveInviteCode(params) {
         return await profileAction.resolveInviteCode(this, params)
     },
+    async updateMyProfile(params) {
+        return await profileAction.updateMyProfile(this, params)
+    },
+    async getUserActivities() {
+        return await profileAction.getUserActivities(this)
+    },
 
     // 社交相关 (收藏/关注)
     async toggleFavorite(params) {

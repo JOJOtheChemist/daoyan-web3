@@ -65,9 +65,9 @@ export default {
 			const platformTickets = [
 				{
 					name: '积分兑换',
-					price: 3990,
+					price: 1,
 					currency: 'POINTS',
-					description: '使用 3990 积分即可兑换'
+					description: '使用 1 积分即可兑换'
 				},
 				{
 					name: '学生票',
@@ -191,13 +191,20 @@ export default {
 					// 积分/免费 订单直接完成
 					uni.hideLoading();
 					uni.showToast({ title: '报名成功', icon: 'success' });
+
+					// 如果有转发者，记录转发报名并奖励积分
+					if (this.referrerId && res.data.orderId) {
+						await recordShareRegistration(
+							this.activity._id,
+							this.referrerId,
+							res.data.orderId
+						)
+					}
+
 					setTimeout(() => {
 						this.paying = false;
 						this.close();
-						// 触发刷新或跳转
-						uni.redirectTo({
-							url: '/pages/profile/profile'
-						});
+						this.$emit('success');
 					}, 1500);
 				} else {
 					// 需要支付
@@ -251,7 +258,7 @@ export default {
 						setTimeout(() => {
 							this.paying = false;
 							this.close();
-							uni.redirectTo({ url: '/pages/profile/profile' });
+							this.$emit('success');
 						}, 1500);
 					},
 					fail: (err) => {

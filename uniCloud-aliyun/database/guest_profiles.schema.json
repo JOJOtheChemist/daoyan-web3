@@ -36,16 +36,23 @@
             "label": "头像"
         },
         "type": {
-            "bsonType": "string",
-            "title": "类型",
+            "bsonType": "array",
+            "items": {
+                "bsonType": "string",
+                "enum": [
+                    "guest",
+                    "mentor",
+                    "core_team",
+                    "partner",
+                    "expert",
+                    "builder",
+                    "student",
+                    "vip"
+                ]
+            },
+            "title": "人才类型",
             "label": "类型",
-            "enum": [
-                "guest",
-                "mentor",
-                "core_team",
-                "partner",
-                "expert"
-            ]
+            "description": "嘉宾/导师/共建者等核心身份"
         },
         "order": {
             "bsonType": "int",

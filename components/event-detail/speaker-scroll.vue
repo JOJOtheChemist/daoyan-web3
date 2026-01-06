@@ -7,7 +7,7 @@
 		
 		<view class="speaker-scroll-wrapper" v-if="activity.speaker_details && activity.speaker_details.length > 0">
 			<scroll-view class="speaker-scroll" scroll-x :show-scrollbar="false">
-				<view class="sp-card" v-for="(speaker, index) in activity.speaker_details" :key="index">
+				<view class="sp-card" v-for="(speaker, index) in activity.speaker_details" :key="index" @tap="goGuestDetail(speaker)">
 					<image :src="speaker.avatar" class="sp-avatar" mode="aspectFill" />
 					<text class="sp-name">{{ speaker.name }}</text>
 					<text class="sp-role">{{ speaker.title || speaker.role }}</text>
@@ -34,6 +34,12 @@ export default {
 			uni.showToast({
 				title: '查看全部嘉宾',
 				icon: 'none'
+			});
+		},
+		goGuestDetail(speaker) {
+			if (!speaker || !speaker._id) return;
+			uni.navigateTo({
+				url: `/pages/user-profile/user-profile?id=${speaker._id}`
 			});
 		}
 	}

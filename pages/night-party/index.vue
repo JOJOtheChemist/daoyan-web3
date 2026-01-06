@@ -20,9 +20,9 @@
                 <NightMentorsSection :mentors="homeData.mentors" :loading="loading" />
 
 			    <NightEcosystem v-if="showDeferredSections" :partners="homeData.partners" :experts="homeData.mentors" :loading="loading" />
-				<NightProductsSection v-if="showDeferredSections" :products="homeData.products" :loading="loading" />
+				<ProductSection v-if="showDeferredSections" :products="homeData.products" :loading="loading" />
 				<NightCoursesSection v-if="showDeferredSections" :courses="homeData.courses" :loading="loading" />
-				<NightCoreTeamSection v-if="showDeferredSections" :coreTeam="homeData.coreTeam" :loading="loading" />
+				<NightCoreTeamSection v-if="showDeferredSections" :coreTeam="homeData.coreTeam" :beijingHost="jianQianProfile" :loading="loading" />
 				<NightMembersSection v-if="showDeferredSections" />
 				
 				<!-- 共创合作胶囊 -->
@@ -42,7 +42,7 @@
 	import NightPastGuests from '@/components/night/night-past-guests.vue'
 
 	import NightEcosystem from '@/components/night/night-ecosystem.vue'
-	import NightProductsSection from '@/components/night/night-products-section.vue'
+	import ProductSection from '@/components/product/product-section.vue'
 	import NightCoursesSection from '@/components/night/night-courses-section.vue'
 	import NightMentorsSection from '@/components/night/night-mentors-section.vue'
 	import NightCoreTeamSection from '@/components/night/night-core-team-section.vue'
@@ -59,7 +59,7 @@
             NightPastGuests,
 
 			NightEcosystem,
-			NightProductsSection,
+			ProductSection,
 			NightCoursesSection,
 			NightMentorsSection,
 			NightCoreTeamSection,
@@ -92,6 +92,18 @@
 		onShow() {
 			uni.hideTabBar()
 		},
+
+		computed: {
+			jianQianProfile() {
+				const candidates = [
+					...(this.homeData.mentors || []), 
+					...(this.homeData.guests || []), 
+					...(this.homeData.coreTeam || [])
+				]
+				// Find by name loose match
+				return candidates.find(g => g.name && (g.name.includes('建骞') || g.name === 'Jian Qian'))
+			}
+		},
 		methods: {
 			async fetchHomeData() {
 				this.loading = true
@@ -112,6 +124,7 @@
 					const prodRes = await appMain.getProducts()
 					if (prodRes.code === 0) {
 						this.homeData.products = prodRes.data || []
+						console.log('Loaded products:', this.homeData.products)
 					}
 					
 					// 获取课程列表

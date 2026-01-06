@@ -14,12 +14,20 @@
 
 		<!-- Right: Action -->
 		<view class="action-group">
-			<view class="price-info">
+			<view class="price-info" v-if="!activity.is_registered">
 				<text class="dock-price">{{ formatPrice(activity) }}</text>
 			</view>
-			<button class="btn-main" @tap="onRegister" :disabled="activity.status !== 1">
-				{{ formatAction(activity) }}
-				<text class="btn-arrow" v-if="activity.status === 1">→</text>
+			<button 
+				class="btn-main" 
+				:class="{ 
+					'btn-registered': activity.is_registered,
+					'btn-ended': activity.status === 3,
+					'btn-soldout': activity.status === 2
+				}" 
+				@tap="onRegister" 
+				:disabled="activity.status !== 1 || activity.is_registered">
+				<span class="btn-text">{{ formatAction(activity) }}</span>
+				<text class="btn-arrow" v-if="activity.status === 1 && !activity.is_registered">→</text>
 			</button>
 		</view>
 	</view>
@@ -36,7 +44,7 @@ export default {
 	},
 	methods: {
 		onRegister() {
-			if (this.activity.status === 1) {
+			if (this.activity.status === 1 && !this.activity.is_registered) {
 				this.$emit('register');
 			}
 		},
@@ -47,6 +55,7 @@ export default {
 		},
 		formatAction(item) {
 			if (!item) return ''
+			if (item.is_registered) return '已经报名'
 			if (item.status === 3) return '已结束'
 			if (item.status === 2) return '已售罄'
 			return item.price === 0 ? '立即报名' : '抢购门票'
@@ -167,8 +176,80 @@ export default {
 	transform: scale(0.96);
 }
 
+/* 已报名状态 - 精美渐变边框 */
+.btn-registered {
+	background: transparent;
+	color: #DDD6FE;
+	border: 2px solid transparent;
+	background-image: 
+		linear-gradient(rgba(40, 45, 30, 0.8), rgba(30, 40, 50, 0.8)),
+		linear-gradient(135deg, #CCFF00 0%, #3A41C6 50%, #6C5DD3 100%);
+	background-origin: border-box;
+	background-clip: padding-box, border-box;
+	position: relative;
+	overflow: hidden;
+}
+
+.btn-registered::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: -100%;
+	width: 100%;
+	height: 100%;
+	background: linear-gradient(90deg, transparent, rgba(204, 255, 0, 0.1), transparent);
+	animation: shimmer 3s infinite;
+}
+
+@keyframes shimmer {
+	0% {
+		left: -100%;
+	}
+	100% {
+		left: 100%;
+	}
+}
+
+.btn-registered:active {
+	opacity: 1;
+	transform: scale(1);
+}
+
+/* 已结束状态 */
+.btn-ended {
+	background: rgba(100, 100, 100, 0.2);
+	color: #94a3b8;
+	border: 1px solid rgba(255, 255, 255, 0.1);
+	cursor: not-allowed;
+}
+
+.btn-ended:active {
+	opacity: 1;
+	transform: scale(1);
+}
+
+/* 已售罄状态 */
+.btn-soldout {
+	background: rgba(255, 107, 107, 0.1);
+	color: #FF6B6B;
+	border: 1px solid rgba(255, 107, 107, 0.3);
+	cursor: not-allowed;
+}
+
+.btn-soldout:active {
+	opacity: 1;
+	transform: scale(1);
+}
+
+.btn-text {
+	position: relative;
+	z-index: 2;
+}
+
 .btn-arrow {
 	font-size: 30rpx;
 	font-weight: 900;
+	position: relative;
+	z-index: 2;
 }
 </style>

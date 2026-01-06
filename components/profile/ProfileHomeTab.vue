@@ -2,6 +2,7 @@
   <view class="panel">
     <view class="section-title">
       <text>主理项目</text>
+      <text class="add-project-btn" @click="$emit('add-project')">继续添加项目</text>
     </view>
     <view class="project-wrapper" v-if="projects.length > 0">
       <view class="project-list">
@@ -16,50 +17,64 @@
           @business-request="$emit('business-request', project)"
         />
       </view>
-      <view class="list-footer">
-        <text class="apply-link" @click="$emit('add-project')">继续添加项目</text>
-      </view>
+
     </view>
     <view v-else class="empty-row">
       <text class="empty-tip">暂无主理项目</text>
+      <!-- Ensure 'Add Project' is accessible even when empty, though header has it now. 
+           We can keep a different CTA here or rely on header. 
+           For better UX, keeping a big CTA in empty state is good. 
+           But user asked to move 'Add Project' to right side. 
+           Let's keep the empty state CTA as 'Immediate Apply' but maybe align logic. -->
       <text class="apply-link" @click="$emit('add-project')">立即申请</text>
     </view>
 
+    <ProgressCard :progress="progressData" />
+
+    <!-- 即将参加的活动 -->
     <view class="section-title">
-      <text>即将参加</text>
-      <text class="view-all" @click="$emit('view-all-tickets')">查看全部</text>
+      <text>即将参加的活动 ({{ upcomingTickets.length }})</text>
+      <text v-if="upcomingTickets.length > 0" class="view-all" @click="$emit('view-all-tickets')">查看全部</text>
     </view>
     
-    <view class="ticket-wrapper">
-      <scroll-view class="ticket-scroll" scroll-x :show-scrollbar="false">
+    <view v-if="upcomingTickets.length > 0" class="ticket-wrapper">
+      <scroll-view class="ticket-scroll" scroll-x>
         <view class="ticket-container">
           <TicketCard 
             v-for="(ticket, index) in upcomingTickets" 
-            :key="index" 
-            :ticket="ticket" 
+            :key="index"
+            :ticket="ticket"
             @qr-click="$emit('qr-click', ticket)"
           />
         </view>
       </scroll-view>
     </view>
-
-    <ProgressCard :progress="progressData" />
+    <view v-else class="empty-row">
+      <text class="empty-tip">暂无即将参加的活动</text>
+    </view>
 
     <view class="section-title">
       <text>已参加的活动 ({{ historyList.length }})</text>
     </view>
     
     <HistoryList 
+      v-if="historyList.length > 0"
       :historyList="historyList" 
       @review-click="$emit('review-click', $event)" 
       @photos-click="$emit('photos-click', $event)"
     />
+    <view v-else class="empty-row">
+      <text class="empty-tip">暂无参加过的活动</text>
+    </view>
+
 
     <view class="section-title">
-      <text>心愿单 & 收藏</text>
+      <text>心愿单 & 收藏 ({{ wishList.length }})</text>
     </view>
-    <WishList :wishList="wishList" @wish-click="$emit('wish-click', $event)" />
-
+    <WishList v-if="wishList.length > 0" :wishList="wishList" @wish-click="$emit('wish-click', $event)" />
+    <view v-else class="empty-row">
+      <text class="empty-tip">暂无收藏的产品</text>
+    </view>
     <view style="height: 8rpx;"></view>
 
     <view class="section-title">
@@ -137,7 +152,8 @@ export default {
   justify-content: space-between;
 }
 
-.view-all {
+.view-all,
+.add-project-btn {
   font-size: 24rpx;
   color: #CCFF00;
   font-weight: 600;

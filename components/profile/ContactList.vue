@@ -1,12 +1,18 @@
 <template>
   <view class="contact-wrapper">
     <scroll-view :class="['contact-scroll', alignLeft ? 'align-left' : '', noXPadding ? 'no-x-padding' : '']" scroll-x enhanced :show-scrollbar="false">
-      <view v-if="showWechat" :class="['contact-pill', transparentBg ? 'glass-pill' : '', 'cp-wechat']" @click="handleContactClick(0, '微信 ID')">
-        微信 <text class="cp-lock-icon"></text>
-      </view>
-      
-      <view :class="['contact-pill', transparentBg ? 'glass-pill' : '']" v-for="(contact, index) in contacts" :key="index" @click="handleContactClick(showWechat ? index + 1 : index, contact.label)">
-        <text v-if="contact.icon && contact.icon.length <= 2">{{ contact.icon }}</text> {{ contact.label }}
+      <view 
+        v-for="(contact, index) in contacts" 
+        :key="index" 
+        :class="['contact-pill', transparentBg ? 'glass-pill' : '', contact.type === 'wechat' ? 'cp-wechat' : '']"
+        @click="handleContactClick(index, contact)"
+      >
+        <template v-if="contact.type === 'wechat'">
+            微信 <text class="cp-lock-icon"></text>
+        </template>
+        <template v-else>
+            <text v-if="contact.icon && contact.icon.length <= 2">{{ contact.icon }}</text> {{ contact.label }}
+        </template>
       </view>
     </scroll-view>
     <view v-if="!alignLeft && !transparentBg" class="shadow-left"></view>
@@ -48,8 +54,8 @@ export default {
     }
   },
   methods: {
-    handleContactClick(index, label) {
-      this.$emit('contact-click', { index, label })
+    handleContactClick(index, contact) {
+      this.$emit('contact-click', { index, contact })
     }
   }
 }

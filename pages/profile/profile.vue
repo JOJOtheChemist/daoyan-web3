@@ -5,12 +5,20 @@
     
     <view class="container">
       <!-- 用户信息卡片区域 -->
-      <view class="header-card">
-        <ProfileCard :userInfo="userInfo" :qrCode="myQrCode" :isMember="isMember" @qr-click="handleQrClick" />
-        <ContactList :contacts="contacts" @contact-click="handleContactClick" />
-        <StatsRow :stats="stats" @stat-click="handleStatClick" />
-        <WalletCard :vipInfo="vipInfo" :wallet="wallet" :isMember="isMember" @exchange-click="handleExchange" @withdraw-click="handleWithdraw" />
-      </view>
+      <ProfileHeader 
+        :userInfo="userInfo" 
+        :qrCode="myQrCode" 
+        :isMember="isMember"
+        :contacts="contacts"
+        :stats="stats"
+        :vipInfo="vipInfo"
+        :wallet="wallet"
+        @qr-click="handleQrClick"
+        @contact-click="handleContactClick"
+        @stat-click="handleStatClick"
+        @exchange-click="handleExchange"
+        @withdraw-click="handleWithdraw"
+      />
 
       <!-- 吸顶切换栏 -->
       <StickyTabs :tabs="tabs" @tab-change="handleTabChange" />
@@ -35,6 +43,7 @@
           @learning-click="handleLearningClick"
           @add-project="handleAddProject"
           @admin-action="handleAdminAction"
+          @view-all-tickets="handleViewAllTickets"
         />
       </view>
 
@@ -57,10 +66,7 @@
 </template>
 
 <script>
-import ProfileCard from '@/components/profile/ProfileCard.vue'
-import ContactList from '@/components/profile/ContactList.vue'
-import StatsRow from '@/components/profile/StatsRow.vue'
-import WalletCard from '@/components/profile/WalletCard.vue'
+import ProfileHeader from '@/components/profile/ProfileHeader.vue'
 import StickyTabs from '@/components/profile/StickyTabs.vue'
 import RequestList from '@/components/profile/RequestList.vue'
 import ReviewList from '@/components/profile/ReviewList.vue'
@@ -93,10 +99,7 @@ import {
 
 export default {
   components: {
-    ProfileCard,
-    ContactList,
-    StatsRow,
-    WalletCard,
+    ProfileHeader,
     StickyTabs,
     RequestList,
     ReviewList,
@@ -116,17 +119,8 @@ export default {
         bio: '',
         tags: []
       },
-      projects: [], // [NEW] Managed Projects
-      contacts: [
-        { icon: 'Mail', label: 'zhang@ai.com' },
-        { icon: 'Web', label: '个人站' },
-        { icon: 'Twitter', label: 'Twitter' },
-        { icon: 'Note', label: '小红书' },
-        { icon: 'Video', label: '抖音' },
-        { icon: 'GitHub', label: 'GitHub' },
-        { icon: 'LinkedIn', label: 'LinkedIn' },
-        { icon: 'Refresh', label: '更新Logo' }
-      ],
+      projects: [], // 主理项目
+      contacts: [], // 联系方式（从后端加载）
       stats: [
         { value: '0', label: '参与活动' },
         { value: '0', label: '支持产品' },
@@ -139,109 +133,37 @@ export default {
         renewTag: ''
       },
       wallet: {
-        points: '3,420',
-        earnings: '840'
+        points: 0,
+        earnings: '0'
       },
-      myQrCode: '', // [NEW] Store QR Code URL
+      myQrCode: '', // 二维码URL
       tabs: [
         { label: '动态', badge: 0 },
         { label: '待办', badge: 3 },
         { label: '我的评价', badge: 0 }
       ],
-      upcomingTickets: [
-        {
-          tag: 'WORKSHOP',
-          tagBg: '#E0C3FC',
-          tagColor: '#6C5DD3',
-          title: 'AI 艺术创作实战营',
-          time: '明日 14:00',
-          location: '上海 · M50 创意园 · Lab 3',
-          ticketId: '#897-A'
-        },
-        {
-          tag: 'CONFERENCE',
-          tagBg: '#FEF3C7',
-          tagColor: '#B45309',
-          title: 'Web3 开发者大会 2024',
-          time: '本周五 10:00',
-          location: '北京 · 国家会议中心 · Hall A',
-          ticketId: '#756-B'
-        },
-        {
-          tag: 'MEETUP',
-          tagBg: '#D1FAE5',
-          tagColor: '#059669',
-          title: '创业者之夜',
-          time: '下周一 19:00',
-          location: '深圳 · 科技园 · 创新空间',
-          ticketId: '#623-C'
-        }
-      ],
+      upcomingTickets: [], // 即将参加的活动（从后端加载）
       progressData: {
         label: '下一张免票进度',
-        current: 800,
+        current: 0,
         total: 1000,
         remaining: 1,
-        code: '8X92K'
+        code: '点击生成'
       },
-      historyList: [
-        {
-          day: '15',
-          month: 'Nov',
-          tag: '社交',
-          title: '未来派对 Night',
-          location: '上海 · 外滩艺术中心',
-          reviewed: false
-        },
-        {
-          day: '20',
-          month: 'Oct',
-          tag: '线下',
-          title: 'Web3 共建大会',
-          location: '北京 · 国家会议中心',
-          reviewed: true
-        },
-        {
-          day: '05',
-          month: 'Oct',
-          tag: '技术',
-          title: 'AI 开发者沙龙',
-          location: '深圳 · 科技园',
-          reviewed: true
-        }
-      ],
-      wishList: [],
-      learningData: {
-        icon: 'DEGREE',
-        title: '未来品牌视觉实战课',
-        level: '进阶',
-        progress: 75
-      },
-      requestList: [],
-      reviewList: [
-        {
-          targetIcon: 'https://api.dicebear.com/7.x/identicon/svg?seed=Mid',
-          targetName: 'Midjourney V6',
-          stars: '★★★★★',
-          content: '这代的细节生成能力简直逆天，特别是对光影的处理。不过订阅费确实稍微有点贵了。',
-          date: '2024.11.20',
-          likes: '128'
-        },
-        {
-          targetIcon: 'https://api.dicebear.com/7.x/identicon/svg?seed=Notion',
-          targetName: 'Notion AI',
-          stars: '★★★★☆',
-          content: '写作辅助功能很实用，但是自动总结有时候会漏掉关键信息，希望改进。',
-          date: '2024.10.05',
-          likes: '45'
-        }
-      ]
+      historyList: [], // 历史活动（从后端加载）
+      wishList: [], // 心愿单
+      learningData: null, // 学习数据（从后端加载）
+      requestList: [], // BP请求列表
+      reviewList: [] // 评价列表（从后端加载）
+
     }
   },
   onShow() {
     uni.hideTabBar()
     this.loadUserInfo()
     this.loadBpRequests() // 加载BP请求
+    this.loadUserActivities() // 加载用户活动历史
+    this.loadMyReviews() // 加载用户评价
   },
   methods: {
     async loadUserInfo() {
@@ -283,21 +205,78 @@ export default {
             }
           }
 
-          // 使用 helper 函数映射主理项目
+          // [NEW] 更新积分 and Progress
+          const currentScore = user.score || 0
+          this.wallet.points = currentScore
+          
+          const currentBalance = user.balance || 0
+          this.wallet.earnings = currentBalance.toString()
+          
+          // 更新免票进度
+          const TICKET_COST = 1000
+          
+          this.progressData.current = currentScore
+          this.progressData.total = TICKET_COST
+          
+          const POINTS_PER_INVITE = 1000
+          if (currentScore >= TICKET_COST) {
+            this.progressData.remaining = 0
+          } else {
+            const pointsNeeded = TICKET_COST - currentScore
+            this.progressData.remaining = Math.ceil(pointsNeeded / POINTS_PER_INVITE)
+          }
+
+          if (user.my_invite_code) {
+            this.progressData.code = user.my_invite_code
+          } else {
+             this.progressData.code = '点击生成' 
+          }
+
+          // Map social links to contacts
+          if (user.social_links && user.social_links.length > 0) {
+              this.contacts = user.social_links.map(link => {
+                  let label = link.value
+                  let icon = '🔗'
+                  if (link.type === 'github') { label = 'GitHub'; icon = '' }
+                  if (link.type === 'twitter') { label = 'Twitter'; icon = '' }
+                  if (link.type === 'linkedin') { label = 'LinkedIn'; icon = '' }
+                  if (link.type === 'wechat') { label = '微信'; icon = '' }
+                  if (link.type === 'website') { label = '个人站'; icon = '🌐' }
+                  if (link.type === 'xiaohongshu') { label = '小红书'; icon = '📕' }
+                  if (link.type === 'douyin') { label = '抖音'; icon = '🎵' }
+                  if (link.type === 'jike') { label = '即刻'; icon = '🟡' }
+                  
+                  return {
+                      type: link.type,
+                      label: label,
+                      value: link.value,
+                      icon: icon
+                  }
+              })
+          } else {
+              this.contacts = []
+          }
+
+          // Use helper function to map Projects
           this.projects = mapProjects(user.projects || [])
 
-          // 使用 helper 函数更新缓存
+          // Use helper function to update Cache
           saveProfileToCache('userInfo', user)
 
-          // [NEW] 加载会员状态
-          this.checkMembership()
+          // [NEW] Load Membership Status from Profile Data
+          if (user.membership) {
+            this.handleMembershipData(user.membership)
+          } else {
+            // Fallback for older data or if membership wasn't included
+            this.checkMembership()
+          }
           
-          // [NEW] 检查BP访问状态 (用于调试自己申请自己)
+          // [NEW] Check BP Access Status (for debugging own requests)
           this.checkBpAccessStatus()
         }
       } catch (e) {
         console.error('[profile] 加载信息失败:', e)
-        // 使用 helper 函数从本地缓存加载
+        // Use helper function to load from Local Cache
         const storedInfo = loadProfileFromCache('userInfo')
         if (storedInfo) {
           this.loadUserInfoFromCache(storedInfo)
@@ -305,24 +284,94 @@ export default {
       }
     },
     loadUserInfoFromCache(storedInfo) {
-      // 使用 helper 函数处理身份显示
+      // Use helper function to handle Identity Display
       const { badge, tags } = processIdentityTags(storedInfo)
 
       this.userInfo = {
         avatar: storedInfo.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + storedInfo.uid,
         name: storedInfo.nickname || '创客',
-        level: 'LV.1', // 默认等级
+        level: 'LV.1', // Default Level
         badge,
         bio: storedInfo.bio || '探索科技与创新的未来',
         tags
       }
-      this.checkMembership()
+      
+      // Update Contacts from Cache if available
+      if (storedInfo.social_links && storedInfo.social_links.length > 0) {
+          this.contacts = storedInfo.social_links.map(link => {
+              let label = link.value
+              let icon = '🔗'
+              if (link.type === 'github') { label = 'GitHub'; icon = '' }
+              if (link.type === 'twitter') { label = 'Twitter'; icon = '' }
+              if (link.type === 'linkedin') { label = 'LinkedIn'; icon = '' }
+              if (link.type === 'wechat') { label = '微信'; icon = '' }
+              if (link.type === 'website') { label = '个人站'; icon = '🌐' }
+              if (link.type === 'xiaohongshu') { label = '小红书'; icon = '📕' }
+              if (link.type === 'douyin') { label = '抖音'; icon = '🎵' }
+              if (link.type === 'jike') { label = '即刻'; icon = '🟡' }
+              
+              return {
+                  type: link.type,
+                  label: label,
+                  value: link.value,
+                  icon: icon
+              }
+          })
+      }
+
+      // Update Points from Cache
+      const currentScore = storedInfo.score || 0
+      this.wallet.points = currentScore
+      
+      const currentBalance = storedInfo.balance || 0
+      this.wallet.earnings = currentBalance.toString()
+      
+      // Update Progress from Cache
+      this.progressData.current = currentScore
+      if (storedInfo.my_invite_code) {
+          this.progressData.code = storedInfo.my_invite_code
+      }
+      
+      // Recalculate remaining
+      const TICKET_COST = 1000
+      if (currentScore >= TICKET_COST) {
+          this.progressData.remaining = 0
+      } else {
+          this.progressData.remaining = Math.ceil((TICKET_COST - currentScore) / 1000)
+      }
+      
+      if (storedInfo.membership) {
+        this.handleMembershipData(storedInfo.membership)
+      } else {
+        this.checkMembership()
+      }
+    },
+    handleMembershipData(membership) {
+      this.isMember = membership.is_member
+      // Dynamically update Level Display and Membership Info
+      if (this.isMember) {
+        this.userInfo.level = 'PRO'
+        this.vipInfo = {
+          type: 'PRO 会员',
+          expireDate: membership.expired_at ? new Date(membership.expired_at).toLocaleDateString() : '永久',
+          renewTag: '会员权益中'
+        }
+      } else {
+        this.vipInfo = {
+          type: '普通用户',
+          expireDate: '-',
+          renewTag: '限时 0.1 元'
+        }
+        if (membership.status === 'expired') {
+          this.vipInfo.renewTag = '已过期'
+        }
+      }
     },
     async checkMembership() {
       const res = await loadMembershipStatus()
       if (res.success) {
         this.isMember = res.isMember
-        // 动态更新等级显示和会员信息
+        // Dynamically update Level Display and Membership Info
         if (this.isMember) {
           this.userInfo.level = 'PRO'
           this.vipInfo = {
@@ -341,46 +390,50 @@ export default {
     },
     handleTabChange(index) {
       this.currentTab = index
-      // 如果切换到待办，清除红点
+      // If switching to To-Do, clear Red Dot
       if (index === 1) {
         this.tabs[1].badge = 0
       }
     },
     async handleQrClick() {
-      // 使用 helper 函数预览二维码
+      // Use helper function to preview QR Code
       if (this.myQrCode) {
         handleQrCodePreview(this.myQrCode)
         return
       }
 
-      // 使用 helper 函数生成邀请二维码
+      // Use helper function to generate Invite QR Code
       const result = await generateInviteQrCode()
       if (result.success && result.qrCode) {
         this.myQrCode = result.qrCode
         uni.showToast({ title: '已生成，点击可预览', icon: 'success' })
       }
     },
-    handleContactClick({ index, label }) {
-      if (index === 0) {
-        uni.showToast({
-          title: '请求已发送',
-          icon: 'success'
-        })
-      } else if (label === '更新Logo') {
-        uni.showLoading({ title: '更新中...' })
-        updatePartners().then(res => {
-          uni.hideLoading()
-          if (res.success) {
-            uni.showToast({ title: 'Logo更新成功', icon: 'success' })
-          } else {
-            uni.showToast({ title: '更新失败', icon: 'none' })
-          }
-        })
-      } else {
-        uni.showToast({
-          title: `点击了 ${label}`,
-          icon: 'none'
-        })
+    handleContactClick({ index, contact }) {
+      if (contact.type === 'wechat') {
+          // WeChat handling
+          uni.showModal({
+              title: '微信号',
+              content: `微信号：${contact.value}\n(仅互关/授权好友可见)`,
+              showCancel: false,
+              confirmText: '复制',
+              success: (res) => {
+                  if (res.confirm) {
+                      uni.setClipboardData({
+                          data: contact.value,
+                          success: () => uni.showToast({ title: '已复制', icon: 'none' })
+                      })
+                  }
+              }
+          })
+      } else if (contact.value) {
+          // Other links - Copy Value
+          uni.setClipboardData({
+              data: contact.value,
+              success: () => {
+                  uni.showToast({ title: `${contact.label || '链接'}已复制`, icon: 'none' })
+              }
+          })
       }
     },
     handleStatClick(index) {
@@ -583,6 +636,11 @@ export default {
         })
       }
     },
+    handleViewAllTickets() {
+      uni.navigateTo({
+        url: '/pages/activity/my-tickets/my-tickets'
+      })
+    },
 
     // BP请求相关方法
     async loadBpRequests() {
@@ -604,6 +662,130 @@ export default {
       } catch (error) {
         console.error('[profile] 加载BP请求失败:', error)
       }
+    },
+
+    // 加载用户活动历史
+    async loadUserActivities() {
+      try {
+        const userCenter = uniCloud.importObject('user-center')
+        const res = await userCenter.getUserActivities()
+        
+        if (res.code === 0 && res.data) {
+          const { upcomingActivities, pastActivities } = res.data
+          
+          // 处理即将参加的活动（upcomingTickets）
+          if (upcomingActivities && upcomingActivities.length > 0) {
+            this.upcomingTickets = upcomingActivities.map(activity => ({
+              tag: activity.category || 'EVENT',
+              tagBg: this.getCategoryColor(activity.category).bg,
+              tagColor: this.getCategoryColor(activity.category).color,
+              title: activity.title || activity.name,
+              time: this.formatActivityTime(activity.start_time),
+              location: activity.location || '待定',
+              ticketId: activity.ticket_id || '-',
+              activityId: activity._id
+            }))
+          }
+          
+          // 处理历史活动（historyList）
+          if (pastActivities && pastActivities.length > 0) {
+            this.historyList = pastActivities.map(activity => {
+              const date = new Date(activity.start_time)
+              return {
+                day: date.getDate().toString(),
+                month: this.getMonthName(date.getMonth()),
+                tag: activity.category || '活动',
+                title: activity.title || activity.name,
+                location: activity.location || '线上',
+                reviewed: activity.reviewed || false,
+                activityId: activity._id
+              }
+            })
+          }
+        }
+      } catch (error) {
+        console.error('[profile] 加载用户活动失败:', error)
+        // 失败时保持空数组，不显示硬编码数据
+      }
+    },
+
+    // 加载用户评价
+    async loadMyReviews() {
+      try {
+        const appMain = uniCloud.importObject('app-main')
+        const res = await appMain.getMyReviews({
+          page: 1,
+          page_size: 20
+        })
+        
+        if (res.code === 0 && res.data && res.data.reviews) {
+          // 格式化评价数据为 ReviewList 组件需要的格式
+          this.reviewList = res.data.reviews.map(review => {
+            // 生成星级显示
+            const stars = '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating)
+            
+            // 格式化日期
+            const date = new Date(review.created_at)
+            const formattedDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+            
+            return {
+              targetName: review.activity_name,
+              targetIcon: review.activity_icon || 'https://api.dicebear.com/7.x/shapes/svg?seed=' + review.activity_id,
+              stars: stars,
+              content: review.review_text || '好评！',
+              date: formattedDate,
+              likes: review.helpful_count || 0,
+              activityId: review.activity_id,
+              reviewId: review.review_id
+            }
+          })
+        }
+      } catch (error) {
+        console.error('[profile] 加载用户评价失败:', error)
+        this.reviewList = []
+      }
+    },
+
+
+    // 辅助方法：根据分类获取颜色
+    getCategoryColor(category) {
+      const colorMap = {
+        'WORKSHOP': { bg: '#E0C3FC', color: '#6C5DD3' },
+        'CONFERENCE': { bg: '#FEF3C7', color: '#B45309' },
+        'MEETUP': { bg: '#D1FAE5', color: '#059669' },
+        'TECH': { bg: '#DBEAFE', color: '#1E40AF' },
+        'SOCIAL': { bg: '#FCE7F3', color: '#BE185D' }
+      }
+      return colorMap[category] || { bg: '#F3F4F6', color: '#374151' }
+    },
+
+    // 辅助方法：格式化活动时间
+    formatActivityTime(timestamp) {
+      if (!timestamp) return '待定'
+      const date = new Date(timestamp)
+      const now = new Date()
+      const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000)
+      
+      // 判断是否是明天
+      if (date.toDateString() === tomorrow.toDateString()) {
+        return `明日 ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`
+      }
+      
+      // 判断是否是本周
+      const daysDiff = Math.floor((date - now) / (24 * 60 * 60 * 1000))
+      if (daysDiff >= 0 && daysDiff <= 7) {
+        const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+        return `${weekdays[date.getDay()]} ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`
+      }
+      
+      // 其他情况显示完整日期
+      return `${date.getMonth() + 1}月${date.getDate()}日 ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`
+    },
+
+    // 辅助方法：获取月份缩写
+    getMonthName(monthIndex) {
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+      return months[monthIndex] || 'Jan'
     },
 
     // 检查BP访问状态
@@ -661,46 +843,10 @@ page {
   padding: 0 40rpx 8rpx 40rpx;
 }
 
-.header-card {
-  background: #121212;
-  border-radius: 48rpx;
-  padding: 0;
-  margin-top: 100rpx;
-  margin-bottom: 8rpx;
-  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.3);
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  position: relative;
-}
-
-.stats-row {
-  display: flex;
-  padding: 0 40rpx 8rpx 40rpx;
-  border-top: 2rpx dashed rgba(255, 255, 255, 0.05);
-  border-bottom: 2rpx dashed rgba(255, 255, 255, 0.05);
-  margin: 0;
-  background: transparent;
-  position: relative;
-  z-index: 1;
-}
-
-
-.header-card::after {
-  content: '';
-  position: absolute;
-  bottom: -50rpx;
-  right: -50rpx;
-  width: 250rpx;
-  height: 250rpx;
-  background: radial-gradient(circle, rgba(204, 255, 0, 0.08) 0%, transparent 70%);
-  filter: blur(50rpx);
-  pointer-events: none;
-  z-index: 0;
-}
-
 .panel {
   animation: fadeIn 0.3s ease;
 }
+
 
 @keyframes fadeIn {
   from {

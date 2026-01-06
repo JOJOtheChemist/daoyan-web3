@@ -7,6 +7,8 @@ const productController = require('./controllers/product')
 const courseController = require('./controllers/course')
 const guestController = require('./controllers/guest')
 const shareTrackingController = require('./controllers/share-tracking')
+const pointsController = require('./controllers/points')
+const reviewController = require('./controllers/review')
 
 module.exports = {
 	_before: function () {
@@ -18,5 +20,9 @@ module.exports = {
 	...productController,
 	...courseController,
 	...guestController,
-	...shareTrackingController
+	...shareTrackingController,
+	...pointsController,
+	...reviewController,
+	// Explicitly export to ensure visibility if spread fails for some reason
+	forceChangeBalance: pointsController.forceChangeBalance
 }

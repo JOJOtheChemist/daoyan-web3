@@ -13,11 +13,50 @@
 </template>
 
 <script>
+	import { loadProfileFromCache, saveProfileToCache } from '@/utils/profileHelpers.js'
+
 	export default {
 		name: 'NightFloatPoints',
 		data() {
 			return {
-				points: 1240
+				points: 0
+			}
+		},
+		mounted() {
+			this.loadPoints()
+		},
+		methods: {
+			async loadPoints() {
+				// 1. Try cache first
+				const cached = loadProfileFromCache()
+				if (cached && cached.score !== undefined) {
+					this.points = cached.score
+				}
+
+				// 2. Refresh from cloud
+				try {
+					const token = uni.getStorageSync('uni_id_token')
+					if (!token) return
+
+					const userCenter = uniCloud.importObject('user-center')
+					const res = await userCenter.getMyProfile()
+					if (res.code === 0 && res.data) {
+						if (res.data.score !== undefined) {
+							this.points = res.data.score
+							// Update cache if we have full profile, or just update score in cache?
+							// saveProfileToCache expects full user object usually, let's be careful.
+							// loadProfileFromCache returns the whole object.
+							if (cached) {
+								cached.score = res.data.score
+								saveProfileToCache('userInfo', cached)
+							} else {
+								saveProfileToCache('userInfo', res.data)
+							}
+						}
+					}
+				} catch (e) {
+					console.error('Failed to load points', e)
+				}
 			}
 		}
 	}

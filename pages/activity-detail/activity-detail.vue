@@ -20,7 +20,7 @@
 		</view>
 		
 		<bottom-dock v-if="activity" :activity="activity" @register="showTicketSheet" />
-		<ticket-sheet v-if="activity" :activity="activity" :visible="ticketSheetVisible" :referrer-id="referrerId" @close="hideTicketSheet" />
+		<ticket-sheet v-if="activity" :activity="activity" :visible="ticketSheetVisible" :referrer-id="referrerId" @close="hideTicketSheet" @success="fetchActivityDetail" />
 		
 		<!-- Poster Preview Modal -->
 		<view class="poster-modal" v-if="posterVisible" @tap="closePoster" @touchmove.stop.prevent>

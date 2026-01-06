@@ -22,6 +22,7 @@
 			>
 				<image v-if="item.avatar" :src="item.avatar" class="guest-avatar" mode="aspectFill"></image>
 				<view class="gradient-overlay"></view>
+				
 				<view class="guest-info">
 					<!-- 1. Title (Colorful, Top, 3-line limit) -->
 					<text class="guest-title-desc" :class="['text-neon', 'text-cyan', 'text-hot'][index % 3]" v-if="item.title">{{ item.title }}</text>
@@ -31,8 +32,14 @@
 						<text v-for="(tag, tidx) in item.identities" :key="tidx" class="id-tag-mini">{{ tag }}</text>
 					</view>
 					
-					<!-- 3. Name (Bottom) -->
-					<text class="guest-name">{{ item.name }}</text>
+					<!-- 3. Name & Rating (Bottom) -->
+					<view class="name-row">
+						<text class="guest-name">{{ item.name }}</text>
+						<view class="rating-inline" v-if="shouldShowScore(item)">
+							<text class="mini-star">★</text>
+							<text class="mini-score">{{ item.score }}</text>
+						</view>
+					</view>
 				</view>
 			</view>
 		</view>
@@ -53,11 +60,27 @@ export default {
 		}
 	},
 	methods: {
+		shouldShowScore(item) {
+			if (!item.score) return false;
+			const s = String(item.score);
+			// Show if it's not strictly zero/empty
+			return s !== '0' && s !== '0.0' && s !== '';
+		},
 		goToUserProfile(item) {
-			if (!item || !item._id) return
+			if (!item || !item._id) return;
+			
+			// If it's a product (indicated by type or presence in products tab)
+			if (item.type === 'product') {
+				uni.navigateTo({
+					url: `/pages/product-detail/product-detail?id=${item._id}`
+				});
+				return;
+			}
+			
+			// Default to user profile
 			uni.navigateTo({
 				url: `/pages/user-profile/user-profile?id=${item._id}`
-			})
+			});
 		}
 	}
 }
@@ -191,6 +214,45 @@ export default {
 @keyframes skeleton-loading {
 	0% { background-position: 100% 50%; }
 	100% { background-position: 0 50%; }
+}
+
+.name-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+}
+
+.guest-name {
+	font-size: 13px;
+	font-weight: 900;
+	color: white;
+	line-height: 1.2;
+	flex: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	margin-right: 4px;
+}
+
+.rating-inline {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	background: rgba(255, 255, 255, 0.1);
+	padding: 1px 4px;
+	border-radius: 4px;
+}
+
+.mini-star {
+	font-size: 9px;
+	color: #FFD700;
+}
+
+.mini-score {
+	font-size: 9px;
+	color: #CCFF00;
+	font-weight: 700;
 }
 
 .sk-avatar {

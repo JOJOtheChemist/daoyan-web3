@@ -107,7 +107,8 @@ import {
   loadGuestInfo, 
   loadGuestActivities,
   handleQrCodePreview,
-  generateInviteQrCode
+  generateInviteQrCode,
+  generateShareQrCode
 } from '@/utils/profileHelpers.js'
 
 // BP Request Manager
@@ -159,7 +160,7 @@ export default {
     if (options.id) {
       this.id = options.id
       await this.fetchProfile()
-      this.checkViewerQrCode()
+      this.loadTargetUserQrCode()
     } else {
       uni.showToast({ title: '参数错误', icon: 'none' })
       setTimeout(() => uni.navigateBack(), 1500)
@@ -192,7 +193,8 @@ export default {
         
         console.log('userInfo set:', this.userInfo, 'isFollowed:', this.isFollowed)
         
-        const activitiesResult = await loadGuestActivities(this.id)
+        
+        const activitiesResult = await loadGuestActivities(this.id, guestResult.rawActivities)
         console.log('loadGuestActivities result:', activitiesResult)
         
         if (activitiesResult.success) {
@@ -223,11 +225,11 @@ export default {
         return
       }
 
-      // Use helper function to generate invite QR code
-      const result = await generateInviteQrCode()
+      // Use helper function to generate share QR code for this user/guest
+      const result = await generateShareQrCode(this.id)
       if (result.success && result.qrCode) {
         this.qrCode = result.qrCode
-        uni.showToast({ title: '已生成，点击可预览', icon: 'success' })
+        handleQrCodePreview(this.qrCode) // Auto preview after generation
       }
     },
     
@@ -372,15 +374,18 @@ export default {
       uni.showToast({ title: '好友请求已发送', icon: 'success' })
     },
     
-    async checkViewerQrCode() {
+    async loadTargetUserQrCode() {
+      if (!this.id) return
+      
       try {
-        const userCenter = uniCloud.importObject('user-center')
-        const res = await userCenter.getMyProfile()
-        if (res.code === 0 && res.data && res.data.invite_qrcode) {
-          this.qrCode = res.data.invite_qrcode.url || ''
+        // Use the shared helper to get/generate the QR code for this specific user/guest
+        const res = await generateShareQrCode(this.id)
+        
+        if (res.success && res.qrCode) {
+          this.qrCode = res.qrCode
         }
       } catch (e) {
-        console.error('Check viewer QR error:', e)
+        console.error('Check target user QR error:', e)
       }
     },
 
