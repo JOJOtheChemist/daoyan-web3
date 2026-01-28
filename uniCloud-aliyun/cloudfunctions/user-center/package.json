@@ -3,7 +3,8 @@
     "dependencies": {
         "uni-pay": "file:../../common/uni-pay",
         "uni-config-center": "file:../../common/uni-config-center",
-        "points-utils": "file:../../common/points-utils"
+        "points-utils": "file:../../common/points-utils",
+        "auth-utils": "file:../../common/auth-utils"
     },
     "extensions": []
 }

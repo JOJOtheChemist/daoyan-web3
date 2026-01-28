@@ -112,7 +112,7 @@ page {
 
 .back-icon {
   font-size: 32rpx;
-  color: #CCFF00;
+  color: #F9C830;
 }
 
 .back-text {
@@ -151,7 +151,7 @@ page {
   width: 60rpx;
   height: 60rpx;
   border: 4rpx solid rgba(204, 255, 0, 0.2);
-  border-top-color: #CCFF00;
+  border-top-color: #F9C830;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }

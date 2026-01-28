@@ -39,7 +39,7 @@ export default function usePosterGenerator() {
     const generateInvitePoster = async (referrerId, instance, userInfo) => {
         return await generatePoster({
             id: referrerId,
-            title: '中关村创坛 - 科技与创新的未来',
+            title: '道衍Web3 - 科技与创新的未来',
             cover: '', // No cover for invite, will use brand style
             qrcodeParams: {
                 id: referrerId
@@ -132,10 +132,10 @@ export default function usePosterGenerator() {
                 ctx.restore()
 
                 // Draw Title and Subtitle in brand area
-                ctx.setFillStyle('#CCFF00')
+                ctx.setFillStyle('#F9C830')
                 ctx.setFontSize(48)
                 ctx.font = 'bold 48px sans-serif'
-                ctx.fillText('中关村创坛', 60, coverHeight / 2 - 20)
+                ctx.fillText('道衍Web3', 60, coverHeight / 2 - 20)
 
                 ctx.setFillStyle('#FFFFFF')
                 ctx.setFontSize(24)

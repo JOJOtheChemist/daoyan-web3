@@ -58,7 +58,7 @@
         <ProfileReviewTab />
       </view>
     </view>
-    <NightBottomBar :activeTab="3" />
+    <EcosystemBottomBar :activeTab="3" />
   </view>
 </template>
 
@@ -67,10 +67,10 @@ import ProfileHeader from '@/components/profile/ProfileHeader.vue'
 import StickyTabs from '@/components/profile/StickyTabs.vue'
 import ProfileRequestTab from '@/components/profile/ProfileRequestTab.vue'
 import ProfileReviewTab from '@/components/profile/ProfileReviewTab.vue'
-import NightBottomBar from '@/components/night/night-bottom-bar.vue'
+import EcosystemBottomBar from '@/components/ecosystem/ecosystem-bottom-bar.vue'
 import ProfileHomeTab from '@/components/profile/ProfileHomeTab.vue'
 import BackgroundAccents from '@/components/common/BackgroundAccents.vue'
-import { updatePartners } from '@/utils/db-seed.js'
+
 import { 
   processIdentityTags,
   mapProjects,
@@ -101,7 +101,7 @@ export default {
     StickyTabs,
     ProfileRequestTab,
     ProfileReviewTab,
-    NightBottomBar,
+    EcosystemBottomBar,
     ProfileHomeTab,
     BackgroundAccents
   },
@@ -143,7 +143,7 @@ export default {
       progressData: {
         label: '下一张免票进度',
         current: 0,
-        total: 1000,
+        total: 3990,
         remaining: 1,
         code: '点击生成'
       },
@@ -162,13 +162,13 @@ export default {
   },
   onShareAppMessage() {
     return {
-      title: '中关村创坛 - 科技与创新的未来',
+      title: '道衍Web3 - 科技与创新的未来',
       path: '/pages/index/index?inviter_id=' + uni.getStorageSync('user_id')
     }
   },
   onShareTimeline() {
     return {
-      title: '中关村创坛 - 科技与创新的未来',
+      title: '道衍Web3 - 科技与创新的未来',
       query: 'inviter_id=' + uni.getStorageSync('user_id')
     }
   },
@@ -181,85 +181,98 @@ export default {
       }
 
       try {
-        const userCenter = uniCloud.importObject('user-center')
-        const res = await userCenter.getMyProfile()
-        if (res.code === 0) {
-          const user = res.data
-          // 使用 helper 函数处理身份显示
-          const { badge, tags } = processIdentityTags(user)
+        const _this = this
+        uni.request({
+            url: 'http://localhost:8000/api/v1/users/me',
+            method: 'GET',
+            header: {
+                'Authorization': `Bearer ${token}`
+            },
+            success: (res) => {
+                if (res.statusCode === 200) {
+                    const user = res.data
+                    // 使用 helper 函数处理身份显示
+                    const { badge, tags } = processIdentityTags(user)
 
-          this.userInfo = {
-            uid: user._id,
-            guest_id: user.guest_id,
-            avatar: user.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + user._id,
-            name: user.nickname || '创客',
-            level: 'LV.1', // 默认等级
-            badge,
-            bio: user.bio || '探索科技与创新的未来',
-            tags
-          }
+                    _this.userInfo = {
+                        uid: user.id, // API uses id, not _id
+                        guest_id: user.guest_id,
+                        avatar: user.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + user.id,
+                        name: user.nickname || '创客',
+                        level: 'LV.1', // 默认等级
+                        badge,
+                        bio: user.bio || '探索科技与创新的未来',
+                        tags
+                    }
 
-          // 映射实时统计数据
-          if (user.stats) {
-            this.stats[0].value = user.stats.activityCount || 0
-            this.stats[1].value = user.stats.productCount || 0
-            this.stats[2].value = user.stats.followingCount || 0
-            this.stats[3].value = user.stats.followersCount || 0
-            
-            // 使用 helper 函数映射收藏产品
-            if (user.stats.favProducts) {
-              this.wishList = mapFavoriteProducts(user.stats.favProducts)
+                    // 映射实时统计数据 (Mock for now or needs backend support)
+                    if (user.stats) {
+                        _this.stats[0].value = user.stats.activityCount || 0
+                        _this.stats[1].value = user.stats.productCount || 0
+                        _this.stats[2].value = user.stats.followingCount || 0
+                        _this.stats[3].value = user.stats.followersCount || 0
+                        
+                        // 使用 helper 函数映射收藏产品
+                        if (user.stats.favProducts) {
+                        _this.wishList = mapFavoriteProducts(user.stats.favProducts)
+                        }
+                    }
+
+                    // [NEW] 更新积分 and Progress
+                    const currentScore = user.score || 0
+                    _this.wallet.points = currentScore
+                    
+                    const currentBalance = user.balance || 0
+                    _this.wallet.earnings = currentBalance.toString()
+                    
+                    // 更新免票进度
+                    const TICKET_COST = 3990
+                    
+                    _this.progressData.current = currentScore
+                    _this.progressData.total = TICKET_COST
+                    
+                    const POINTS_PER_INVITE = 1800
+                    if (currentScore >= TICKET_COST) {
+                        _this.progressData.remaining = 0
+                    } else {
+                        const pointsNeeded = TICKET_COST - currentScore
+                        _this.progressData.remaining = Math.ceil(pointsNeeded / POINTS_PER_INVITE)
+                    }
+
+                    if (user.my_invite_code) {
+                        _this.progressData.code = user.my_invite_code
+                    } else {
+                        _this.progressData.code = '点击生成' 
+                    }
+
+                    // Map social links to contacts
+                    _this.contacts = mapSocialLinks(user.social_links || [])
+
+                    // Projects mapping (API currently doesn't return projects, need Separate call or Include)
+                    // For now, empty or mock if needed.
+                    _this.projects = [] 
+
+                    // Use helper function to update Cache
+                    saveProfileToCache('userInfo', user)
+
+                    // [NEW] Load Membership Status from Profile Data
+                    // Simplified: Assume non-member for now until backend logic exists
+                    _this.checkMembership()
+                } else {
+                    console.error('[profile] API Error:', res)
+                }
+            },
+            fail: (err) => {
+                console.error('[profile] Network Error:', err)
+                // Fallback to cache
+                const storedInfo = loadProfileFromCache('userInfo')
+                if (storedInfo) {
+                    _this.loadUserInfoFromCache(storedInfo)
+                }
             }
-          }
-
-          // [NEW] 更新积分 and Progress
-          const currentScore = user.score || 0
-          this.wallet.points = currentScore
-          
-          const currentBalance = user.balance || 0
-          this.wallet.earnings = currentBalance.toString()
-          
-          // 更新免票进度
-          const TICKET_COST = 1000
-          
-          this.progressData.current = currentScore
-          this.progressData.total = TICKET_COST
-          
-          const POINTS_PER_INVITE = 1000
-          if (currentScore >= TICKET_COST) {
-            this.progressData.remaining = 0
-          } else {
-            const pointsNeeded = TICKET_COST - currentScore
-            this.progressData.remaining = Math.ceil(pointsNeeded / POINTS_PER_INVITE)
-          }
-
-          if (user.my_invite_code) {
-            this.progressData.code = user.my_invite_code
-          } else {
-             this.progressData.code = '点击生成' 
-          }
-
-          // Map social links to contacts
-          this.contacts = mapSocialLinks(user.social_links)
-
-          // Use helper function to map Projects
-          this.projects = mapProjects(user.projects || [])
-
-          // Use helper function to update Cache
-          saveProfileToCache('userInfo', user)
-
-          // [NEW] Load Membership Status from Profile Data
-          if (user.membership) {
-            this.handleMembershipData(user.membership)
-          } else {
-            // Fallback for older data or if membership wasn't included
-            this.checkMembership()
-          }
-          
-        }
+        })
       } catch (e) {
         console.error('[profile] 加载信息失败:', e)
-        // Use helper function to load from Local Cache
         const storedInfo = loadProfileFromCache('userInfo')
         if (storedInfo) {
           this.loadUserInfoFromCache(storedInfo)
@@ -298,11 +311,12 @@ export default {
       }
       
       // Recalculate remaining
-      const TICKET_COST = 1000
+      const TICKET_COST = 3990
+      const POINTS_PER_INVITE = 1800
       if (currentScore >= TICKET_COST) {
           this.progressData.remaining = 0
       } else {
-          this.progressData.remaining = Math.ceil((TICKET_COST - currentScore) / 1000)
+          this.progressData.remaining = Math.ceil((TICKET_COST - currentScore) / POINTS_PER_INVITE)
       }
       
       if (storedInfo.membership) {
@@ -333,24 +347,12 @@ export default {
       }
     },
     async checkMembership() {
-      const res = await loadMembershipStatus()
-      if (res.success) {
-        this.isMember = res.isMember
-        // Dynamically update Level Display and Membership Info
-        if (this.isMember) {
-          this.userInfo.level = 'PRO'
-          this.vipInfo = {
-            type: 'PRO 会员',
-            expireDate: res.expiredAt ? new Date(res.expiredAt).toLocaleDateString() : '永久',
-            renewTag: '会员权益中'
-          }
-        } else {
-          this.vipInfo = {
-            type: '普通用户',
-            expireDate: '-',
-            renewTag: '限时 0.1 元'
-          }
-        }
+      // Mocked for local backend migration
+      this.isMember = false
+      this.vipInfo = {
+        type: '普通用户',
+        expireDate: '-',
+        renewTag: '限时 0.1 元'
       }
     },
     handleTabChange(index) {

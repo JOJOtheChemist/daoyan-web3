@@ -265,7 +265,7 @@ export default {
 
 .reapply-btn {
     margin-top: 40rpx;
-    background: #CCFF00;
+    background: var(--brand-color);
     color: #000;
     font-size: 28rpx;
     font-weight: 700;
@@ -323,7 +323,7 @@ export default {
 .submit-btn {
     width: 100%;
     height: 100rpx;
-    background: linear-gradient(135deg, #CCFF00 0%, #A3D400 100%);
+    background: linear-gradient(135deg, var(--brand-color) 0%, #F9C830 100%);
     border-radius: 50rpx;
     display: flex;
     align-items: center;

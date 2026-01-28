@@ -9,7 +9,7 @@
 		</view>
 
 		<view class="content">
-			<night-guest-list :guests="participants" :loading="loading" />
+			<ecosystem-guest-list :guests="participants" :loading="loading" />
 			
 			<view v-if="participants.length === 0 && !loading" class="empty-state">
 				<text class="empty-text">暂无参与者</text>
@@ -19,11 +19,11 @@
 </template>
 
 <script>
-import NightGuestList from '@/components/night/night-guest-list.vue'
+import EcosystemGuestList from '@/components/ecosystem/ecosystem-guest-list.vue'
 
 export default {
 	components: {
-		'night-guest-list': NightGuestList
+		'ecosystem-guest-list': EcosystemGuestList
 	},
 	data() {
 		return {

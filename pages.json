@@ -1,9 +1,9 @@
 {
 	"pages": [
 		{
-			"path": "pages/night-party/index",
+			"path": "pages/ecosystem/index",
 			"style": {
-				"navigationBarTitleText": "夜店派对",
+				"navigationBarTitleText": "首页",
 				"navigationStyle": "custom",
 				"enablePullDownRefresh": false,
 				"backgroundColor": "#050505"
@@ -122,41 +122,9 @@
 			}
 		},
 		{
-			"path": "pages/debug/db-seed",
-			"style": {
-				"navigationBarTitleText": "数据库初始化",
-				"navigationStyle": "custom",
-				"backgroundColor": "#050505"
-			}
-		},
-		{
 			"path": "pages/publish-dynamic/index",
 			"style": {
 				"navigationBarTitleText": "发布动态",
-				"navigationStyle": "custom",
-				"backgroundColor": "#050505"
-			}
-		},
-		{
-			"path": "pages/debug/guest-claim",
-			"style": {
-				"navigationBarTitleText": "身份认领调试",
-				"navigationStyle": "custom",
-				"backgroundColor": "#050505"
-			}
-		},
-		{
-			"path": "pages/debug/points-debug",
-			"style": {
-				"navigationBarTitleText": "积分调试",
-				"navigationStyle": "custom",
-				"backgroundColor": "#050505"
-			}
-		},
-		{
-			"path": "pages/debug/one-click-upload",
-			"style": {
-				"navigationBarTitleText": "一键上传工具",
 				"navigationStyle": "custom",
 				"backgroundColor": "#050505"
 			}
@@ -325,18 +293,18 @@
 	},
 	"globalStyle": {
 		"navigationBarTextStyle": "black",
-		"navigationBarTitleText": "中关村创坛",
+		"navigationBarTitleText": "道衍数字科技",
 		"navigationBarBackgroundColor": "#F8F8F8",
 		"backgroundColor": "#F3F4F8"
 	},
 	"tabBar": {
 		"color": "#999999",
-		"selectedColor": "#6C5DD3",
+		"selectedColor": "#F9C830",
 		"backgroundColor": "#FFFFFF",
 		"borderStyle": "black",
 		"list": [
 			{
-				"pagePath": "pages/night-party/index",
+				"pagePath": "pages/ecosystem/index",
 				"text": "首页"
 			},
 			{

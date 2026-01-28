@@ -98,11 +98,11 @@ export default {
 }
 
 .stat-highlight .stat-num {
-  color: #CCFF00;
+  color: #F9C830;
 }
 
 .stat-highlight .stat-lbl {
-  color: #CCFF00;
+  color: #F9C830;
   opacity: 0.8;
 }
 </style>

@@ -106,7 +106,7 @@ export default {
 	justify-content: space-between;
 	margin-bottom: 20rpx;
 }
-.feature-index { font-size: 22rpx; color: #CCFF00; font-weight: 700; }
+.feature-index { font-size: 22rpx; color: #F9C830; font-weight: 700; }
 .remove-feature { font-size: 22rpx; color: #FF4D4D; padding: 4rpx 12rpx; background: rgba(255, 77, 77, 0.1); border-radius: 8rpx; }
 
 .feature-item-inputs { display: flex; flex-direction: column; gap: 16rpx; }
@@ -148,8 +148,8 @@ export default {
 }
 .opt-purple { background: rgba(108, 93, 211, 0.1); color: #6C5DD3; border-color: rgba(108, 93, 211, 0.3); }
 .opt-purple.active { background: #6C5DD3; color: #FFF; }
-.opt-green { background: rgba(204, 255, 0, 0.1); color: #CCFF00; border-color: rgba(204, 255, 0, 0.3); }
-.opt-green.active { background: #CCFF00; color: #000; }
+.opt-green { background: rgba(204, 255, 0, 0.1); color: #F9C830; border-color: rgba(204, 255, 0, 0.3); }
+.opt-green.active { background: #F9C830; color: #000; }
 
 .add-feature-btn {
 	width: 100%;
@@ -158,6 +158,6 @@ export default {
 	border-radius: 20rpx;
 	background: rgba(204, 255, 0, 0.02);
 	display: flex; align-items: center; justify-content: center;
-	font-size: 26rpx; color: #CCFF00;
+	font-size: 26rpx; color: #F9C830;
 }
 </style>

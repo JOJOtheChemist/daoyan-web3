@@ -117,7 +117,7 @@ export default {
 .sec-dot {
   width: 12rpx;
   height: 36rpx;
-  background: #CCFF00;
+  background: #F9C830;
   border-radius: 8rpx;
 }
 
@@ -262,7 +262,7 @@ export default {
   position: absolute;
   top: 0;
   right: 0;
-  background: #CCFF00;
+  background: #F9C830;
   color: #121212;
   font-size: 16rpx;
   font-weight: 700;
@@ -332,7 +332,7 @@ export default {
 }
 
 .toggle-btn {
-  color: #CCFF00;
+  color: #F9C830;
   font-size: 32rpx;
   transition: transform 0.3s;
 }

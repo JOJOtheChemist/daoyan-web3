@@ -253,6 +253,10 @@ export async function checkBpAccessStatus(projectId) {
  */
 export async function loadPendingBpRequests() {
     try {
+        // [Verified] Add login check to prevent guest errors
+        const token = uni.getStorageSync('uni_id_token')
+        if (!token) return []
+
         const userCenter = uniCloud.importObject('user-center')
         const res = await userCenter.getPendingBpRequests()
 
@@ -339,6 +343,10 @@ function formatTime(timestamp) {
  */
 export async function loadMyBpRequests() {
     try {
+        // [Verified] Add login check to prevent guest errors
+        const token = uni.getStorageSync('uni_id_token')
+        if (!token) return []
+
         const userCenter = uniCloud.importObject('user-center')
         const res = await userCenter.getMyBpRequests()
 

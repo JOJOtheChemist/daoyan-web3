@@ -11,8 +11,14 @@ const pointsController = require('./controllers/points')
 const reviewController = require('./controllers/review')
 
 module.exports = {
-	_before: function () {
-		// 通用预处理
+	_before: async function () {
+		// 通用预处理：从 Token 中提取并设置全局用户身份
+		const { authenticate } = require('auth-utils')
+		this.auth = await authenticate(this)
+		if (this.auth) {
+			this.uid = this.auth.uid
+			console.log(`[app-main] 认证成功, UID: ${this.uid}`)
+		}
 	},
 
 	...homeController,

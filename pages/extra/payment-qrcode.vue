@@ -180,7 +180,7 @@ export default {
 }
 
 .back-icon {
-	color: #CCFF00;
+	color: var(--brand-color);
 	font-size: 40rpx;
 }
 
@@ -247,7 +247,7 @@ export default {
 
 .plus {
 	font-size: 80rpx;
-	color: #CCFF00;
+	color: var(--brand-color);
 	margin-bottom: 20rpx;
 }
 
@@ -275,7 +275,7 @@ export default {
 }
 
 .btn.primary {
-	background: #CCFF00;
+	background: var(--brand-color);
 	color: #000;
 }
 

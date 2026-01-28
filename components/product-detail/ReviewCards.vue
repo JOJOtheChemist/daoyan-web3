@@ -123,7 +123,7 @@ export default {
 .sec-dot {
   width: 12rpx;
   height: 36rpx;
-  background: #CCFF00;
+  background: #F9C830;
   border-radius: 8rpx;
 }
 
@@ -170,7 +170,7 @@ export default {
 }
 
 .btn-write-flash {
-  background: #CCFF00;
+  background: #F9C830;
   color: #121212;
   padding: 20rpx 40rpx;
   border-radius: 99rpx;
@@ -248,7 +248,7 @@ export default {
 
 .rc-stars {
   display: block;
-  color: #CCFF00;
+  color: #F9C830;
   font-size: 24rpx;
   letter-spacing: 2rpx;
   margin-bottom: 24rpx;

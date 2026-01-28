@@ -5,7 +5,7 @@ module.exports = {
      * 获取用户会员状态
      */
     async getMembershipStatus(ctx) {
-        const auth = authenticate(ctx)
+        const auth = ctx.auth || await authenticate(ctx)
         if (!auth) return { code: 401, message: '未登录' }
 
         const db = uniCloud.database()
@@ -51,8 +51,8 @@ module.exports = {
     /**
      * 创建会员订单
      */
-    async createMembershipOrder(ctx, { amount = 0.1, referrerId = '' }) {
-        const auth = authenticate(ctx)
+    async createMembershipOrder(ctx, { amount = 399, referrerId = '' }) {
+        const auth = ctx.auth || await authenticate(ctx)
         if (!auth) return { code: 401, message: '未登录' }
 
         const uid = auth.uid
@@ -129,7 +129,7 @@ module.exports = {
                 total_fee: Math.round(amount * 100), // 转为分
                 out_trade_no: orderNo,
                 subject: '开通/续费会员',
-                body: '中关村创坛-会员权益',
+                body: '道衍Web3-会员权益',
                 notify_url: 'https://fc-mp-57bdd59a-7a3a-3e9f-8f01-20df8862f187.next.bspapp.com/uni-pay-callback' // 注意：可能需要专门的回调处理，但目前先共用
             })
 
@@ -159,7 +159,7 @@ module.exports = {
      * 注意：由前端在支付成功后调用，或者在支付回调中处理
      */
     async confirmMembershipPayment(ctx, { orderId, transactionId }) {
-        const auth = authenticate(ctx)
+        const auth = ctx.auth || await authenticate(ctx)
         if (!auth) return { code: 401, message: '未登录' }
 
         const db = uniCloud.database()
@@ -246,7 +246,7 @@ module.exports = {
                     const referrer = referrerRes.data[0];
                     console.log(`[membership] Skipping reward: Referrer ${order.referrer_id} (${referrer ? referrer.nickname : 'unknown'}) is not an active co_builder in city_partners table`);
                 } else {
-                    const commissionAmount = 10; // 固定分红 10 元
+                    const commissionAmount = 399 * 0.9 * 0.9; // 共建者邀请分红: 399 * 90% * 90%
 
                     // 4.1 记录分红流水 (业务账)
                     await db.collection('commission_logs').add({
@@ -295,7 +295,7 @@ module.exports = {
                         created_at: Date.now()
                     });
 
-                    console.log(`[membership] Commission paid: 10 RMB to ${order.referrer_id}`);
+                    console.log(`[membership] Commission paid: ${commissionAmount} RMB to ${order.referrer_id}`);
                 }
             } catch (commissionErr) {
                 console.error('[membership] Commission payout failed:', commissionErr);

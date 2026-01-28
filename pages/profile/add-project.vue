@@ -221,7 +221,7 @@ page {
 	opacity: 0.1;
 }
 
-.bg-orb-1 { background: #CCFF00; top: 5%; right: -250rpx; }
+.bg-orb-1 { background: #F9C830; top: 5%; right: -250rpx; }
 .bg-orb-2 { background: #3A41C6; bottom: 10%; left: -300rpx; }
 
 .header {
@@ -240,7 +240,7 @@ page {
 	border-radius: 50%;
 }
 
-.back-icon { font-size: 40rpx; color: #CCFF00; }
+.back-icon { font-size: 40rpx; color: #F9C830; }
 .header-title { flex: 1; text-align: center; font-size: 34rpx; font-weight: 700; color: #FFF; margin-right: 72rpx; }
 
 .intro-section {
@@ -252,7 +252,7 @@ page {
 	text-align: center;
 }
 
-.intro-title { font-size: 36rpx; font-weight: 800; color: #CCFF00; margin-bottom: 12rpx; }
+.intro-title { font-size: 36rpx; font-weight: 800; color: #F9C830; margin-bottom: 12rpx; }
 .intro-desc { font-size: 24rpx; color: rgba(255, 255, 255, 0.4); line-height: 1.6; }
 
 .form-section { margin-top: 56rpx; }
@@ -260,7 +260,7 @@ page {
 .submit-section { margin-top: 60rpx; }
 .submit-btn {
 	width: 100%; height: 100rpx;
-	background: #CCFF00;
+	background: #F9C830;
 	border-radius: 50rpx;
 	display: flex; align-items: center; justify-content: center;
 	box-shadow: 0 10rpx 30rpx rgba(204, 255, 0, 0.2);

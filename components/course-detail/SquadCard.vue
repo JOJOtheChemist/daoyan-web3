@@ -71,7 +71,7 @@ export default {
 .squad-title {
 	font-size: 26rpx;
 	font-weight: 700;
-	color: #CCFF00;
+	color: #F9C830;
 }
 
 .squad-desc {
@@ -100,7 +100,7 @@ export default {
 }
 
 .btn-join {
-	background: #CCFF00;
+	background: #F9C830;
 	color: #121212;
 	border: none;
 	padding: 12rpx 24rpx;

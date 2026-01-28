@@ -2,7 +2,7 @@
   <view class="login-page">
     <view class="content-wrapper">
       <view class="header-area">
-        <text class="app-name">中关村创坛</text>
+        <text class="app-name">道衍web3</text>
         <view class="brand-slogan-box">
           <text class="brand-slogan">探索科技与创新的未来 ✨</text>
         </view>
@@ -86,7 +86,7 @@ export default {
       }
       // 否则去首页
       uni.switchTab({
-        url: '/pages/night-party/index'
+        url: '/pages/ecosystem/index'
       })
     },
 
@@ -113,19 +113,61 @@ export default {
           }
 
           try {
-            const userCenter = uniCloud.importObject('user-center')
-            const result = await userCenter.loginByWeixin({ code })
+             // CHANGED: Switch from uniCloud to FastAPI
+            
+            // Temporary hardcoded URL for local dev
+            const API_BASE_URL = 'http://localhost:8000/api/v1'; 
+            
+            let res;
+            try {
+                res = await uni.request({
+                  url: `${API_BASE_URL}/auth/login/wechat`,
+                  method: 'POST',
+                  data: { code },
+                  timeout: 10000
+                });
+            } catch (err) {
+                console.error("Login request error:", err);
+                throw err;
+            }
 
-            if (result.code === 0 && result.data) {
-              const { uid, token, userInfo } = result.data
+            // Check HTTP Status
+            if (res.statusCode !== 200) {
+              throw new Error(res.data.detail || 'Login failed');
+            }
+            
+            const result = res.data;
+            if (result.access_token) {
+              const token = result.access_token;
+              
+              // Fetch user info
+              let uRes;
+              try {
+                  uRes = await uni.request({
+                     url: `${API_BASE_URL}/users/me`,
+                     method: 'GET',
+                     header: {
+                       'Authorization': `Bearer ${token}`
+                     }
+                  });
+              } catch (uErr) {
+                  throw new Error("Failed to fetch user info network error");
+              }
+              
+              if (uRes.statusCode !== 200) {
+                 throw new Error("Failed to fetch user info");
+              }
+              
+              const userInfo = uRes.data;
+              const userId = userInfo.id;
 
               this.isLoggedIn = true
-              this.userId = uid
+              this.userId = userId
               this.userNickname = userInfo.nickname
               this.userAvatar = userInfo.avatar
 
               // 持久化登录态
-              uni.setStorageSync('userId', uid)
+              uni.setStorageSync('userId', userId)
               uni.setStorageSync('uni_id_token', token)
               uni.setStorageSync('userInfo', userInfo)
               
@@ -138,10 +180,7 @@ export default {
                 this.goHome()
               }, 1000)
             } else {
-              uni.showToast({
-                title: result.message || '登录失败',
-                icon: 'none'
-              })
+              throw new Error('No access token received');
             }
           } catch (e) {
             console.error('[login] 登录异常:', e)
@@ -208,7 +247,7 @@ export default {
   color: #ffffff;
   margin-bottom: 20rpx;
   letter-spacing: 4rpx;
-  text-shadow: 0 0 20rpx rgba(108, 93, 211, 0.5);
+  text-shadow: 0 0 20rpx rgba(var(--brand-color-rgb), 0.5);
 }
 
 .brand-slogan {
@@ -235,7 +274,7 @@ export default {
   height: 160rpx;
   border-radius: 80rpx;
   margin-bottom: 30rpx;
-  border: 4rpx solid #6C5DD3;
+  border: 4rpx solid var(--brand-color);
 }
 
 .user-text {
@@ -262,8 +301,8 @@ export default {
   height: 100rpx;
   line-height: 100rpx;
   border-radius: 50rpx;
-  background: #6C5DD3;
-  color: #ffffff;
+  background: var(--brand-color);
+  color: #000000;
   font-size: 32rpx;
   font-weight: 700;
 }
@@ -278,8 +317,8 @@ export default {
   height: 100rpx;
   line-height: 100rpx;
   border-radius: 50rpx;
-  background: #6C5DD3;
-  color: #ffffff;
+  background: var(--brand-color);
+  color: #000000;
   font-size: 32rpx;
   font-weight: 700;
   margin-bottom: 30rpx;
@@ -315,13 +354,13 @@ export default {
 }
 
 .checkbox.checked {
-  background: #6C5DD3;
-  border-color: #6C5DD3;
+  background: #FFCC00;
+  border-color: #FFCC00;
 }
 
 .check-icon {
   font-size: 20rpx;
-  color: #fff;
+  color: #000;
 }
 
 .agreement-text {
@@ -330,7 +369,7 @@ export default {
 }
 
 .link {
-  color: #6C5DD3;
+  color: #F7B500;
 }
 
 .btn-hover {

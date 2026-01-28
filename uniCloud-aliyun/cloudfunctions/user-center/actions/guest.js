@@ -40,7 +40,7 @@ module.exports = {
      * 提交嘉宾身份申请
      */
     async submitGuestApplication(ctx, { name, title, bio, proof_images, guest_id }) {
-        const auth = authenticate(ctx)
+        const auth = ctx.auth || await authenticate(ctx)
         if (!auth) return { code: 401, message: '未登录' }
 
         const db = uniCloud.database()
@@ -142,7 +142,7 @@ module.exports = {
      * 审核嘉宾申请
      */
     async auditGuestApplication(ctx, { id, status, remark }) {
-        const auth = authenticate(ctx)
+        const auth = ctx.auth || await authenticate(ctx)
         const db = uniCloud.database()
         const dbCmd = db.command
 

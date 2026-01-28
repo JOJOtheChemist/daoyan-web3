@@ -98,7 +98,7 @@ export default {
 	position: absolute;
 	top: 32rpx;
 	right: 32rpx;
-	background: #CCFF00;
+	background: #F9C830;
 	color: #121212;
 	font-size: 22rpx;
 	font-weight: 700;

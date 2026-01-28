@@ -13,7 +13,7 @@
           </button>
           <view class="share-option-btn" @tap="handleGeneratePoster">
             <view class="share-icon-box poster-icon">
-              <uni-icons type="image" size="28" color="#CCFF00"></uni-icons>
+              <uni-icons type="image" size="28" color="#F9C830"></uni-icons>
             </view>
             <text class="share-text">个人海报</text>
           </view>
@@ -135,7 +135,7 @@ export default {
       const userInfo = uni.getStorageSync('userInfo');
       const nickname = userInfo ? (userInfo.nickname || userInfo.username) : '好友';
       return {
-          title: `【${nickname}】邀请你加入中关村创坛，一起探索科技未来`,
+          title: `【${nickname}】邀请你加入道衍Web3，一起探索科技未来`,
           path: `/pages/index/index?inviter_id=${uni.getStorageSync('user_id')}`
       };
     }
@@ -226,7 +226,7 @@ export default {
 
 .poster-icon {
   background: rgba(204, 255, 0, 0.2);
-  color: #CCFF00;
+  color: #F9C830;
 }
 
 .share-text {
@@ -302,7 +302,7 @@ export default {
 .save-btn {
   width: 320rpx;
   height: 88rpx;
-  background: #CCFF00;
+  background: #F9C830;
   color: #050505;
   border-radius: 44rpx;
   font-size: 30rpx;

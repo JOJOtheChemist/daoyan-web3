@@ -78,7 +78,7 @@ export default {
 
 .tab-item.active {
   background: #1F2937;
-  color: #CCFF00;
+  color: #F9C830;
   font-weight: 700;
   box-shadow: 0 8rpx 20rpx rgba(31, 41, 55, 0.4);
 }

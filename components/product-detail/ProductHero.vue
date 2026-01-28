@@ -113,7 +113,7 @@ export default {
   height: 144rpx;
   border-radius: 40rpx;
   flex-shrink: 0;
-  background: linear-gradient(135deg, #6C5DD3, #CCFF00);
+  background: linear-gradient(135deg, #6C5DD3, #F9C830);
   display: flex;
   align-items: center;
   justify-content: center;

@@ -110,14 +110,14 @@ export default {
 
 .icon-box.bp-btn {
   background: rgba(204, 255, 0, 0.2);
-  color: #CCFF00;
+  color: #F9C830;
   font-size: 20rpx;
   font-weight: 800;
   border: 1px solid rgba(204, 255, 0, 0.3);
 }
 
 .main-cta {
-  background: #CCFF00;
+  background: #F9C830;
   color: #121212;
   padding: 24rpx 48rpx;
   border-radius: 99rpx;

@@ -187,7 +187,7 @@
 	}
     
     .prod-placeholder.highlight {
-        color: #CCFF00;
+        color: #F9C830;
         opacity: 0.8;
     }
     
@@ -217,7 +217,7 @@
 	}
     
     .prod-tag.highlight {
-        color: #CCFF00;
+        color: #F9C830;
         background: rgba(204, 255, 0, 0.1);
     }
 
@@ -264,7 +264,7 @@
 	
 	.rating-score {
 		font-size: 10px;
-		color: #CCFF00;
+		color: #F9C830;
 		font-weight: 700;
 		line-height: 1;
 	}

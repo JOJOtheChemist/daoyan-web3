@@ -429,26 +429,26 @@ export default {
 }
 
 .ticket-item.active {
-	border-color: #CCFF00;
+	border-color: #F9C830;
 	background: rgba(204, 255, 0, 0.05);
 }
 
 .ticket-item.recommend {
 	border: 2px solid transparent;
 	background: linear-gradient(#1a1a1a, #1a1a1a) padding-box,
-		linear-gradient(45deg, #CCFF00, #3B82F6) border-box;
+		linear-gradient(45deg, #F9C830, #3B82F6) border-box;
 }
 
 .ticket-item.recommend.active {
 	background: linear-gradient(rgba(204, 255, 0, 0.08), rgba(204, 255, 0, 0.08)) padding-box,
-		linear-gradient(45deg, #CCFF00, #3B82F6) border-box;
+		linear-gradient(45deg, #F9C830, #3B82F6) border-box;
 }
 
 .rec-badge {
 	position: absolute;
 	top: 0;
 	left: 0;
-	background: #CCFF00;
+	background: #F9C830;
 	color: #050505;
 	font-size: 20rpx;
 	font-weight: 800;
@@ -487,7 +487,7 @@ export default {
 .tp-big {
 	font-size: 40rpx;
 	font-weight: 800;
-	color: #CCFF00;
+	color: #F9C830;
 	display: block;
 }
 
@@ -507,8 +507,8 @@ export default {
 }
 
 .ticket-item.active .radio-icon {
-	border-color: #CCFF00;
-	background: #CCFF00;
+	border-color: #F9C830;
+	background: #F9C830;
 }
 
 .ticket-item.active .radio-icon::after {
@@ -542,11 +542,11 @@ export default {
 .total-price {
 	font-size: 48rpx;
 	font-weight: 800;
-	color: #CCFF00;
+	color: #F9C830;
 }
 
 .pay-btn {
-	background: #CCFF00;
+	background: #F9C830;
 	color: #050505;
 	border: none;
 	padding: 24rpx 72rpx;

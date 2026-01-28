@@ -5,7 +5,7 @@ module.exports = {
      * 申请学生身份
      */
     async applyStudentStatus(ctx, { studentIdImage, contact }) {
-        const auth = authenticate(ctx)
+        const auth = ctx.auth || await authenticate(ctx)
         if (!auth) return { code: 401, message: '未登录' }
         if (!studentIdImage) return { code: -1, message: '请上传学生证照片' }
 
@@ -42,7 +42,7 @@ module.exports = {
      * 获取学生身份状态
      */
     async getStudentStatus(ctx) {
-        const auth = authenticate(ctx)
+        const auth = ctx.auth || await authenticate(ctx)
         if (!auth) return { code: 401, message: '未登录' }
 
         const db = uniCloud.database()
@@ -87,7 +87,7 @@ module.exports = {
      */
     async getStudentApplications(ctx, { status = 0 } = {}) {
         console.log('[getStudentApplications] 开始执行，status:', status)
-        const auth = authenticate(ctx)
+        const auth = ctx.auth || await authenticate(ctx)
         console.log('[getStudentApplications] 鉴权结果:', auth)
         if (!auth) return { code: 401, message: '未登录' }
 
@@ -119,7 +119,7 @@ module.exports = {
      * V3.2 - 支持 force 强行通过模式
      */
     async auditStudentApplication(ctx, { id, status, expiryDate, remark, force }) {
-        const auth = authenticate(ctx)
+        const auth = ctx.auth || await authenticate(ctx)
         if (!auth) return { code: 401, message: '未登录' }
 
         const db = uniCloud.database()

@@ -49,7 +49,7 @@
           <text class="duration">年度会员</text>
           <view class="price">
             <text class="currency">¥</text>
-            <text class="amount">0.1</text>
+            <text class="amount">399</text>
           </view>
           <text class="original-price">原价 ¥999</text>
         </view>
@@ -61,7 +61,7 @@
     <!-- Footer Action -->
     <view class="footer" :style="{ paddingBottom: safeAreaInsetsBottom + 'px' }">
       <view class="agreement">
-        <checkbox :checked="agreed" @click="agreed = !agreed" color="#CCFF00" />
+        <checkbox :checked="agreed" @click="agreed = !agreed" color="#F9C830" style="transform:scale(0.8)" />
         <text class="agreement-text" @click="agreed = !agreed">我已阅读并同意《会员服务协议》</text>
       </view>
       <button class="pay-btn" :loading="loading" @click="handlePay">
@@ -89,7 +89,7 @@ export default {
       benefits: [
         { name: '活动优先权', desc: '热门活动 优先报名' },
         { name: '大咖链接', desc: '近距离 接触顶级嘉宾' },
-        { name: '资源对接', desc: '创投资源 深度对接' },
+        { name: '资源对接', desc: 'Web3资源 深度对接' },
         { name: '专属礼包', desc: '线下沙龙 专属周边' },
         { name: '专属标识', desc: '全平台 独特身份标识' },
         { name: '快速通道', desc: '活动签到 快速入场' }
@@ -157,7 +157,7 @@ export default {
         const userCenter = uniCloud.importObject('user-center')
         // 1. 创建订单
         const orderRes = await userCenter.createMembershipOrder({ 
-          amount: 0.1,
+          amount: 399,
           referrerId: this.referrerId // [NEW] 传递邀请人ID
         })
         
@@ -285,7 +285,7 @@ export default {
   right: -20%;
   width: 300rpx;
   height: 300rpx;
-  background: radial-gradient(circle, rgba(204, 255, 0, 0.2) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(var(--brand-color-rgb), 0.2) 0%, transparent 70%);
   filter: blur(40px);
 }
 
@@ -296,13 +296,13 @@ export default {
   left: 0;
   right: 0;
   padding: 12rpx 40rpx;
-  background: rgba(204, 255, 0, 0.1);
-  border-bottom: 1px solid rgba(204, 255, 0, 0.1);
+  background: rgba(var(--brand-color-rgb), 0.1);
+  border-bottom: 1px solid rgba(var(--brand-color-rgb), 0.1);
 }
 
 .rb-text {
   font-size: 20rpx;
-  color: #CCFF00;
+  color: var(--brand-color);
   font-weight: 500;
 }
 
@@ -326,7 +326,7 @@ export default {
   width: 100rpx;
   height: 100rpx;
   border-radius: 50%;
-  border: 4rpx solid #CCFF00;
+  border: 4rpx solid var(--brand-color);
 }
 
 .info-text {
@@ -348,7 +348,7 @@ export default {
 .vip-logo {
   font-size: 60rpx;
   font-weight: 900;
-  color: #CCFF00;
+  color: var(--brand-color);
   font-style: italic;
   opacity: 0.8;
 }
@@ -369,7 +369,7 @@ export default {
 .title-line {
   width: 60rpx;
   height: 6rpx;
-  background: #CCFF00;
+  background: var(--brand-color);
   border-radius: 10rpx;
 }
 
@@ -421,15 +421,15 @@ export default {
 }
 
 .price-card.active {
-  border-color: #CCFF00;
-  background: rgba(204, 255, 0, 0.05);
+  border-color: var(--brand-color);
+  background: rgba(var(--brand-color-rgb), 0.05);
 }
 
 .card-tag {
   position: absolute;
   top: 0;
   right: 0;
-  background: #CCFF00;
+  background: var(--brand-color);
   color: #000;
   font-size: 20rpx;
   font-weight: 800;
@@ -446,7 +446,7 @@ export default {
 .price {
   display: flex;
   align-items: baseline;
-  color: #CCFF00;
+  color: var(--brand-color);
   margin-bottom: 10rpx;
 }
 
@@ -496,7 +496,7 @@ export default {
 }
 
 .pay-btn {
-  background: #CCFF00;
+  background: var(--brand-color);
   color: #000;
   height: 100rpx;
   line-height: 100rpx;

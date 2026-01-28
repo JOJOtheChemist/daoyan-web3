@@ -138,12 +138,12 @@ export default {
   opacity: 0.8;
 }
 
-.color-1::before { background: #CCFF00; box-shadow: 4rpx 0 12rpx rgba(204, 255, 0, 0.3); }
+.color-1::before { background: #F9C830; box-shadow: 4rpx 0 12rpx rgba(204, 255, 0, 0.3); }
 .color-2::before { background: #FF2E93; box-shadow: 4rpx 0 12rpx rgba(255, 46, 147, 0.3); }
 .color-3::before { background: #00F0FF; box-shadow: 4rpx 0 12rpx rgba(0, 240, 255, 0.3); }
 .color-4::before { background: #B547FF; box-shadow: 4rpx 0 12rpx rgba(181, 71, 255, 0.3); }
 
-.color-1 .h-tag { color: #CCFF00; border-color: rgba(204, 255, 0, 0.3); background: rgba(204, 255, 0, 0.05); }
+.color-1 .h-tag { color: #F9C830; border-color: rgba(204, 255, 0, 0.3); background: rgba(204, 255, 0, 0.05); }
 .color-2 .h-tag { color: #FF2E93; border-color: rgba(255, 46, 147, 0.3); background: rgba(255, 46, 147, 0.05); }
 .color-3 .h-tag { color: #00F0FF; border-color: rgba(0, 240, 255, 0.3); background: rgba(0, 240, 255, 0.05); }
 .color-4 .h-tag { color: #B547FF; border-color: rgba(181, 71, 255, 0.3); background: rgba(181, 71, 255, 0.05); }
@@ -194,7 +194,7 @@ export default {
 
 .act-review {
   background: rgba(204, 255, 0, 0.1);
-  color: #CCFF00;
+  color: #F9C830;
   border: 1px solid rgba(204, 255, 0, 0.2);
 }
 

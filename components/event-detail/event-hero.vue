@@ -6,7 +6,7 @@
 				class="image-swiper" 
 				circular 
 				:indicator-dots="imageList.length > 1"
-				indicator-active-color="#CCFF00"
+				indicator-active-color="#F9C830"
 				indicator-color="rgba(255, 255, 255, 0.3)"
 			>
 				<swiper-item v-for="(img, idx) in imageList" :key="idx">
@@ -136,7 +136,7 @@ export default {
 .orb-1 {
 	width: 320rpx;
 	height: 320rpx;
-	background: #CCFF00;
+	background: #F9C830;
 	top: -60rpx;
 	right: -80rpx;
 }
@@ -185,7 +185,7 @@ export default {
 }
 
 .icon {
-	color: #CCFF00;
+	color: #F9C830;
 	font-size: 44rpx;
 	font-weight: 400;
 }

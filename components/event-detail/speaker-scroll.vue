@@ -84,7 +84,7 @@ export default {
 
 .link-more {
 	font-size: 24rpx;
-	color: #CCFF00;
+	color: #F9C830;
 	font-weight: 600;
 }
 
@@ -131,7 +131,7 @@ export default {
 	height: 100rpx;
 	border-radius: 50%;
 	margin-bottom: 16rpx;
-	border: 2px solid #CCFF00;
+	border: 2px solid #F9C830;
 }
 
 .sp-name {

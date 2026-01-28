@@ -170,7 +170,7 @@ export default {
 	left: 0;
 	width: 100%;
 	height: 4rpx;
-	background: #CCFF00;
+	background: #F9C830;
 }
 
 .b-tag {
@@ -184,7 +184,7 @@ export default {
 }
 
 .tag-hot {
-	background: #CCFF00;
+	background: #F9C830;
 	color: #050505;
 }
 
@@ -228,12 +228,12 @@ export default {
 
 .action-btn.secondary {
 	background: #050505;
-	color: #CCFF00;
-	border: 2rpx solid #CCFF00;
+	color: #F9C830;
+	border: 2rpx solid #F9C830;
 }
 
 .action-btn.primary {
-	background: #CCFF00;
+	background: #F9C830;
 	color: #050505;
 }
 
@@ -309,7 +309,7 @@ export default {
 	left: 0;
 	width: 100%;
 	height: 4rpx;
-	background: #CCFF00;
+	background: #F9C830;
 }
 
 .b-tag {
@@ -323,7 +323,7 @@ export default {
 }
 
 .tag-hot {
-	background: #CCFF00;
+	background: #F9C830;
 	color: #050505;
 }
 
@@ -367,12 +367,12 @@ export default {
 
 .action-btn.secondary {
 	background: #050505;
-	color: #CCFF00;
-	border: 2rpx solid #CCFF00;
+	color: #F9C830;
+	border: 2rpx solid #F9C830;
 }
 
 .action-btn.primary {
-	background: #CCFF00;
+	background: #F9C830;
 	color: #050505;
 }
 

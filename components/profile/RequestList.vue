@@ -130,7 +130,7 @@ export default {
 .req-icon-dot {
   width: 12rpx;
   height: 12rpx;
-  background: #CCFF00;
+  background: #F9C830;
   border-radius: 50%;
 }
 
@@ -171,7 +171,7 @@ export default {
 
 .btn-approve {
   background: #1F2937;
-  color: #CCFF00;
+  color: #F9C830;
 }
 
 .btn-ignore {

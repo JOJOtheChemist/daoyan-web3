@@ -24,7 +24,7 @@
       <view class="form-group">
         <view class="form-item">
           <text class="label">昵称</text>
-          <input type="nickname" class="input" v-model="userInfo.nickname" placeholder="请输入昵称" @blur="onNicknameBlur" />
+          <input type="nickname" class="input" :value="userInfo.nickname" placeholder="请输入昵称" @input="onNicknameInput" @blur="onNicknameBlur" />
         </view>
         <view class="form-item">
           <text class="label">简介</text>
@@ -181,20 +181,36 @@
           uni.showLoading({
             title: '加载中'
           })
-          const userCenter = uniCloud.importObject('user-center')
-          const res = await userCenter.getMyProfile()
-          uni.hideLoading()
-
-          if (res.code === 0) {
-            const data = res.data
-            this.userInfo = {
-              avatar: data.avatar || '',
-              nickname: data.nickname || '',
-              bio: data.bio || '',
-              identities: data.identities || [],
-              social_links: data.social_links || []
-            }
-          }
+          
+          const token = uni.getStorageSync('uni_id_token')
+          // Using REST API
+          uni.request({
+              url: 'http://localhost:8000/api/v1/users/me',
+              method: 'GET',
+              header: {
+                  'Authorization': `Bearer ${token}`
+              },
+              success: (res) => {
+                  uni.hideLoading()
+                  if (res.statusCode === 200) {
+                      const data = res.data
+                      this.userInfo = {
+                        avatar: data.avatar || '',
+                        nickname: data.nickname || '',
+                        bio: data.bio || '',
+                        identities: data.identities || [],
+                        social_links: data.social_links || []
+                      }
+                  } else {
+                      uni.showToast({ title: '加载失败', icon: 'none' })
+                  }
+              },
+              fail: (err) => {
+                  uni.hideLoading()
+                  console.error('加载失败', err)
+                  uni.showToast({ title: '网络错误', icon: 'none' })
+              }
+          })
         } catch (e) {
           uni.hideLoading()
           console.error('加载用户信息失败', e)
@@ -248,7 +264,12 @@
       },
 
       goBack() {
-        uni.navigateBack()
+        const pages = getCurrentPages()
+        if (pages.length > 1) {
+            uni.navigateBack()
+        } else {
+            uni.switchTab({ url: '/pages/ecosystem/index' })
+        }
       },
       onChooseAvatar(e) {
         const {
@@ -262,22 +283,56 @@
           uni.showLoading({
             title: '上传头像中...'
           })
-          const result = await uniCloud.uploadFile({
-            filePath: filePath,
-            cloudPath: `avatar/${Date.now()}.jpg`
+          
+          const token = uni.getStorageSync('uni_id_token')
+          
+          uni.uploadFile({
+              url: 'http://localhost:8000/api/v1/users/upload/avatar',
+              filePath: filePath,
+              name: 'file',
+              header: {
+                  'Authorization': `Bearer ${token}`
+              },
+              success: (uploadFileRes) => {
+                  uni.hideLoading()
+                  if (uploadFileRes.statusCode === 200) {
+                      const data = JSON.parse(uploadFileRes.data)
+                      this.userInfo.avatar = data.url
+                      
+                      uni.showToast({
+                          title: '上传成功',
+                          icon: 'success'
+                      })
+                  } else {
+                      console.error('上传失败', uploadFileRes)
+                      uni.showToast({
+                          title: '上传失败',
+                          icon: 'none'
+                      })
+                  }
+              },
+              fail: (err) => {
+                  uni.hideLoading()
+                  console.error('上传网络异常', err)
+                  uni.showToast({
+                      title: '网络异常',
+                      icon: 'none'
+                  })
+              }
           })
-          this.userInfo.avatar = result.fileID
-          uni.hideLoading()
         } catch (e) {
           uni.hideLoading()
-          console.error('上传头像失败', e)
+          console.error('上传头像异常', e)
           uni.showToast({
-            title: '上传失败',
+            title: '系统异常',
             icon: 'none'
           })
         }
       },
       onNicknameBlur(e) {
+        this.userInfo.nickname = e.detail.value
+      },
+      onNicknameInput(e) {
         this.userInfo.nickname = e.detail.value
       },
       async handleSave() {
@@ -288,40 +343,64 @@
           uni.showLoading({
             title: '保存中...'
           })
-          const userCenter = uniCloud.importObject('user-center')
-          const res = await userCenter.updateMyProfile({
-            nickname: this.userInfo.nickname,
-            avatar: this.userInfo.avatar,
-            bio: this.userInfo.bio,
-            identities: this.userInfo.identities,
-            social_links: this.userInfo.social_links
+          
+          const token = uni.getStorageSync('uni_id_token')
+          
+          uni.request({
+              url: 'http://localhost:8000/api/v1/users/me',
+              method: 'PUT',
+              header: {
+                  'Authorization': `Bearer ${token}`
+              },
+              data: {
+                nickname: this.userInfo.nickname,
+                avatar: this.userInfo.avatar,
+                bio: this.userInfo.bio,
+                identities: this.userInfo.identities,
+                social_links: this.userInfo.social_links
+              },
+              success: (res) => {
+                  uni.hideLoading()
+                  if (res.statusCode === 200) {
+                      uni.showToast({
+                        title: '保存成功',
+                        icon: 'success'
+                      })
+                      const pages = getCurrentPages()
+                      setTimeout(() => {
+                        if (pages.length > 1) {
+                            uni.navigateBack()
+                        } else {
+                            uni.switchTab({ url: '/pages/ecosystem/index' })
+                        }
+                      }, 1500)
+                  } else {
+                      uni.showToast({
+                        title: '保存失败',
+                        icon: 'none'
+                      })
+                  }
+              },
+              fail: (err) => {
+                  uni.hideLoading()
+                  console.error('保存失败', err)
+                  uni.showToast({
+                    title: '网络异常',
+                    icon: 'none'
+                  })
+              },
+              complete: () => {
+                  this.isSaving = false
+              }
           })
-
-          uni.hideLoading()
-          if (res.code === 0) {
-            uni.showToast({
-              title: '保存成功',
-              icon: 'success'
-            })
-            // Update global or cache if needed, for simple logic just back
-            setTimeout(() => {
-              uni.navigateBack()
-            }, 1500)
-          } else {
-            uni.showToast({
-              title: res.message || '保存失败',
-              icon: 'none'
-            })
-          }
         } catch (e) {
+          this.isSaving = false
           uni.hideLoading()
           console.error('保存失败', e)
           uni.showToast({
             title: '保存异常',
             icon: 'none'
           })
-        } finally {
-          this.isSaving = false
         }
       },
       goToGuestApply() {
@@ -371,7 +450,7 @@
   }
 
   .save-text {
-    color: #CCFF00;
+    color: var(--brand-color);
     font-weight: 600;
   }
 
@@ -501,15 +580,15 @@
       gap: 16rpx;
   }
   .tag-item {
-      background: rgba(204, 255, 0, 0.1);
-      color: #CCFF00;
+      background: rgba(var(--brand-color-rgb), 0.1);
+      color: var(--brand-color);
       padding: 8rpx 20rpx;
       border-radius: 30rpx;
       font-size: 24rpx;
       display: flex;
       align-items: center;
       gap: 10rpx;
-      border: 1px solid rgba(204, 255, 0, 0.2);
+      border: 1px solid rgba(var(--brand-color-rgb), 0.2);
   }
   .tag-close {
       font-size: 28rpx;
@@ -575,9 +654,9 @@
       font-size: 24rpx;
   }
   .add-link-btn {
-      background: rgba(108, 93, 211, 0.1);
-      border: 1px dashed rgba(108, 93, 211, 0.3);
-      color: #6C5DD3;
+      background: rgba(var(--brand-secondary-rgb), 0.1);
+      border: 1px dashed rgba(var(--brand-secondary-rgb), 0.3);
+      color: var(--brand-secondary);
       padding: 24rpx;
       border-radius: 16rpx;
       display: flex;
@@ -640,9 +719,9 @@
       border: 1px solid transparent;
   }
   .tag-selected {
-      background: rgba(204, 255, 0, 0.1);
-      color: #CCFF00;
-      border-color: rgba(204, 255, 0, 0.3);
+      background: rgba(var(--brand-color-rgb), 0.1);
+      color: var(--brand-color);
+      border-color: rgba(var(--brand-color-rgb), 0.3);
   }
   
   /* Link Form */
@@ -662,7 +741,7 @@
       font-size: 24rpx;
   }
   .type-selected {
-      background: #6C5DD3;
+      background: var(--brand-secondary);
       color: #fff;
   }
   .link-input {
@@ -676,7 +755,7 @@
       font-size: 28rpx;
   }
   .confirm-btn {
-      background: #CCFF00;
+      background: var(--brand-color);
       color: #000;
       border-radius: 40rpx;
       font-size: 28rpx;
@@ -686,7 +765,7 @@
   
   .modal-tip {
       font-size: 22rpx;
-      color: #CCFF00;
+      color: var(--brand-color);
       margin-bottom: 30rpx;
       display: block;
       text-align: center;
@@ -708,9 +787,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      color: #CCFF00;
+      color: var(--brand-color);
       font-size: 28rpx;
       margin-bottom: 40rpx;
-      border: 1px solid rgba(204, 255, 0, 0.2);
+      border: 1px solid rgba(var(--brand-color-rgb), 0.2);
   }
 </style>

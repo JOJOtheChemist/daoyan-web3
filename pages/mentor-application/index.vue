@@ -20,7 +20,7 @@
 				<view class="intro-section">
 					<view class="intro-icon">🎓</view>
 					<view class="intro-title">成为共建导师</view>
-					<view class="intro-desc">如果您在特定领域拥有资深背景、成功创业经验或独特的行业洞察，欢迎申请成为"中关村创坛"特聘专家导师。</view>
+					<view class="intro-desc">如果您在特定领域拥有资深背景、成功创业经验或独特的行业洞察，欢迎申请成为"道衍Web3"特聘专家导师。</view>
 				</view>
 				
 				<view class="form-section">
@@ -258,7 +258,7 @@
 		opacity: 0.1;
 	}
 	
-	.bg-orb-1 { background: #CCFF00; top: 10%; right: -250rpx; }
+	.bg-orb-1 { background: var(--brand-color); top: 10%; right: -250rpx; }
 	.bg-orb-2 { background: #3A41C6; bottom: 20%; left: -300rpx; }
 	
 	.header {
@@ -277,7 +277,7 @@
 		border-radius: 50%;
 	}
 	
-	.back-icon { font-size: 40rpx; color: #CCFF00; }
+	.back-icon { font-size: 40rpx; color: var(--brand-color); }
 	.header-title { flex: 1; text-align: center; font-size: 34rpx; font-weight: 700; color: #FFF; margin-right: 72rpx; }
 	
 	.intro-section {
@@ -290,7 +290,7 @@
 	}
 	
 	.intro-icon { font-size: 64rpx; margin-bottom: 20rpx; }
-	.intro-title { font-size: 40rpx; font-weight: 800; color: #CCFF00; margin-bottom: 16rpx; }
+	.intro-title { font-size: 40rpx; font-weight: 800; color: var(--brand-color); margin-bottom: 16rpx; }
 	.intro-desc { font-size: 26rpx; color: rgba(255, 255, 255, 0.5); line-height: 1.7; }
 	
 	.form-section { margin-top: 56rpx; }
@@ -348,7 +348,7 @@
 	.submit-section { margin-top: 80rpx; width: 100%; }
 	.submit-btn {
 		width: 100%; height: 112rpx;
-		background: linear-gradient(135deg, #CCFF00 0%, #A3D400 100%);
+		background: linear-gradient(135deg, var(--brand-color) 0%, #F9C830 100%);
 		border-radius: 56rpx;
 		display: flex; align-items: center; justify-content: center;
 		box-shadow: 0 16rpx 40rpx rgba(204, 255, 0, 0.3);

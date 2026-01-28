@@ -8,6 +8,15 @@ const bpRequestAction = require('./actions/bp-request')
 const studentAction = require('./actions/student')
 
 module.exports = {
+    _before: async function () {
+        const { authenticate } = require('auth-utils')
+        this.auth = await authenticate(this)
+        if (this.auth) {
+            this.uid = this.auth.uid
+            console.log(`[user-center] 认证成功, UID: ${this.uid}`)
+        }
+    },
+
     // 登录相关
     async loginByWeixin(params) {
         return await loginAction.loginByWeixin(this, params)

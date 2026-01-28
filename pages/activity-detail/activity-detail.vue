@@ -204,7 +204,7 @@ export default {
 			await recordActivityView(this.id, this.referrerId)
 		},
 		showTicketSheet() {
-			if (!uni.getStorageSync('uni_id_token')) {
+			if (!this.isLoggedIn) {
 				uni.showModal({
 					title: '提示',
 					content: '报名活动需要先登录',
@@ -296,7 +296,7 @@ export default {
 	}
 
 	.bg-orb-1 {
-		background: #CCFF00;
+		background: #F9C830;
 		bottom: 20%;
 		right: -100rpx;
 		animation: float 12s infinite ease-in-out;
@@ -381,7 +381,7 @@ export default {
 	.save-btn {
 		width: 320rpx;
 		height: 88rpx;
-		background: #CCFF00;
+		background: #F9C830;
 		color: #050505;
 		border-radius: 44rpx;
 		font-size: 30rpx;

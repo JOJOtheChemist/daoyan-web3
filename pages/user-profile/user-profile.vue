@@ -119,7 +119,7 @@ import {
 } from '@/composables/useBpRequest.js'
 
 // Constants
-import { DEFAULT_CONTACTS } from '@/constants/profileMockData.js'
+
 
 export default {
   components: {
@@ -149,7 +149,7 @@ export default {
       upcomingTickets: [],
       historyList: [],
       isFollowed: false,
-      contacts: DEFAULT_CONTACTS,
+      contacts: [],
       dockMessage: '留言：希望能聊聊合作...',
       qrCode: '',
       bpStatusMap: {} // 存储每个项目的BP访问状态

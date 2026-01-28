@@ -90,6 +90,24 @@ module.exports = {
             .limit(12)
             .get()
 
+        // 获取首页Banner配置
+        let banner = null
+        try {
+            const bannerRes = await db.collection('home_banners')
+                .where({
+                    status: 'active'
+                })
+                .orderBy('created_at', 'desc') // Get latest uploaded
+                .limit(1)
+                .get()
+
+            if (bannerRes.data && bannerRes.data.length > 0) {
+                banner = bannerRes.data[0]
+            }
+        } catch (e) {
+            console.error('Home banner query failed:', e)
+        }
+
         return {
             code: 0,
             debug_time: new Date().toISOString(), // Debug: Check if code is updated
@@ -98,7 +116,8 @@ module.exports = {
                 guests: guests.data,
                 mentors: mentors.data,
                 coreTeam: coreTeam.data,
-                partners: partners.data
+                partners: partners.data,
+                banner: banner
             }
         }
     }

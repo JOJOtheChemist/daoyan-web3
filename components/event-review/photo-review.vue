@@ -92,14 +92,14 @@ export default {
 	content: '';
 	width: 8rpx;
 	height: 32rpx;
-	background: #D4FF00;
+	background: #F9C830;
 	border-radius: 4rpx;
 	box-shadow: 0 0 12rpx rgba(212, 255, 0, 0.5);
 }
 
 .head-link {
 	font-size: 24rpx;
-	color: #D4FF00;
+	color: #F9C830;
 	font-weight: 600;
 	opacity: 0.8;
 }
@@ -146,7 +146,7 @@ export default {
 
 .play-icon {
 	font-size: 24rpx;
-	color: #D4FF00;
+	color: #F9C830;
 	margin-left: 4rpx;
 }
 
@@ -155,7 +155,7 @@ export default {
 	bottom: 12rpx;
 	right: 12rpx;
 	background: rgba(0, 0, 0, 0.7);
-	color: #D4FF00;
+	color: #F9C830;
 	font-size: 20rpx;
 	padding: 4rpx 12rpx;
 	border-radius: 8rpx;
@@ -167,7 +167,7 @@ export default {
 	position: absolute;
 	top: 20rpx;
 	left: 20rpx;
-	background: #D4FF00;
+	background: #F9C830;
 	color: #000;
 	font-size: 18rpx;
 	font-weight: 900;
@@ -194,7 +194,7 @@ export default {
 	position: absolute;
 	width: 120rpx;
 	height: 120rpx;
-	background: #D4FF00;
+	background: #F9C830;
 	filter: blur(60rpx);
 	opacity: 0.1;
 	top: 50%;
@@ -217,7 +217,7 @@ export default {
 
 .empty-subtext {
 	font-size: 24rpx;
-	color: #D4FF00;
+	color: #F9C830;
 	opacity: 0.6;
 	letter-spacing: 4rpx;
 }

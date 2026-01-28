@@ -130,7 +130,7 @@ export default {
   position: absolute;
   bottom: 0;
   right: -6rpx;
-  background: linear-gradient(135deg, #CCFF00 0%, #A3CC00 100%);
+  background: linear-gradient(135deg, #F9C830 0%, #A3CC00 100%);
   color: #050505;
   font-size: 18rpx;
   font-weight: 800;
@@ -165,7 +165,7 @@ export default {
 
 .v-badge {
   background: rgba(204, 255, 0, 0.15);
-  color: #CCFF00;
+  color: #F9C830;
   font-size: 20rpx;
   padding: 4rpx 12rpx;
   border-radius: 8rpx;
@@ -210,14 +210,14 @@ export default {
 
 .vip-link {
   font-size: 20rpx;
-  color: #CCFF00;
+  color: #F9C830;
   font-weight: 700;
 }
 
 .qr-icon-simple {
   width: 40rpx;
   height: 40rpx;
-  border: 4rpx solid #CCFF00;
+  border: 4rpx solid #F9C830;
   border-radius: 8rpx;
 }
 
@@ -254,7 +254,7 @@ export default {
 .v-tag {
   font-size: 20rpx;
   background: rgba(204, 255, 0, 0.1);
-  color: #CCFF00;
+  color: #F9C830;
   padding: 4rpx 16rpx;
   border-radius: 12rpx;
   border: 1px solid rgba(204, 255, 0, 0.2);
@@ -295,7 +295,7 @@ export default {
 
 .qr-icon {
   font-size: 48rpx;
-  color: #CCFF00;
+  color: #F9C830;
 }
 
 .qr-text {

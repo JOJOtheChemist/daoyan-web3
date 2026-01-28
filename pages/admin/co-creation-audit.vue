@@ -47,11 +47,11 @@
             </view>
 
             <view class="info-group" v-if="item.status === 0">
-                <text class="info-label" style="color: #CCFF00;">通过后身份：</text>
+                <text class="info-label" style="color: var(--brand-color);">通过后身份：</text>
                 <view style="flex: 1; display: flex; flex-wrap: wrap; gap: 10rpx;">
                     <view v-for="(role, rIdx) in getPredictedRoles(item.user)" 
                           :key="rIdx" 
-                          style="background: rgba(204, 255, 0, 0.2); color: #CCFF00; padding: 4rpx 12rpx; border-radius: 8rpx; font-size: 22rpx; border: 1px solid rgba(204, 255, 0, 0.3);">
+                          style="background: rgba(204, 255, 0, 0.2); color: var(--brand-color); padding: 4rpx 12rpx; border-radius: 8rpx; font-size: 22rpx; border: 1px solid rgba(204, 255, 0, 0.3);">
                         {{ role }}
                     </view>
                 </view>
@@ -315,7 +315,7 @@ export default {
 }
 
 .back-icon {
-  color: #CCFF00;
+  color: var(--brand-color);
   font-size: 40rpx;
 }
 
@@ -345,7 +345,7 @@ export default {
 }
 
 .tab-item.active {
-  color: #CCFF00;
+  color: var(--brand-color);
   font-weight: 700;
 }
 
@@ -357,7 +357,7 @@ export default {
   transform: translateX(-50%);
   width: 40rpx;
   height: 4rpx;
-  background: #CCFF00;
+  background: var(--brand-color);
   border-radius: 4rpx;
 }
 
@@ -414,7 +414,7 @@ export default {
 }
 
 .status-tag.pending { background: rgba(255, 165, 0, 0.1); color: #FFA500; }
-.status-tag.approved { background: rgba(204, 255, 0, 0.1); color: #CCFF00; }
+.status-tag.approved { background: rgba(204, 255, 0, 0.1); color: var(--brand-color); }
 .status-tag.rejected { background: rgba(255, 77, 79, 0.1); color: #FF4D4F; }
 
 /* Info Groups */
@@ -444,7 +444,7 @@ export default {
 
 .info-value.copyable {
     text-decoration: underline;
-    color: #CCFF00;
+    color: var(--brand-color);
 }
 
 .block-content {
@@ -498,7 +498,7 @@ export default {
 }
 
 .debug-title {
-  color: #CCFF00;
+  color: #F9C830;
   font-size: 24rpx;
   display: block;
   margin-bottom: 10rpx;
@@ -532,7 +532,7 @@ export default {
 
 .approve-btn {
   flex: 2;
-  background: #CCFF00;
+  background: #F9C830;
   color: #000;
   border-radius: 40rpx;
   font-size: 26rpx;
@@ -576,7 +576,7 @@ export default {
 
 .modal-tip {
   font-size: 26rpx;
-  color: #CCFF00;
+  color: #F9C830;
   margin-top: 0;
   display: block;
   text-align: center;
@@ -601,7 +601,7 @@ export default {
 }
 
 .modal-cancel { flex: 1; background: rgba(255, 255, 255, 0.05); color: rgba(255, 255, 255, 0.6); border-radius: 40rpx; font-size: 28rpx; }
-.modal-confirm { flex: 1; background: #CCFF00; color: #000; border-radius: 40rpx; font-size: 28rpx; font-weight: 700; }
+.modal-confirm { flex: 1; background: #F9C830; color: #000; border-radius: 40rpx; font-size: 28rpx; font-weight: 700; }
 
 .empty-box, .loading-box { padding: 100rpx 0; text-align: center; }
 .empty-text, .loading-text { color: rgba(255, 255, 255, 0.2); font-size: 28rpx; }

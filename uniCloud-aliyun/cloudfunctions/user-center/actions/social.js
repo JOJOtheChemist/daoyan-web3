@@ -5,7 +5,7 @@ module.exports = {
      * 切换收藏状态
      */
     async toggleFavorite(ctx, { id, type = 'product' }) {
-        const auth = authenticate(ctx)
+        const auth = ctx.auth || await authenticate(ctx)
         if (!auth) return { errCode: 401, errMsg: '未登录', code: 401, message: '未登录' }
         if (!id) return { errCode: -1, errMsg: '参数错误', code: -1, message: '参数错误' }
 
@@ -51,7 +51,7 @@ module.exports = {
      * 检查是否已收藏
      */
     async checkFavoriteStatus(ctx, { id, type = 'product' }) {
-        const auth = authenticate(ctx)
+        const auth = ctx.auth || await authenticate(ctx)
         if (!auth) return { errCode: 401, errMsg: '未登录', code: 401, message: '未登录' }
         if (!id) return { errCode: 0, errMsg: '', code: 0, data: { liked: false } }
 
@@ -76,7 +76,7 @@ module.exports = {
      * 获取我的收藏列表
      */
     async getMyFavorites(ctx, { type = 'product', page = 1, pageSize = 20 } = {}) {
-        const auth = authenticate(ctx)
+        const auth = ctx.auth || await authenticate(ctx)
         if (!auth) return { errCode: 401, errMsg: '未登录', code: 401, message: '未登录' }
 
         const db = uniCloud.database()
@@ -134,7 +134,7 @@ module.exports = {
      * [NEW] 关注用户或嘉宾
      */
     async followUser(ctx, { targetId, targetType = 'user' }) {
-        const auth = authenticate(ctx)
+        const auth = ctx.auth || await authenticate(ctx)
         if (!auth) return { errCode: 401, errMsg: '未登录', code: 401, message: '未登录' }
         if (!targetId) return { errCode: -1, errMsg: '目标ID为空', code: -1, message: '目标ID为空' }
         if (targetType === 'user' && targetId === auth.uid) return { errCode: -1, errMsg: '不能关注自己', code: -1, message: '不能关注自己' }
@@ -191,7 +191,7 @@ module.exports = {
      * [NEW] 取消关注
      */
     async unfollowUser(ctx, { targetId, targetType = 'user' }) {
-        const auth = authenticate(ctx)
+        const auth = ctx.auth || await authenticate(ctx)
         if (!auth) return { errCode: 401, errMsg: '未登录', code: 401, message: '未登录' }
 
         const db = uniCloud.database()
@@ -210,7 +210,7 @@ module.exports = {
      * [NEW] 检查关注状态及获取粉丝/关注数
      */
     async getFollowInfo(ctx, { targetId, targetType = 'user' }) {
-        const auth = authenticate(ctx)
+        const auth = ctx.auth || await authenticate(ctx)
 
         const db = uniCloud.database()
         const followCol = db.collection('user_follows')

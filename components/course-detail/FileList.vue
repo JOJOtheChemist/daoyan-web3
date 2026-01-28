@@ -52,7 +52,7 @@ export default {
 	color: #F1F1F1;
 }
 
-.sec-title::before { content:''; width:8rpx; height:32rpx; background:#CCFF00; border-radius:8rpx; }
+.sec-title::before { content:''; width:8rpx; height:32rpx; background:#F9C830; border-radius:8rpx; }
 
 .sec-sub { font-size: 22rpx; color: rgba(241, 241, 241, 0.5); }
 

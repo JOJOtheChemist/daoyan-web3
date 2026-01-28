@@ -132,7 +132,7 @@ module.exports = {
                     return { code: -1, message: '该门票仅限特邀嘉宾购买' }
                 }
                 amount = 0 // 嘉宾免费
-            } else if (ticketName === 'VIP年票' || (ticketInfo.price === 0.1 && ticketName.includes('VIP'))) {
+            } else if (ticketName === 'VIP年票' || (ticketInfo.price === 399 && ticketName.includes('VIP'))) {
                 // 3. 核心逻辑：只查 memberships 表中的活跃记录（VIP 体系）
                 const membershipRes = await db.collection('memberships').where({
                     user_id: uid,
@@ -460,9 +460,9 @@ function getAvailableTickets(activity) {
     const platformTickets = [
         {
             name: "积分兑换",
-            price: 1,
+            price: 3990,
             currency: "POINTS",
-            description: "使用 1 积分即可兑换"
+            description: "使用 3990 积分即可兑换"
         },
         {
             name: "学生票",
@@ -480,7 +480,7 @@ function getAvailableTickets(activity) {
         },
         {
             name: "VIP年票",
-            price: 0.1,
+            price: 399,
             currency: "CNY",
             description: "如果是 VIP 则免费"
         }

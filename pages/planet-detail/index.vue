@@ -19,27 +19,27 @@
 		<scroll-view class="detail-scroll" scroll-y="true">
 			<view class="scroll-inner">
 				<!-- Image Swiper Section (Instagram Style) -->
-				<view class="swiper-container" v-if="detail.images && detail.images.length > 0">
+				<view class="swiper-container" v-if="hasImages">
 					<swiper 
 						class="image-swiper" 
 						circular 
-						:indicator-dots="detail.images.length > 1"
-						indicator-active-color="#CCFF00"
+						:indicator-dots="validImages.length > 1"
+						indicator-active-color="var(--brand-color)"
 						indicator-color="rgba(255, 255, 255, 0.3)"
 					>
-						<swiper-item v-for="(img, idx) in detail.images" :key="idx">
+						<swiper-item v-for="(img, idx) in validImages" :key="idx">
 							<image :src="img" mode="aspectFill" class="swiper-img" @click="previewImage(idx)"></image>
 						</swiper-item>
 					</swiper>
 				</view>
 				<!-- Fallback for single topImage if images array is not present -->
-				<view class="swiper-container" v-else-if="detail.topImage">
+				<view class="swiper-container" v-else-if="hasTopImage">
 					<image :src="detail.topImage" mode="widthFix" class="content-img-fallback" @click="previewImage(0)"></image>
 				</view>
 
 				<!-- User Info Section -->
 				<view class="user-info-section">
-					<night-item-user 
+					<ecosystem-item-user 
 						:avatar="detail.userAvatar" 
 						:name="detail.userName" 
 						:time="detail.time"
@@ -58,7 +58,8 @@
 
 				<!-- Optional Linked Event -->
 				<view class="event-ref-section" v-if="detail.linkedEvent">
-					<night-item-linked-event 
+					<ecosystem-item-linked-event 
+						:id="detail.linkedEvent.id"
 						:thumb="detail.linkedEvent.thumb"
 						:name="detail.linkedEvent.name"
 						:date="detail.linkedEvent.date"
@@ -185,7 +186,7 @@
 					<text class="btn-icon" :class="{ active: isLiked }">{{ isLiked ? '❤️' : '❤' }}</text>
 				</view>
 				<view class="icon-btn" @click="submitComment">
-					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#CCFF00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--brand-color)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 						<line x1="22" y1="2" x2="11" y2="13"></line>
 						<polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
 					</svg>
@@ -196,13 +197,13 @@
 </template>
 
 <script>
-import NightItemUser from '@/components/night/items/night-item-user.vue';
-import NightItemLinkedEvent from '@/components/night/items/night-item-linked-event.vue';
+import EcosystemItemUser from '@/components/ecosystem/items/ecosystem-item-user.vue';
+import EcosystemItemLinkedEvent from '@/components/ecosystem/items/ecosystem-item-linked-event.vue';
 
 export default {
 	components: {
-		NightItemUser,
-		NightItemLinkedEvent
+		EcosystemItemUser,
+		EcosystemItemLinkedEvent
 	},
 	data() {
 		const sys = uni.getSystemInfoSync();
@@ -225,46 +226,147 @@ export default {
 			comments: []
 		}
 	},
+	computed: {
+		validImages() {
+			return (this.detail.images || []).filter(img => {
+				return img && typeof img === 'string' && 
+					img.trim() !== '' && 
+					img !== 'undefined' && 
+					img !== 'null' && 
+					img !== '[object Object]';
+			});
+		},
+		hasImages() {
+			return this.validImages.length > 0;
+		},
+		hasTopImage() {
+			const img = this.detail.topImage;
+			return img && typeof img === 'string' && 
+				img.trim() !== '' && 
+				img !== 'undefined' && 
+				img !== 'null' && 
+				img !== '[object Object]';
+		}
+	},
 	onLoad(options) {
 		if (options.id) {
-			this.loadDetail(options.id);
+			this.loadDetail(options.id, options.type || 'dynamic');
 		}
 	},
 	methods: {
-		async loadDetail(id) {
+		async loadDetail(id, type) {
 			const db = uniCloud.database();
+			this.loading = true;
+			
 			try {
-				const res = await db.collection('dynamics,guest_profiles,activities')
-					.doc(id)
-					.field('content, images, likes, created_at, guest_id{name, title, avatar}, linked_event_id{title, start_date, cover_image}')
-					.get();
+				let detailData = null;
+				
+				if (type === 'activity_review') {
+					// Handle Activity Review
+					// We need to fetch the review and also potential user info
+					// Since relying on JQL foreign key might be tricky if not set up, let's try direct fetch
+					const reviewRes = await db.collection('activity_reviews').doc(id).get();
+					if (reviewRes.result.data.length > 0) {
+						const review = reviewRes.result.data[0];
+						
+						// Fetch user info manually to be safe
+						let userInfo = { nickname: '用户', avatar_file: {} };
+						if (review.user_id) {
+							const userRes = await db.collection('uni-id-users').doc(review.user_id).field('nickname,avatar_file').get().catch(() => ({ result: { data: [] } }));
+							if (userRes.result.data.length > 0) {
+								userInfo = userRes.result.data[0];
+							}
+						}
+						
+						// If linked to activity
+						let activityInfo = null;
+						if (review.activity_id) {
+							const actRes = await db.collection('activities').doc(review.activity_id).field('_id,title,cover_image,start_time').get().catch(() => ({ result: { data: [] } }));
+							if (actRes.result.data.length > 0) {
+								activityInfo = actRes.result.data[0];
+							}
+						}
 
-				if (res.result.data.length > 0) {
-					const item = res.result.data[0];
-					const author = item.guest_id && item.guest_id[0] ? item.guest_id[0] : {};
-					const event = item.linked_event_id && item.linked_event_id[0] ? item.linked_event_id[0] : null;
+						const images = (review.images || []).filter(img => {
+							return img && typeof img === 'string' && 
+								img.trim() !== '' && 
+								img !== 'undefined' && 
+								img !== 'null' && 
+								img !== '[object Object]';
+						})
+						detailData = {
+							id: review._id,
+							userId: review.user_id,
+							userName: userInfo.nickname || '用户',
+							userAvatar: userInfo.avatar_file?.url || 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + review.user_id,
+							time: this.formatTime(review.created_at),
+							content: review.review_text,
+							images: images,
+							tags: [],
+							likes: review.helpful_count || 0,
+							topImage: images.length > 0 ? images[0] : null,
+							linkedEvent: activityInfo ? {
+								id: activityInfo._id,
+								name: activityInfo.title,
+								thumb: activityInfo.cover_image,
+								date: this.formatEventDate(activityInfo.start_time)
+							} : null
+						};
+					}
+				} else {
+					// Default: Dynamic
+					const res = await db.collection('dynamics,guest_profiles,activities')
+						.doc(id)
+						.field('content, images, likes, created_at, guest_id{name, title, avatar}, linked_event_id{_id, title, start_date, cover_image}')
+						.get();
 
-					this.detail = {
-						id: item._id,
-						userId: author._id,
-						userName: author.name || '神秘用户',
-						userAvatar: author.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=Guest',
-						time: this.formatTime(item.created_at),
-						content: item.content,
-						images: item.images || [],
-						tags: [], // Tags currently not in DB schema, keep empty or parse from content
-						likes: item.likes || 0,
-						topImage: item.images && item.images.length > 0 ? item.images[0] : null,
-						linkedEvent: event ? {
-							name: event.title,
-							thumb: event.cover_image,
-							date: this.formatEventDate(event.start_date)
-						} : null
-					};
+					if (res.result.data.length > 0) {
+						const item = res.result.data[0];
+						const author = item.guest_id && item.guest_id[0] ? item.guest_id[0] : {};
+						const event = item.linked_event_id && item.linked_event_id[0] ? item.linked_event_id[0] : null;
+
+						const images = (item.images || []).filter(img => {
+							return img && typeof img === 'string' && 
+								img.trim() !== '' && 
+								img !== 'undefined' && 
+								img !== 'null' && 
+								img !== '[object Object]';
+						})
+						detailData = {
+							id: item._id,
+							userId: author._id,
+							userName: author.name || '神秘用户',
+							userAvatar: author.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=Guest',
+							time: this.formatTime(item.created_at),
+							content: item.content,
+							images: images,
+							tags: [],
+							likes: item.likes || 0,
+							topImage: images.length > 0 ? images[0] : null,
+							linkedEvent: event ? {
+								id: event._id || event.id,
+								name: event.title,
+								thumb: event.cover_image,
+								date: this.formatEventDate(event.start_date)
+							} : null
+						};
+					}
 				}
+
+				if (detailData) {
+					this.detail = detailData;
+					// Fetch comments for this item (mock or valid collection if exists)
+					// Assuming 'comments' collection or just using local mock for now as per previous code
+					// In a real scenario: await this.loadComments(id, type);
+				} else {
+					uni.showToast({ title: '内容不存在或已删除', icon: 'none' });
+				}
+
 			} catch (e) {
 				console.error('Failed to load detail:', e);
 				uni.showToast({ title: '加载失败', icon: 'none' });
+			} finally {
+				this.loading = false;
 			}
 		},
 		formatTime(timestamp) {
@@ -370,7 +472,7 @@ page {
 }
 
 .bg-orb-1 {
-	background: #CCFF00;
+	background: var(--brand-color);
 	top: 20%;
 	right: -200rpx;
 	animation: float 14s infinite ease-in-out;
@@ -417,15 +519,15 @@ page {
 }
 
 .back-btn-pill:active {
-	background: rgba(204, 255, 0, 0.15);
+	background: rgba(var(--brand-color-rgb), 0.15);
 	transform: scale(0.9);
 }
 
 .back-arrow {
 	width: 10px;
 	height: 10px;
-	border-top: 2.5px solid #CCFF00;
-	border-left: 2.5px solid #CCFF00;
+	border-top: 2.5px solid #F9C830;
+	border-left: 2.5px solid #F9C830;
 	transform: rotate(-45deg);
 }
 
@@ -487,7 +589,7 @@ page {
 }
 
 .follow-btn {
-	background: #CCFF00;
+	background: #F9C830;
 	color: #050505;
 	font-size: 12px;
 	font-weight: 700;
@@ -518,7 +620,7 @@ page {
 
 .tag-item {
 	font-size: 13px;
-	color: #CCFF00;
+	color: #F9C830;
 	font-weight: 500;
 }
 

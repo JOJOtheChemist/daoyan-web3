@@ -310,7 +310,7 @@ export default {
 }
 
 .back-icon {
-  color: #CCFF00;
+  color: var(--brand-color);
   font-size: 40rpx;
 }
 
@@ -340,7 +340,7 @@ export default {
 }
 
 .tab-item.active {
-  color: #CCFF00;
+  color: var(--brand-color);
   font-weight: 700;
 }
 
@@ -352,7 +352,7 @@ export default {
   transform: translateX(-50%);
   width: 40rpx;
   height: 4rpx;
-  background: #CCFF00;
+  background: var(--brand-color);
   border-radius: 4rpx;
 }
 
@@ -407,7 +407,7 @@ export default {
 }
 
 .status-tag.pending { background: rgba(255, 165, 0, 0.1); color: #FFA500; }
-.status-tag.approved { background: rgba(204, 255, 0, 0.1); color: #CCFF00; }
+.status-tag.approved { background: rgba(204, 255, 0, 0.1); color: var(--brand-color); }
 .status-tag.rejected { background: rgba(255, 77, 79, 0.1); color: #FF4D4F; }
 
 .section-label {
@@ -444,7 +444,7 @@ export default {
 }
 
 .debug-title {
-  color: #CCFF00;
+  color: var(--brand-color);
   font-size: 24rpx;
   display: block;
   margin-bottom: 10rpx;
@@ -490,7 +490,7 @@ export default {
 
 .approve-btn {
   flex: 1;
-  background: #CCFF00;
+  background: var(--brand-color);
   color: #000;
   border-radius: 40rpx;
   font-size: 26rpx;
@@ -538,7 +538,7 @@ export default {
   line-height: 100rpx;
   padding: 0 30rpx;
   border-radius: 20rpx;
-  color: #CCFF00;
+  color: #F9C830;
   font-weight: 700;
   border: 1px solid rgba(204, 255, 0, 0.2);
 }
@@ -568,7 +568,7 @@ export default {
 }
 
 .modal-cancel { flex: 1; background: rgba(255, 255, 255, 0.05); color: rgba(255, 255, 255, 0.6); border-radius: 40rpx; font-size: 28rpx; }
-.modal-confirm { flex: 1; background: #CCFF00; color: #000; border-radius: 40rpx; font-size: 28rpx; font-weight: 700; }
+.modal-confirm { flex: 1; background: #F9C830; color: #000; border-radius: 40rpx; font-size: 28rpx; font-weight: 700; }
 
 .empty-box, .loading-box { padding: 100rpx 0; text-align: center; }
 .empty-text, .loading-text { color: rgba(255, 255, 255, 0.2); font-size: 28rpx; }

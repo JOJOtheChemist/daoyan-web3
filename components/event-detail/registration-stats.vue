@@ -60,7 +60,7 @@ export default {
 				current: 0,
 				total: 100,
 				ratios: [
-					{ label: '投资人', value: 0, color: '#CCFF00' },
+					{ label: '投资人', value: 0, color: '#F9C830' },
 					{ label: '创业者', value: 0, color: '#3A41C6' },
 					{ label: '行业专家', value: 0, color: '#6C5DD3' },
 					{ label: '设计师', value: 0, color: '#4ADE80' },
@@ -130,7 +130,7 @@ export default {
 
 .count-num {
 	font-size: 30rpx;
-	color: #CCFF00;
+	color: #F9C830;
 	font-weight: 700;
 }
 
@@ -226,7 +226,7 @@ export default {
 
 .link-more {
 	font-size: 24rpx;
-	color: #CCFF00;
+	color: #F9C830;
 	font-weight: 600;
 }
 </style>

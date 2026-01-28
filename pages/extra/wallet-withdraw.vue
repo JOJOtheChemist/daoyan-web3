@@ -263,7 +263,7 @@ export default {
 }
 
 .back-icon {
-	color: #CCFF00;
+	color: var(--brand-color);
 	font-size: 40rpx;
 }
 
@@ -305,7 +305,7 @@ export default {
 
 .currency {
 	font-size: 32rpx;
-	color: #CCFF00;
+	color: var(--brand-color);
 	font-weight: 700;
 	margin-right: 8rpx;
 }
@@ -346,13 +346,13 @@ export default {
 .amount-input {
 	flex: 1;
 	font-size: 48rpx;
-	color: #CCFF00;
+	color: var(--brand-color);
 	font-weight: 700;
 	height: 80rpx;
 }
 
 .all-btn {
-	color: #CCFF00;
+	color: var(--brand-color);
 	font-size: 26rpx;
 	padding: 10rpx 20rpx;
 }
@@ -405,7 +405,7 @@ export default {
 .submit-btn {
 	width: 100%;
 	height: 100rpx;
-	background: #CCFF00;
+	background: var(--brand-color);
 	color: #000;
 	border-radius: 50rpx;
 	font-size: 32rpx;

@@ -222,7 +222,7 @@ export default {
 .add-btn {
 	width: 120rpx;
 	height: 80rpx;
-	background: #CCFF00;
+	background: #F9C830;
 	color: #000;
 	font-size: 26rpx;
 	font-weight: 600;

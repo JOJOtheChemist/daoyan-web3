@@ -154,7 +154,7 @@ export default {
 .sec-dot {
   width: 12rpx;
   height: 36rpx;
-  background: #CCFF00;
+  background: #F9C830;
   border-radius: 8rpx;
 }
 
@@ -208,7 +208,7 @@ export default {
   width: 96rpx;
   height: 96rpx;
   border-radius: 50%;
-  border: 2px solid #CCFF00;
+  border: 2px solid #F9C830;
 }
 
 .f-info {
@@ -257,7 +257,7 @@ export default {
 }
 
 .btn-follow {
-  background: #CCFF00;
+  background: #F9C830;
   color: #121212;
 }
 

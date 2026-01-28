@@ -127,7 +127,7 @@ export default {
 
 .file-icon-box {
 	padding: 2rpx 8rpx;
-	background: #CCFF00;
+	background: #F9C830;
 	color: #000;
 	font-size: 18rpx;
 	font-weight: 800;

@@ -96,12 +96,12 @@ export default {
 	background: rgba(204, 255, 0, 0.15);
 	padding: 4rpx 12rpx;
 	border-radius: 8rpx;
-	color: #CCFF00;
+	color: #F9C830;
 	font-weight: 700;
 }
 
 .highlight-text {
-	color: #CCFF00;
+	color: #F9C830;
 	font-weight: 700;
 }
 
@@ -119,7 +119,7 @@ export default {
 	content: '';
 	width: 8rpx;
 	height: 32rpx;
-	background: #CCFF00;
+	background: #F9C830;
 	border-radius: 8rpx;
 }
 
@@ -182,8 +182,8 @@ export default {
 }
 
 .agenda-item.active .time-dot {
-	background: #CCFF00;
-	border-color: #CCFF00;
+	background: #F9C830;
+	border-color: #F9C830;
 	box-shadow: 0 0 15rpx rgba(204, 255, 0, 0.4);
 }
 
@@ -205,7 +205,7 @@ export default {
 
 .ag-tag {
 	background: rgba(204, 255, 0, 0.1);
-	color: #CCFF00;
+	color: #F9C830;
 	font-size: 18rpx;
 	padding: 2rpx 10rpx;
 	border-radius: 4rpx;
@@ -229,7 +229,7 @@ export default {
 }
 
 .n-dot {
-	color: #CCFF00;
+	color: #F9C830;
 	font-weight: 900;
 }
 </style>

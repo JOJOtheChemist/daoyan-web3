@@ -40,34 +40,49 @@ function parseToken(token) {
 function getTokenFromContext(context) {
     if (!context) return null
 
+    let token = null
+
     // 1. 如果是云对象上下文 (this)，尝试调用 getUniIdToken
     if (typeof context.getUniIdToken === 'function') {
-        const token = context.getUniIdToken()
-        if (token) return token
+        token = context.getUniIdToken()
     }
 
-    // 2. 尝试从 HttpInfo 中获取 (云对象上下文)
-    if (typeof context.getHttpInfo === 'function') {
+    // 2. 尝试从方法参数中获取 (符合 云创工坊 模式)
+    if (!token && typeof context.getParams === 'function') {
+        const params = context.getParams()[0]
+        if (params && params._token) {
+            token = params._token
+        }
+    }
+
+    // 3. 尝试从 HttpInfo 中获取 (云对象上下文)
+    if (!token && typeof context.getHttpInfo === 'function') {
         const info = context.getHttpInfo()
         if (info && info.headers) {
-            const token = info.token ||
+            token = info.token ||
                 info.uniIdToken ||
                 info.headers.token ||
                 info.headers['uni-id-token'] ||
                 info.headers['uniidtoken']
-            if (token) return token
         } else if (info) {
-            const token = info.token || info.uniIdToken
-            if (token) return token
+            token = info.token || info.uniIdToken
         }
     }
 
     // 3. 兼容普通云函数 (第一个参数为 context)
-    return context.token ||
-        context.TOKEN ||
-        (context.CLOUDFUNCTION_CONTEXT && context.CLOUDFUNCTION_CONTEXT.token) ||
-        context.uniIdToken ||
-        null
+    if (!token) {
+        token = context.token ||
+            context.TOKEN ||
+            (context.CLOUDFUNCTION_CONTEXT && context.CLOUDFUNCTION_CONTEXT.token) ||
+            context.uniIdToken
+    }
+
+    // 清理可能存在的 Bearer 前缀
+    if (token && typeof token === 'string') {
+        token = token.replace(/^Bearer\s+/i, '')
+    }
+
+    return token
 }
 
 /**
@@ -75,23 +90,27 @@ function getTokenFromContext(context) {
  * @param {object} context - 云函数上下文
  * @returns {object|null} - 用户信息，失败返回 null
  */
-function authenticate(context) {
+async function authenticate(context) {
     const token = getTokenFromContext(context)
+    console.log('[auth-utils] 正在验证 Token:', token ? (token.substring(0, 10) + '...') : 'null')
 
     if (!token) {
+        console.warn('[auth-utils] 未发现 Token')
         return null
     }
 
+    // 尝试自定义 Token 解析 (项目当前的方案)
     const tokenData = parseToken(token)
+    console.log('[auth-utils] Token 解析结果:', tokenData ? '成功' : '失败')
 
-    if (!tokenData) {
-        return null
+    if (tokenData) {
+        return {
+            uid: tokenData.uid,
+            openid: tokenData.openid
+        }
     }
 
-    return {
-        uid: tokenData.uid,
-        openid: tokenData.openid
-    }
+    return null
 }
 
 module.exports = {

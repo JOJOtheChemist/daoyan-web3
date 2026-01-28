@@ -1,11 +1,12 @@
 const { authenticate } = require('../utils/auth')
+const pointsUtils = require('points-utils')
 
 module.exports = {
     /**
      * 获取当前用户信息（增强版：合并嘉宾库资料）
      */
     async getMyProfile(ctx) {
-        const auth = authenticate(ctx)
+        const auth = ctx.auth || await authenticate(ctx)
         if (!auth) {
             return { code: 401, message: '未登录' }
         }
@@ -193,7 +194,7 @@ module.exports = {
     },
 
     async bindInviter(ctx, { inviterId }) {
-        const auth = authenticate(ctx)
+        const auth = ctx.auth || await authenticate(ctx)
         if (!auth) return { code: 401, message: '未登录' }
         if (!inviterId) return { code: -1, message: '缺少邀请人ID' }
         if (auth.uid === inviterId) return { code: -1, message: '不能邀请自己' }
@@ -231,16 +232,26 @@ module.exports = {
             create_date: Date.now()
         })
 
-        // 5. 奖励邀请人1000积分（新增）
-        const inviteRewardPoints = 1000
-        await db.collection('guest_profiles')
-            .where({ _id: inviterId })
-            .update({
-                points: dbCmd.inc(inviteRewardPoints)
+        // 5. 奖励邀请人 1800 积分
+        const inviteRewardPoints = 1800
+        try {
+            await pointsUtils.changePoints(db, {
+                userId: inviterId,
+                amount: inviteRewardPoints,
+                reason: 'invite_registration_reward',
+                description: `成功邀请好友注册奖励`,
+                relatedId: auth.uid // 被邀请人ID
             })
+            console.log(`[user-center] 邀请人 ${inviterId} 获得 ${inviteRewardPoints} 积分 (via points-utils)`)
+        } catch (pointsErr) {
+            console.error('[user-center] 发放邀请奖励积分失败:', pointsErr)
+            // 兜底逻辑：如果不小心因为事务等原因失败了，至少尝试直接更新 (兼容老版本或异常情况)
+            await db.collection('uni-id-users').doc(inviterId).update({
+                score: dbCmd.inc(inviteRewardPoints)
+            })
+        }
 
         console.log(`[user-center] 成功绑定邀请关系: ${inviterId} -> ${auth.uid}`)
-        console.log(`[user-center] 邀请人 ${inviterId} 获得 ${inviteRewardPoints} 积分`)
 
         return {
             code: 0,
@@ -252,7 +263,7 @@ module.exports = {
     },
 
     async getInviteQrcode(ctx) {
-        const auth = authenticate(ctx)
+        const auth = ctx.auth || await authenticate(ctx)
         if (!auth) return { code: 401, message: '未登录' }
 
         const uid = auth.uid
@@ -384,7 +395,7 @@ module.exports = {
      * 更新个人资料
      */
     async updateMyProfile(ctx, params) {
-        const auth = authenticate(ctx)
+        const auth = ctx.auth || await authenticate(ctx)
         if (!auth) return { code: 401, message: '未登录' }
 
         const { nickname, avatar, bio, identities, social_links } = params
@@ -431,7 +442,7 @@ module.exports = {
      * 获取用户参加的活动
      */
     async getUserActivities(ctx) {
-        const auth = authenticate(ctx)
+        const auth = ctx.auth || await authenticate(ctx)
         if (!auth) return { code: 401, message: '未登录' }
 
         const db = uniCloud.database()
@@ -618,7 +629,7 @@ module.exports = {
      * 获取提现收款码
      */
     async getPaymentQrcode(ctx) {
-        const auth = authenticate(ctx)
+        const auth = ctx.auth || await authenticate(ctx)
         if (!auth) return { code: 401, message: '未登录' }
 
         const db = uniCloud.database()
@@ -636,7 +647,7 @@ module.exports = {
      * 更新提现收款码
      */
     async updatePaymentQrcode(ctx, { url }) {
-        const auth = authenticate(ctx)
+        const auth = ctx.auth || await authenticate(ctx)
         if (!auth) return { code: 401, message: '未登录' }
         if (!url) return { code: -1, message: 'URL不能为空' }
 

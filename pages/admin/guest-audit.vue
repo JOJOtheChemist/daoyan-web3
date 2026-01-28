@@ -24,7 +24,7 @@
       <view v-else>
         <view v-for="(item, idx) in filteredList" :key="item._id" style="background: #1a1a1a; padding: 30rpx; margin-bottom: 30rpx; border-radius: 20rpx; border: 1px solid rgba(255,255,255,0.1);">
           <!-- 标题 -->
-          <view style="color: #CCFF00; font-size: 32rpx; font-weight: bold; margin-bottom: 20rpx;">
+          <view style="color: var(--brand-color); font-size: 32rpx; font-weight: bold; margin-bottom: 20rpx;">
             申请 #{{ idx + 1 }}
           </view>
           
@@ -36,7 +36,7 @@
           <!-- 按钮 -->
           <view v-if="item.status === 0" style="display: flex; gap: 20rpx;">
             <button @click="showRejectModal(item)" style="flex: 1; background: rgba(255,77,79,0.1); color: #FF4D4F; border: 1px solid rgba(255,77,79,0.2); border-radius: 40rpx; font-size: 28rpx; height: 80rpx; line-height: 80rpx;">拒绝</button>
-            <button @click="handleAudit(item, 1)" style="flex: 1; background: #CCFF00; color: #000; border-radius: 40rpx; font-size: 28rpx; font-weight: bold; height: 80rpx; line-height: 80rpx;">同意</button>
+            <button @click="handleAudit(item, 1)" style="flex: 1; background: var(--brand-color); color: #000; border-radius: 40rpx; font-size: 28rpx; font-weight: bold; height: 80rpx; line-height: 80rpx;">同意</button>
           </view>
           
           <view v-else style="color: rgba(255,255,255,0.5); font-size: 24rpx; text-align: center; padding: 20rpx 0;">
@@ -240,7 +240,7 @@ export default {
 }
 
 .back-btn { margin-right: 30rpx; }
-.back-icon { color: #CCFF00; font-size: 40rpx; }
+.back-icon { color: var(--brand-color); font-size: 40rpx; }
 .title { color: #fff; font-size: 32rpx; font-weight: 800; }
 
 .tab-bar {
@@ -259,13 +259,13 @@ export default {
 }
 
 .tab-item.active {
-  color: #CCFF00;
+  color: var(--brand-color);
   font-weight: 700;
 }
 .tab-item.active::after {
   content: '';
   position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
-  width: 40rpx; height: 4rpx; background: #CCFF00;
+  width: 40rpx; height: 4rpx; background: var(--brand-color);
 }
 
 .list-container { flex: 1; height: 0; padding: 30rpx 40rpx; }
@@ -283,13 +283,13 @@ export default {
 .user-avatar { width: 80rpx; height: 80rpx; border-radius: 50%; margin-right: 20rpx; }
 .user-info { flex: 1; }
 .nickname { display: block; color: #fff; font-size: 30rpx; font-weight: 700; }
-.title-tag { display: inline-block; background: rgba(204, 255, 0, 0.1); color: #CCFF00; font-size: 20rpx; padding: 2rpx 12rpx; border-radius: 8rpx; margin-top: 8rpx; }
+.title-tag { display: inline-block; background: rgba(204, 255, 0, 0.1); color: var(--brand-color); font-size: 20rpx; padding: 2rpx 12rpx; border-radius: 8rpx; margin-top: 8rpx; }
 .claim-tag { font-size: 18rpx; background: #6C5DD3; color: #fff; padding: 2rpx 8rpx; border-radius: 6rpx; margin-left: 10rpx; vertical-align: middle; }
 .new-tag { font-size: 18rpx; background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.6); padding: 2rpx 8rpx; border-radius: 6rpx; margin-left: 10rpx; vertical-align: middle; }
 
 .status-tag { font-size: 22rpx; padding: 4rpx 16rpx; border-radius: 30rpx; }
 .status-tag.pending { background: rgba(255, 165, 0, 0.1); color: #FFA500; }
-.status-tag.approved { background: rgba(204, 255, 0, 0.1); color: #CCFF00; }
+.status-tag.approved { background: rgba(204, 255, 0, 0.1); color: var(--brand-color); }
 .status-tag.rejected { background: rgba(255, 77, 79, 0.1); color: #FF4D4F; }
 
 .item-details { margin-top: 16rpx; display: flex; flex-direction: column; gap: 8rpx; }
@@ -305,7 +305,7 @@ export default {
 
 .card-footer { display: flex; gap: 20rpx; margin-top: 30rpx; }
 .reject-btn { flex: 1; background: rgba(255, 77, 79, 0.1); color: #FF4D4F; border: 1px solid rgba(255, 77, 79, 0.2); border-radius: 40rpx; font-size: 26rpx; }
-.approve-btn { flex: 1; background: #CCFF00; color: #000; border-radius: 40rpx; font-size: 26rpx; font-weight: 700; }
+.approve-btn { flex: 1; background: var(--brand-color); color: #000; border-radius: 40rpx; font-size: 26rpx; font-weight: 700; }
 
 /* Modal */
 .modal-mask { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); z-index: 1000; display: flex; align-items: center; justify-content: center; }

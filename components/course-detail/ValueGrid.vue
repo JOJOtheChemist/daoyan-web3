@@ -59,7 +59,7 @@ export default {
 	content: '';
 	width: 8rpx;
 	height: 32rpx;
-	background: #CCFF00;
+	background: #F9C830;
 	border-radius: 8rpx;
 }
 
@@ -82,7 +82,7 @@ export default {
 .vi-icon {
 	width: 40rpx;
 	height: 40rpx;
-	background: #CCFF00;
+	background: #F9C830;
 	color: #121212;
 	border-radius: 50%;
 	text-align: center;

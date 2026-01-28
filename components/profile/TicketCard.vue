@@ -143,7 +143,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #CCFF00;
+  color: #F9C830;
   font-size: 32rpx;
 }
 </style>

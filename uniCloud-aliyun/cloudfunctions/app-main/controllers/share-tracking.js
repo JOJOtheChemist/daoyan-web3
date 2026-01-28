@@ -14,7 +14,7 @@ module.exports = {
      */
     async recordActivityView({ activityId, referrerId }) {
         try {
-            const auth = authenticate(this)
+            const auth = this.auth || await authenticate(this)
             const currentUserId = auth ? auth.uid : null
             const isRegisteredUser = !!auth
 
@@ -196,7 +196,7 @@ module.exports = {
      */
     async recordShareRegistration({ activityId, referrerId, registrationId }) {
         try {
-            const auth = authenticate(this)
+            const auth = this.auth || await authenticate(this)
             if (!auth) {
                 return { code: 401, message: '未登录' }
             }
@@ -289,7 +289,7 @@ module.exports = {
     async getUserShareStats({ userId }) {
         try {
             if (!userId) {
-                const auth = authenticate(this)
+                const auth = this.auth || await authenticate(this)
                 if (!auth) {
                     return { code: 401, message: '未登录' }
                 }

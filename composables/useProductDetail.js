@@ -96,7 +96,9 @@ export function useProductDetail() {
                     }));
                 }
 
-                fetchFavoriteStatus();
+                if (uni.getStorageSync('uni_id_token')) {
+                    fetchFavoriteStatus();
+                }
             } else {
                 uni.showToast({ title: res.message, icon: 'none' });
             }
@@ -136,6 +138,7 @@ export function useProductDetail() {
     }
 
     async function fetchFavoriteStatus() {
+        if (!uni.getStorageSync('uni_id_token')) return;
         try {
             const userCenter = uniCloud.importObject('user-center');
             const res = await userCenter.checkFavoriteStatus({ id: productId.value, type: 'product' });
@@ -148,6 +151,10 @@ export function useProductDetail() {
     }
 
     async function handleLike() {
+        if (!uni.getStorageSync('uni_id_token')) {
+            uni.showToast({ title: '请先登录', icon: 'none' });
+            return;
+        }
         try {
             const userCenter = uniCloud.importObject('user-center');
             const res = await userCenter.toggleFavorite({ id: productId.value, type: 'product' });
@@ -159,8 +166,6 @@ export function useProductDetail() {
                     icon: 'none',
                     duration: 1000
                 });
-            } else if (res.code === 401) {
-                uni.showToast({ title: '请先登录', icon: 'none' });
             } else {
                 uni.showToast({ title: res.message || '操作失败', icon: 'none' });
             }

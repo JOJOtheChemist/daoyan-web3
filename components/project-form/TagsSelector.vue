@@ -70,7 +70,7 @@ export default {
 .tag-item.active {
 	background: rgba(204, 255, 0, 0.1);
 	border-color: rgba(204, 255, 0, 0.6);
-	color: #CCFF00;
+	color: #F9C830;
 	font-weight: 600;
 }
 </style>

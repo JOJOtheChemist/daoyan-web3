@@ -110,12 +110,12 @@ export default {
 }
 
 .stat-score {
-	color: #CCFF00;
+	color: #F9C830;
 	font-weight: 700;
 }
 
 .btn-follow {
-	background: #CCFF00;
+	background: #F9C830;
 	color: #121212;
 	border: none;
 	padding: 12rpx 28rpx;

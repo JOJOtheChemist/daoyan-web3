@@ -221,7 +221,7 @@ export default {
 .v-tag {
   font-size: 20rpx;
   background: rgba(204, 255, 0, 0.1);
-  color: #CCFF00;
+  color: #F9C830;
   padding: 6rpx 16rpx;
   border-radius: 12rpx;
   border: 1px solid rgba(204, 255, 0, 0.2);

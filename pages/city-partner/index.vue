@@ -19,7 +19,7 @@
 			<view class="content">
 				<view class="intro-section">
 					<view class="intro-title">共建城市主理人</view>
-					<view class="intro-desc">如果您拥有一线城市的场地资源、创投圈人脉或独特的社群影响力，欢迎申请成为"中关村创坛"城市主理人。</view>
+					<view class="intro-desc">如果您拥有一线城市的场地资源、Web3圈人脉或独特的社群影响力，欢迎申请成为"道衍Web3"城市主理人。</view>
 				</view>
 				
                 <!-- Loading State -->
@@ -33,7 +33,7 @@
                     <view v-if="statusInfo.isCoBuilder" class="status-card approved">
                         <view class="status-icon">🌇</view>
                         <view class="status-title">已成为城市主理人</view>
-                        <view class="status-desc">恭喜！您已通过审核，正式加入中关村创坛城市共建网络。</view>
+                        <view class="status-desc">恭喜！您已通过审核，正式加入道衍Web3城市共建网络。</view>
                         <view class="status-time" v-if="statusInfo.application">审核通过时间：{{ new Date(statusInfo.application.audit_date).toLocaleDateString() }}</view>
                     </view>
 
@@ -400,7 +400,7 @@
 		opacity: 0.1;
 	}
 	
-	.bg-orb-1 { background: #CCFF00; top: 10%; right: -250rpx; }
+	.bg-orb-1 { background: var(--brand-color); top: 10%; right: -250rpx; }
 	.bg-orb-2 { background: #3A41C6; bottom: 20%; left: -300rpx; }
 	
 	.header {
@@ -419,7 +419,7 @@
 		border-radius: 50%;
 	}
 	
-	.back-icon { font-size: 40rpx; color: #CCFF00; }
+	.back-icon { font-size: 40rpx; color: var(--brand-color); }
 	.header-title { flex: 1; text-align: center; font-size: 34rpx; font-weight: 700; color: #FFF; margin-right: 72rpx; }
 	
 	.intro-section {
@@ -432,7 +432,7 @@
 	}
 	
 	.intro-icon { font-size: 64rpx; margin-bottom: 20rpx; }
-	.intro-title { font-size: 40rpx; font-weight: 800; color: #CCFF00; margin-bottom: 16rpx; }
+	.intro-title { font-size: 40rpx; font-weight: 800; color: var(--brand-color); margin-bottom: 16rpx; }
 	.intro-desc { font-size: 26rpx; color: rgba(255, 255, 255, 0.5); line-height: 1.7; }
 	
 	.form-section { margin-top: 56rpx; }
@@ -496,7 +496,7 @@
 	.submit-section { margin-top: 80rpx; width: 100%; }
 	.submit-btn {
 		width: 100%; height: 112rpx;
-		background: linear-gradient(135deg, #CCFF00 0%, #A3D400 100%);
+		background: linear-gradient(135deg, var(--brand-color) 0%, #F9C830 100%);
 		border-radius: 56rpx;
 		display: flex; align-items: center; justify-content: center;
 		box-shadow: 0 16rpx 40rpx rgba(204, 255, 0, 0.3);
@@ -564,7 +564,7 @@
     
     .reapply-btn {
         margin-top: 40rpx;
-        background: #CCFF00;
+        background: #F9C830;
         color: #000;
         font-weight: 700;
         border-radius: 40rpx;

@@ -220,7 +220,7 @@ export default {
 .btn-bp-approved {
   border-color: rgba(204, 255, 0, 0.4);
   background: rgba(204, 255, 0, 0.15);
-  color: #CCFF00;
+  color: #F9C830;
 }
 
 .btn-bp-disabled {

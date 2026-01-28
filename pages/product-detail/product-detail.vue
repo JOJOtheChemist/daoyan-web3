@@ -163,8 +163,11 @@ export default {
               requested: false
             }));
           }
-
-          this.fetchFavoriteStatus();
+          
+          // Only fetch favorite status if user is logged in
+          if (this.isLoggedIn) {
+            this.fetchFavoriteStatus();
+          }
         } else {
           uni.showToast({ title: res.message, icon: 'none' });
         }
@@ -213,6 +216,10 @@ export default {
       }
     },
     async handleLike() {
+      if (!this.isLoggedIn) {
+        uni.showToast({ title: '请先登录', icon: 'none' });
+        return;
+      }
       try {
         const userCenter = uniCloud.importObject('user-center');
         const res = await userCenter.toggleFavorite({ id: this.productId, type: 'product' });
@@ -224,8 +231,6 @@ export default {
             icon: 'none',
             duration: 1000
           });
-        } else if (res.code === 401) {
-          uni.showToast({ title: '请先登录', icon: 'none' });
         } else {
           uni.showToast({ title: res.message || '操作失败', icon: 'none' });
         }

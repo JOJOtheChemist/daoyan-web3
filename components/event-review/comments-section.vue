@@ -146,13 +146,13 @@ export default {
 	content: '';
 	width: 8rpx;
 	height: 32rpx;
-	background: #CCFF00;
+	background: #F9C830;
 	border-radius: 4rpx;
 }
 
 .head-link {
 	font-size: 24rpx;
-	color: #CCFF00;
+	color: #F9C830;
 	font-weight: 600;
 }
 
@@ -181,7 +181,7 @@ export default {
 .o-num {
 	font-size: 36rpx;
 	font-weight: 900;
-	color: #CCFF00;
+	color: #F9C830;
 	line-height: 1.2;
 }
 
@@ -235,7 +235,7 @@ export default {
 }
 
 .c-stars {
-	color: #CCFF00;
+	color: #F9C830;
 	font-size: 20rpx;
 	letter-spacing: -2rpx;
 }
@@ -316,7 +316,7 @@ export default {
 }
 
 .si-star.active {
-	color: #CCFF00;
+	color: #F9C830;
 }
 
 .write-btn {

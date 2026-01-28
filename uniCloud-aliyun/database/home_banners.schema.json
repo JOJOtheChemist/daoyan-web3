@@ -1,0 +1,70 @@
+{
+    "bsonType": "object",
+    "required": [
+        "image_url",
+        "status"
+    ],
+    "permission": {
+        "read": true,
+        "create": true,
+        "update": true,
+        "delete": true
+    },
+    "properties": {
+        "_id": {
+            "description": "ID"
+        },
+        "image_url": {
+            "bsonType": "string",
+            "description": "Banner图片云存储URL",
+            "title": "图片URL"
+        },
+        "title": {
+            "bsonType": "string",
+            "description": "Banner标题（可选）",
+            "title": "标题"
+        },
+        "link_url": {
+            "bsonType": "string",
+            "description": "点击跳转链接（可选）",
+            "title": "跳转链接"
+        },
+        "order": {
+            "bsonType": "int",
+            "description": "显示顺序，数字越小越靠前",
+            "title": "显示顺序",
+            "default": 0
+        },
+        "status": {
+            "bsonType": "string",
+            "description": "状态：active-启用，inactive-停用",
+            "title": "状态",
+            "enum": [
+                "active",
+                "inactive"
+            ],
+            "default": "active"
+        },
+        "created_at": {
+            "bsonType": "timestamp",
+            "description": "创建时间",
+            "title": "创建时间",
+            "forceDefaultValue": {
+                "$env": "now"
+            }
+        },
+        "updated_at": {
+            "bsonType": "timestamp",
+            "description": "更新时间",
+            "title": "更新时间"
+        }
+    },
+    "init_data": [
+        {
+            "image_url": "/static/独角兽马年玩偶.jpg",
+            "title": "Default Banner",
+            "status": "active",
+            "order": 0
+        }
+    ]
+}

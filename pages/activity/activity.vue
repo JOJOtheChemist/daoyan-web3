@@ -5,7 +5,7 @@
       <view class="bg-orb bg-orb-2"></view>
     </view>
     
-    <night-activity-header :active-tag.sync="activeTag" :tags="tags" />
+    <ecosystem-activity-header :active-tag.sync="activeTag" :tags="tags" />
     
     <view class="container">
       <!-- Loading State -->
@@ -21,7 +21,7 @@
       <!-- Activity List using Card Component -->
       <view v-else class="activity-list">
         <block v-for="(activity, index) in activities" :key="activity._id || index">
-          <night-home-card-review 
+          <ecosystem-home-card-review 
             v-if="isActivityEnded(activity) || activity.status === 3"
             class="grid-card"
             :item="activity"
@@ -29,7 +29,7 @@
             :full-width="true"
             @click="onActivityClick(index)"
           />
-          <night-home-card-active 
+          <ecosystem-home-card-active 
             v-else
             class="grid-card"
             :item="activity"
@@ -52,23 +52,23 @@
     </view>
     
     <!-- Custom Bottom Navigation -->
-    <NightBottomBar :activeTab="1" />
+    <EcosystemBottomBar :activeTab="1" />
   </view>
   </view>
 </template>
 
 <script>
-import NightActivityHeader from '@/components/night/night-activity-header.vue'
-import NightBottomBar from '@/components/night/night-bottom-bar.vue'
-import NightHomeCardActive from '@/components/night/items/night-home-card-active.vue'
-import NightHomeCardReview from '@/components/night/items/night-home-card-review.vue'
+import EcosystemActivityHeader from '@/components/ecosystem/ecosystem-activity-header.vue'
+import EcosystemBottomBar from '@/components/ecosystem/ecosystem-bottom-bar.vue'
+import EcosystemHomeCardActive from '@/components/ecosystem/items/ecosystem-home-card-active.vue'
+import EcosystemHomeCardReview from '@/components/ecosystem/items/ecosystem-home-card-review.vue'
 
 export default {
   components: {
-    NightActivityHeader,
-    NightBottomBar,
-    NightHomeCardActive,
-    NightHomeCardReview
+    EcosystemActivityHeader,
+    EcosystemBottomBar,
+    EcosystemHomeCardActive,
+    EcosystemHomeCardReview
   },
   data() {
     return {
@@ -98,13 +98,13 @@ export default {
   },
   onShareAppMessage() {
     return {
-      title: '中关村创坛 - 科技与创新的未来',
+      title: '道衍Web3 - 科技与创新的未来',
       path: '/pages/index/index?inviter_id=' + uni.getStorageSync('user_id')
     }
   },
   onShareTimeline() {
     return {
-      title: '中关村创坛 - 科技与创新的未来',
+      title: '道衍Web3 - 科技与创新的未来',
       query: 'inviter_id=' + uni.getStorageSync('user_id')
     }
   },
@@ -287,7 +287,7 @@ page {
 }
 
 .bg-orb-1 {
-  background: #CCFF00;
+  background: var(--brand-color);
   top: 15%;
   right: -200rpx;
   animation: float 14s infinite ease-in-out;
@@ -343,7 +343,7 @@ page {
 .dot {
   width: 12rpx;
   height: 12rpx;
-  background: #CCFF00;
+  background: var(--brand-color);
   border-radius: 50%;
   animation: bounce 0.6s infinite alternate;
 }

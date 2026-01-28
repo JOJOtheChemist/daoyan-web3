@@ -214,7 +214,7 @@ export default {
 .nav-title { color: #fff; font-size: 32rpx; font-weight: 600; margin-left: 10rpx; }
 
 .header-section { padding: 40rpx; }
-.header-title { font-size: 40rpx; font-weight: 800; color: #CCFF00; display: block; margin-bottom: 10rpx; }
+.header-title { font-size: 40rpx; font-weight: 800; color: var(--brand-color); display: block; margin-bottom: 10rpx; }
 .header-desc { font-size: 26rpx; color: rgba(255, 255, 255, 0.5); }
 
 .search-bar { padding: 0 40rpx 30rpx; }
@@ -248,7 +248,7 @@ export default {
   border-top: 1px solid rgba(255, 255, 255, 0.05); 
   z-index: 10; 
 }
-.claim-btn { background: #CCFF00; color: #000; border-radius: 50rpx; height: 96rpx; font-weight: 700; font-size: 30rpx; display: flex; align-items: center; justify-content: center; }
+.claim-btn { background: var(--brand-color); color: #000; border-radius: 50rpx; height: 96rpx; font-weight: 700; font-size: 30rpx; display: flex; align-items: center; justify-content: center; }
 .claim-btn[disabled] { opacity: 0.5; background: #333; color: rgba(255, 255, 255, 0.3); }
 
 .list-area { 
@@ -272,7 +272,7 @@ export default {
 .label { font-size: 28rpx; color: rgba(255, 255, 255, 0.8); }
 .input { background: rgba(255, 255, 255, 0.05); height: 88rpx; border-radius: 16rpx; padding: 0 24rpx; color: #fff; font-size: 28rpx; }
 .textarea { background: rgba(255, 255, 255, 0.05); height: 200rpx; border-radius: 16rpx; padding: 24rpx; color: #fff; width: 100%; box-sizing: border-box; }
-.submit-btn { background: #CCFF00; color: #000; border-radius: 44rpx; font-weight: 700; margin-top: 40rpx; }
+.submit-btn { background: var(--brand-color); color: #000; border-radius: 44rpx; font-weight: 700; margin-top: 40rpx; }
 
 @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 </style>

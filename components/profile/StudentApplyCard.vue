@@ -189,7 +189,7 @@ export default {
 
 .status-badge.approved {
   background: rgba(204, 255, 0, 0.1);
-  color: #CCFF00;
+  color: #F9C830;
   border: 1px solid rgba(204, 255, 0, 0.3);
 }
 
@@ -236,7 +236,7 @@ export default {
 }
 
 .apply-btn {
-  background: #CCFF00;
+  background: #F9C830;
   color: #000;
   border-radius: 40rpx;
   font-size: 28rpx;
@@ -247,7 +247,7 @@ export default {
 
 .apply-btn.renew {
     background: rgba(204, 255, 0, 0.2);
-    color: #CCFF00;
+    color: #F9C830;
     border: 1px solid rgba(204, 255, 0, 0.3);
 }
 
@@ -344,7 +344,7 @@ export default {
 
 .submit-btn {
   flex: 2;
-  background: #CCFF00;
+  background: #F9C830;
   color: #000;
   border-radius: 40rpx;
   font-size: 28rpx;

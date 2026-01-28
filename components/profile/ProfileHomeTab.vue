@@ -310,7 +310,7 @@ export default {
 .view-all,
 .add-project-btn {
   font-size: 24rpx;
-  color: #CCFF00;
+  color: #F9C830;
   font-weight: 600;
   cursor: pointer;
 }
@@ -331,7 +331,7 @@ export default {
 
 .apply-link {
   font-size: 24rpx;
-  color: #CCFF00;
+  color: #F9C830;
   text-decoration: underline;
   cursor: pointer;
   font-weight: 600;

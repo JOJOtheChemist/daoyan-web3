@@ -13,7 +13,7 @@
           </button>
           <view class="share-option-btn" @tap="handleGeneratePoster">
             <view class="share-icon-box poster-icon">
-              <uni-icons type="image" size="28" color="#CCFF00"></uni-icons>
+              <uni-icons type="image" size="28" color="#F9C830"></uni-icons>
             </view>
             <text class="share-text">生成海报</text>
           </view>
@@ -250,7 +250,7 @@ export default {
 
 .poster-icon {
   background: rgba(204, 255, 0, 0.2);
-  color: #CCFF00;
+  color: #F9C830;
 }
 
 .share-text {
@@ -326,7 +326,7 @@ export default {
 .save-btn {
   width: 320rpx;
   height: 88rpx;
-  background: #CCFF00;
+  background: #F9C830;
   color: #050505;
   border-radius: 44rpx;
   font-size: 30rpx;

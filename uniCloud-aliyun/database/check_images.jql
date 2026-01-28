@@ -1,0 +1,2 @@
+db.collection('dynamics').field('images').limit(10).get()
+db.collection('activity_reviews').field('images').limit(10).get()

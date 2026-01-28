@@ -85,7 +85,7 @@ export default {
 
 .dot-1 {
   width: 500rpx; height: 500rpx;
-  background: #CCFF00; top: -50rpx; right: -100rpx;
+  background: #F9C830; top: -50rpx; right: -100rpx;
   opacity: 0.2;
 }
 
@@ -150,8 +150,8 @@ export default {
 
 .back-arrow {
   width: 20rpx; height: 20rpx;
-  border-top: 5rpx solid #CCFF00;
-  border-left: 5rpx solid #CCFF00;
+  border-top: 5rpx solid #F9C830;
+  border-left: 5rpx solid #F9C830;
   transform: rotate(-45deg);
 }
 
@@ -165,7 +165,7 @@ export default {
 .loader {
   width: 60rpx; height: 60rpx;
   border: 4rpx solid rgba(204, 255, 0, 0.1);
-  border-top-color: #CCFF00;
+  border-top-color: #F9C830;
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin-bottom: 30rpx;
@@ -173,7 +173,7 @@ export default {
 
 .loading-text {
   font-size: 26rpx;
-  color: #CCFF00;
+  color: #F9C830;
   opacity: 0.8;
   letter-spacing: 2rpx;
 }

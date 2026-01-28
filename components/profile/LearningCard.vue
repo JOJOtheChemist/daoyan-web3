@@ -45,16 +45,16 @@ export default {
   display: flex;
   align-items: center;
   gap: 24rpx;
-  border-left: 8rpx solid #CCFF00;
+  border-left: 8rpx solid #F9C830;
   box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.5);
   border: 1px solid rgba(255, 255, 255, 0.05);
-  border-left: 8rpx solid #CCFF00;
+  border-left: 8rpx solid #F9C830;
 }
 
 .lc-icon-placeholder {
   width: 48rpx;
   height: 48rpx;
-  background: #CCFF00;
+  background: #F9C830;
   border-radius: 8rpx;
   opacity: 0.1;
 }
@@ -76,7 +76,7 @@ export default {
 .lc-tag {
   font-size: 20rpx;
   background: rgba(204, 255, 0, 0.15);
-  color: #CCFF00;
+  color: #F9C830;
   padding: 2rpx 8rpx;
   border-radius: 6rpx;
   border: 1px solid rgba(204, 255, 0, 0.3);
@@ -91,7 +91,7 @@ export default {
 
 .lc-bar-fill {
   height: 100%;
-  background: #CCFF00;
+  background: #F9C830;
   border-radius: 4rpx;
   transition: width 0.3s;
 }
@@ -99,6 +99,6 @@ export default {
 .lc-pct {
   font-size: 28rpx;
   font-weight: 800;
-  color: #CCFF00;
+  color: #F9C830;
 }
 </style>

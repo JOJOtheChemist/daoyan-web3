@@ -1,0 +1,13 @@
+INFO:     Started server process [27288]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:55365 - "GET /api/v1/guests/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56347 - "GET /api/v1/guests/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57045 - "HEAD /static/avatars/Alex.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57351 - "HEAD /api/v1/guests HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:57353 - "HEAD /api/v1/guests/ HTTP/1.1" 405 Method Not Allowed
+INFO:     127.0.0.1:58180 - "HEAD /static/avatars/%E7%8E%8B%E7%84%95%E6%89%BF.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65337 - "GET /api/v1/users/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65341 - "GET /static/uploads/avatars/c1587425a0af4f7c_1769354479.jpeg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51020 - "GET /api/v1/users/me HTTP/1.1" 200 OK

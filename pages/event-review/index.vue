@@ -15,7 +15,7 @@
 			<event-info :activity="activity" />
 			
 			<!-- 嘉宾卡片 -->
-			<night-past-guests :guests="activity && activity.speaker_details ? activity.speaker_details : []" :loading="loading" />
+			<ecosystem-past-guests :guests="activity && activity.speaker_details ? activity.speaker_details : []" :loading="loading" />
 			
 			<!-- 照片回顾 -->
 			<photo-review 
@@ -64,7 +64,7 @@
 <script>
 import EventHero from '@/components/event-detail/event-hero.vue'
 import EventInfo from '@/components/event-detail/event-info.vue'
-import NightPastGuests from '@/components/night/night-past-guests.vue'
+import EcosystemPastGuests from '@/components/ecosystem/ecosystem-past-guests.vue'
 import RegistrationStats from '@/components/event-detail/registration-stats.vue'
 import EventDetails from '@/components/event-detail/event-details.vue'
 import PhotoReview from '@/components/event-review/photo-review.vue'
@@ -75,7 +75,7 @@ export default {
 	components: {
 		EventHero,
 		EventInfo,
-		NightPastGuests,
+		EcosystemPastGuests,
 		RegistrationStats,
 		EventDetails,
 		PhotoReview,
@@ -158,7 +158,8 @@ export default {
 					rating: data.rating,
 					review_text: data.text,
 					tags: data.tags,
-					images: data.images
+					images: data.images,
+					_token: uni.getStorageSync('uni_id_token')
 				})
 				
 				if (res.code === 0) {
@@ -215,7 +216,13 @@ export default {
 						avatar: avatarUrl,
 						rating: review.rating,
 						text: review.review_text,
-						images: review.images || []
+						images: (review.images || []).filter(img => {
+							return img && typeof img === 'string' && 
+								img.trim() !== '' && 
+								img !== 'undefined' && 
+								img !== 'null' && 
+								img !== '[object Object]';
+						})
 					}
 				})
 			} else {
@@ -260,7 +267,7 @@ export default {
 }
 
 .bg-orb-1 {
-	background: #D4FF00;
+	background: #F9C830;
 	top: 10%;
 	right: -250rpx;
 	animation: float 18s infinite ease-in-out;
@@ -274,7 +281,7 @@ export default {
 }
 
 .bg-orb-3 {
-	background: #D4FF00;
+	background: #F9C830;
 	bottom: 5%;
 	right: -200rpx;
 	opacity: 0.12;

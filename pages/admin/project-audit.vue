@@ -211,7 +211,7 @@
 		opacity: 0.1;
 	}
 	
-	.bg-orb-1 { background: #CCFF00; top: 5%; right: -250rpx; }
+	.bg-orb-1 { background: var(--brand-color); top: 5%; right: -250rpx; }
 	.bg-orb-2 { background: #3A41C6; bottom: 10%; left: -300rpx; }
 	
 	.header {
@@ -230,7 +230,7 @@
 		border-radius: 50%;
 	}
 	
-	.back-icon { font-size: 40rpx; color: #CCFF00; }
+	.back-icon { font-size: 40rpx; color: var(--brand-color); }
 	.header-title { flex: 1; text-align: center; font-size: 34rpx; font-weight: 700; color: #FFF; margin-right: 72rpx; }
 
 	/* Tabs 样式 */
@@ -258,7 +258,7 @@
 	}
 	
 	.tab-item.active .tab-text {
-		color: #CCFF00;
+		color: var(--brand-color);
 		font-weight: 700;
 	}
 	
@@ -267,7 +267,7 @@
 		bottom: 0;
 		width: 40rpx;
 		height: 4rpx;
-		background: #CCFF00;
+		background: var(--brand-color);
 		border-radius: 2rpx;
 		box-shadow: 0 0 10rpx rgba(204, 255, 0, 0.5);
 	}
@@ -339,8 +339,8 @@
 		border-radius: 8rpx;
 	}
 
-	.status-0 { background: rgba(255, 204, 0, 0.1); color: #FFCC00; }
-	.status-1 { background: rgba(204, 255, 0, 0.1); color: #CCFF00; }
+	.status-0 { background: rgba(255, 204, 0, 0.1); color: var(--brand-color); }
+	.status-1 { background: rgba(204, 255, 0, 0.1); color: var(--brand-color); }
 	.status-2 { background: rgba(255, 77, 77, 0.1); color: #FF4D4D; }
 
 	.card-body {
@@ -391,7 +391,7 @@
 	}
 
 	.reject { background: transparent; border: 1rpx solid #FF4D4D; color: #FF4D4D; }
-	.approve { background: #CCFF00; color: #000; }
+	.approve { background: var(--brand-color); color: #000; }
 
 	.empty-state {
 		padding: 100rpx 0;

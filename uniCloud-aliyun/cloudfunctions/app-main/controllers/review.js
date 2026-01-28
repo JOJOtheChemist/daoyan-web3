@@ -18,11 +18,13 @@ module.exports = {
      * @param {Array} params.images - 图片URLs
      */
     async submitReview({ activity_id, rating, review_text, tags = [], images = [] }) {
-        const auth = authenticate(this)
+        const auth = this.auth || await authenticate(this)
         if (!auth) {
+            // 获取 token 状态用于调试
+            const token = await require('auth-utils').getTokenFromContext(this)
             return {
                 code: 401,
-                message: '请先登录'
+                message: `登录已失效或未登录 (Token: ${token ? '已获取' : '未获取'})，请尝试重新登录。`
             }
         }
 
@@ -287,7 +289,7 @@ module.exports = {
      * @param {Number} params.page_size - 每页数量(默认20)
      */
     async getMyReviews({ page = 1, page_size = 20 }) {
-        const auth = authenticate(this)
+        const auth = this.auth || await authenticate(this)
         if (!auth) {
             return {
                 code: 401,
@@ -364,6 +366,7 @@ module.exports = {
                     const activityInfo = await db.collection('activities')
                         .doc(review.activity_id)
                         .field({
+                            _id: true,
                             title: true,
                             name: true,
                             cover_image: true,
@@ -497,7 +500,7 @@ module.exports = {
                 if (review.activity_id) {
                     const actRes = await db.collection('activities')
                         .doc(review.activity_id)
-                        .field({ title: true, name: true, cover_image: true, poster_url: true, start_time: true })
+                        .field({ _id: true, title: true, name: true, cover_image: true, poster_url: true, start_time: true })
                         .get()
                     if (actRes.data.length > 0) {
                         activityInfo = actRes.data[0]

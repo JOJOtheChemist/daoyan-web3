@@ -424,7 +424,7 @@
 		opacity: 0.1;
 	}
 	
-	.bg-orb-1 { background: #CCFF00; top: 5%; right: -250rpx; }
+	.bg-orb-1 { background: var(--brand-color); top: 5%; right: -250rpx; }
 	.bg-orb-2 { background: #3A41C6; bottom: 10%; left: -300rpx; }
 	
 	.header {
@@ -443,7 +443,7 @@
 		border-radius: 50%;
 	}
 	
-	.back-icon { font-size: 40rpx; color: #CCFF00; }
+	.back-icon { font-size: 40rpx; color: var(--brand-color); }
 	.header-title { flex: 1; text-align: center; font-size: 34rpx; font-weight: 700; color: #FFF; margin-right: 72rpx; }
 	
 	.intro-section {
@@ -456,7 +456,7 @@
 	}
 	
 	.intro-icon { font-size: 64rpx; margin-bottom: 20rpx; }
-	.intro-title { font-size: 40rpx; font-weight: 800; color: #CCFF00; margin-bottom: 16rpx; }
+	.intro-title { font-size: 40rpx; font-weight: 800; color: var(--brand-color); margin-bottom: 16rpx; }
 	.intro-desc { font-size: 26rpx; color: rgba(255, 255, 255, 0.5); line-height: 1.7; }
 	
 	.form-section { margin-top: 56rpx; }
@@ -507,9 +507,9 @@
 	.char-count { position: absolute; right: 28rpx; bottom: 24rpx; font-size: 22rpx; color: rgba(255, 255, 255, 0.25); }
 
 	/* AI 粘贴版样式 */
-	.ai-label { color: #CCFF00; }
+	.ai-label { color: #F9C830; }
 	.ai-icon { margin-right: 12rpx; }
-	.ai-badge { font-size: 20rpx; background: #CCFF00; color: #000; padding: 4rpx 12rpx; border-radius: 8rpx; margin-left: 16rpx; font-weight: 800; }
+	.ai-badge { font-size: 20rpx; background: #F9C830; color: #000; padding: 4rpx 12rpx; border-radius: 8rpx; margin-left: 16rpx; font-weight: 800; }
 
 	.ai-version-box {
 		background: rgba(204, 255, 0, 0.03);
@@ -550,7 +550,7 @@
 	.submit-section { margin-top: 80rpx; width: 100%; }
 	.submit-btn {
 		width: 100%; height: 112rpx;
-		background: linear-gradient(135deg, #CCFF00 0%, #A3D400 100%);
+		background: linear-gradient(135deg, #F9C830 0%, #F9C830 100%);
 		border-radius: 56rpx;
 		display: flex; align-items: center; justify-content: center;
 		box-shadow: 0 16rpx 40rpx rgba(204, 255, 0, 0.3);
@@ -617,7 +617,7 @@
     
     .reapply-btn {
         margin-top: 40rpx;
-        background: #CCFF00;
+        background: #F9C830;
         color: #000;
         font-weight: 700;
         border-radius: 40rpx;

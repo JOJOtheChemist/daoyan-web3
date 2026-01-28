@@ -43,7 +43,7 @@ export default {
 .dot-1 {
   width: 500rpx;
   height: 500rpx;
-  background: #CCFF00; /* Neon Lime */
+  background: #F9C830; /* Neon Lime */
   top: -50rpx;
   right: -100rpx;
   opacity: 0.2;

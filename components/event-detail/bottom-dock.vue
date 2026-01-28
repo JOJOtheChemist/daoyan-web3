@@ -150,13 +150,13 @@ export default {
 }
 
 .dock-price {
-	color: #CCFF00;
+	color: #F9C830;
 	font-weight: 800;
 	font-size: 32rpx;
 }
 
 .btn-main {
-	background: #CCFF00;
+	background: #F9C830;
 	color: #050505;
 	border: none;
 	height: 80rpx; /* Slightly smaller to fit */
@@ -183,7 +183,7 @@ export default {
 	border: 2px solid transparent;
 	background-image: 
 		linear-gradient(rgba(40, 45, 30, 0.8), rgba(30, 40, 50, 0.8)),
-		linear-gradient(135deg, #CCFF00 0%, #3A41C6 50%, #6C5DD3 100%);
+		linear-gradient(135deg, #F9C830 0%, #3A41C6 50%, #6C5DD3 100%);
 	background-origin: border-box;
 	background-clip: padding-box, border-box;
 	position: relative;

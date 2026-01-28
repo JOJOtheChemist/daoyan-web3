@@ -213,9 +213,13 @@ module.exports = {
             // 获取用户在该活动的报名状态
             activity.is_registered = false
             try {
-                // 使用统一的 extractUid 函数
-                const token = this.getUniIdToken()
-                const uid = extractUid(token)
+                // 优先使用 _before 钩子设置的 uid
+                let uid = this.uid || (this.auth ? this.auth.uid : null)
+
+                if (!uid) {
+                    const token = this.getUniIdToken()
+                    uid = extractUid(token)
+                }
                 console.log('[activity] Extracted UID for registration check:', uid)
 
                 if (uid) {
@@ -362,7 +366,7 @@ module.exports = {
             // 转换为前端需要的 ratios 格式
             // 扩展颜色映射以覆盖更多身份
             const colorMap = {
-                '投资人': '#CCFF00', // Lime Green
+                '投资人': '#F9C830', // Lime Green
                 '创业者': '#3A41C6', // Deep Blue
                 '行业专家': '#6C5DD3', // Purple
                 '运营者': '#FF6B6B', // Soft Red
@@ -599,7 +603,7 @@ module.exports = {
     },
 
     /**
-     * 获取活动的所有报名参与者 (兼容 NightGuestList 格式)
+     * 获取活动的所有报名参与者 (兼容 EcosystemGuestList 格式)
      * @param {String} id - 活动ID
      * @param {Number} page
      * @param {Number} pageSize
@@ -698,7 +702,7 @@ module.exports = {
                     // 确保 Title 绝对不为空
                     const displayTitle = (identities[0] && String(identities[0]).trim().length > 0)
                         ? identities[0]
-                        : (u.role && u.role.includes('admin') ? '项目发起人' : '中关村创坛成员');
+                        : (u.role && u.role.includes('admin') ? '项目发起人' : '道衍Web3成员');
 
                     const g = u.guest_id ? normalGuestMap[u.guest_id] : null;
                     let avatar = (g && g.avatar) ? g.avatar : u.avatar;

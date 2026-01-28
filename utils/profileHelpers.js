@@ -164,35 +164,39 @@ export async function generateInviteQrCode() {
     uni.showLoading({ title: '生成中...', mask: true })
 
     try {
-        const userCenter = uniCloud.importObject('user-center')
-        const res = await Promise.race([
-            userCenter.getInviteQrcode(),
-            new Promise((_, reject) => setTimeout(() => reject(new Error('请求超时')), 15000))
-        ])
+        const token = uni.getStorageSync('uni_id_token')
 
-        console.log('二维码返回:', res)
-        uni.hideLoading()
+        return new Promise((resolve) => {
+            uni.request({
+                url: 'http://localhost:8000/api/v1/users/invite/qrcode',
+                method: 'POST',
+                header: {
+                    'Authorization': `Bearer ${token}`
+                },
+                success: (res) => {
+                    uni.hideLoading()
+                    console.log('二维码返回:', res.data)
 
-        if (res.code === 0 && res.data && res.data.qrcode_url) {
-            const url = res.data.qrcode_url
-            if (!url.startsWith('http')) {
-                uni.showModal({ title: '错误', content: '返回的二维码地址无效', showCancel: false })
-                return { success: false, error: '地址无效' }
-            }
-
-            return { success: true, qrCode: url }
-        } else {
-            uni.showModal({ title: '生成失败', content: res.message || '未知错误', showCancel: false })
-            return { success: false, error: res.message }
-        }
+                    if (res.statusCode === 200 && res.data.qrcode_url) {
+                        const url = res.data.qrcode_url
+                        return resolve({ success: true, qrCode: url })
+                    } else {
+                        const errorMsg = (res.data && res.data.detail) ? res.data.detail : '服务端返回错误'
+                        uni.showModal({ title: '生成失败', content: errorMsg, showCancel: false })
+                        return resolve({ success: false, error: '生成失败' })
+                    }
+                },
+                fail: (err) => {
+                    uni.hideLoading()
+                    console.error('QR Code Network Error:', err)
+                    uni.showModal({ title: '网络错误', content: '连接服务器失败', showCancel: false })
+                    return resolve({ success: false, error: '网络错误' })
+                }
+            })
+        })
     } catch (e) {
         uni.hideLoading()
         console.error('QR Code Error:', e)
-        uni.showModal({
-            title: '请求异常',
-            content: e.message || JSON.stringify(e),
-            showCancel: false
-        })
         return { success: false, error: e.message }
     }
 }

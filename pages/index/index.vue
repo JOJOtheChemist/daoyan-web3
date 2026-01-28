@@ -7,24 +7,24 @@
 		</view>
 		
 		<view class="content">
-			<night-planet-flow ref="planetFlow" />
+			<ecosystem-planet-flow ref="planetFlow" />
 		</view>
-		<NightBottomBar :activeTab="2" />
+		<EcosystemBottomBar :activeTab="2" />
 	</view>
 </template>
 
 <script>
-import NightPlanetFlow from '@/components/night/night-planet-flow.vue'
-import NightBottomBar from '@/components/night/night-bottom-bar.vue'
+import EcosystemPlanetFlow from '@/components/planet/ecosystem-planet-flow.vue'
+import EcosystemBottomBar from '@/components/ecosystem/ecosystem-bottom-bar.vue'
 
 export default {
 	components: {
-		NightPlanetFlow,
-		NightBottomBar
+		EcosystemPlanetFlow,
+		EcosystemBottomBar
 	},
 	data() {
 		return {
-			title: '中关村创坛'
+			title: '道衍Web3'
 		}
 	},
 	onShow() {
@@ -35,13 +35,13 @@ export default {
 	},
 	onShareAppMessage() {
 		return {
-			title: '中关村创坛 - 科技与创新的未来',
+			title: '道衍Web3 - 科技与创新的未来',
 			path: '/pages/index/index?inviter_id=' + uni.getStorageSync('user_id')
 		}
 	},
 	onShareTimeline() {
 		return {
-			title: '中关村创坛 - 科技与创新的未来',
+			title: '道衍Web3 - 科技与创新的未来',
 			query: 'inviter_id=' + uni.getStorageSync('user_id')
 		}
 	},
@@ -89,7 +89,7 @@ export default {
 	}
 
 	.bg-orb-1 {
-		background: #CCFF00;
+		background: var(--brand-color);
 		top: 15%;
 		right: -300rpx;
 		animation: float 18s infinite ease-in-out;
@@ -106,7 +106,7 @@ export default {
 	}
 
 	.bg-orb-3 {
-		background: #CCFF00;
+		background: var(--brand-color);
 		bottom: -200rpx;
 		right: -200rpx;
 		opacity: 0.35;

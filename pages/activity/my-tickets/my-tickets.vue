@@ -104,7 +104,7 @@ export default {
           tag: '社交',
           tagBg: '#F3F4F6',
           tagColor: '#666',
-          title: '未来派对 Night',
+          title: '未来派对 Ecosystem',
           time: '11月15日',
           location: '上海 · 外滩艺术中心',
           ticketId: '#112-D'
@@ -186,7 +186,7 @@ export default {
   transform: translateX(-50%);
   width: 40rpx;
   height: 4rpx;
-  background: #CCFF00;
+  background: #F9C830;
   border-radius: 4rpx;
 }
 

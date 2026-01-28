@@ -160,7 +160,7 @@ export default {
 .vip-status {
   font-size: 28rpx;
   font-weight: 800;
-  color: #CCFF00;
+  color: #F9C830;
 }
 
 .vip-date, .vip-tip {
@@ -180,12 +180,12 @@ export default {
 .action-text {
   font-size: 20rpx;
   font-weight: 700;
-  color: #CCFF00;
+  color: #F9C830;
 }
 
 .action-arrow {
   font-size: 20rpx;
-  color: #CCFF00;
+  color: #F9C830;
 }
 
 .assets-grid {

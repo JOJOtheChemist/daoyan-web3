@@ -116,4 +116,12 @@
 		width: 0;
 		height: 0;
 	}
+
+    /* Global CSS Variables */
+    page {
+        --brand-color: #F9C830;
+        --brand-color-rgb: 249, 200, 48;
+        --brand-secondary: #3A41C6;
+        --brand-secondary-rgb: 58, 65, 198;
+    }
 </style>

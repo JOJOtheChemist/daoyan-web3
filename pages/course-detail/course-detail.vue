@@ -95,12 +95,24 @@ export default {
 			uni.showToast({ title: '播放试看视频', icon: 'none' })
 		},
 		onFollow(followed) {
+			if (!this.isLoggedIn) {
+				uni.showToast({ title: '请先登录', icon: 'none' });
+				return;
+			}
 			uni.showToast({ title: followed ? '已关注讲师' : '已取消关注', icon: 'none' })
 		},
 		onJoinSquad() {
+			if (!this.isLoggedIn) {
+				uni.showToast({ title: '请先登录', icon: 'none' });
+				return;
+			}
 			uni.showToast({ title: '已加入学习小队', icon: 'success' })
 		},
 		onBuy() {
+			if (!this.isLoggedIn) {
+				uni.showToast({ title: '请先登录', icon: 'none' });
+				return;
+			}
 			uni.showModal({ title: '报名', content: '确认报名该课程？', success: (res)=>{ if(res.confirm){ uni.showToast({ title: '报名成功' }) } } })
 		},
 		goBack() {
@@ -147,7 +159,7 @@ export default {
 .dot-1 {
 	width: 500rpx;
 	height: 500rpx;
-	background: #CCFF00; /* Neon Lime */
+	background: #F9C830; /* Neon Lime */
 	top: -50rpx;
 	right: -100rpx;
 	opacity: 0.2;
@@ -212,8 +224,8 @@ export default {
 .back-arrow {
 	width: 20rpx;
 	height: 20rpx;
-	border-top: 5rpx solid #CCFF00;
-	border-left: 5rpx solid #CCFF00;
+	border-top: 5rpx solid #F9C830;
+	border-left: 5rpx solid #F9C830;
 	transform: rotate(-45deg);
 }
 

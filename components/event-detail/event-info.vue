@@ -106,13 +106,13 @@ export default {
 }
 
 .tag-primary {
-	background: #CCFF00;
+	background: #F9C830;
 	color: #050505;
 }
 
 .tag-accent {
 	background: rgba(204, 255, 0, 0.15);
-	color: #CCFF00;
+	color: #F9C830;
 	border: 1px solid rgba(204, 255, 0, 0.3);
 }
 

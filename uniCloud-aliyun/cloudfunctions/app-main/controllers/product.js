@@ -157,7 +157,7 @@ module.exports = {
         const { authenticate } = require('auth-utils')
 
         // 验证用户身份 (使用项目自定义的 auth-utils)
-        const auth = authenticate(this)
+        const auth = this.auth || await authenticate(this)
         if (!auth) {
             return {
                 code: 401,
@@ -425,7 +425,7 @@ module.exports = {
         const { authenticate } = require('auth-utils')
         const pointsController = require('./points')
 
-        const auth = authenticate(this)
+        const auth = this.auth || await authenticate(this)
         if (!auth) {
             return {
                 code: 401,

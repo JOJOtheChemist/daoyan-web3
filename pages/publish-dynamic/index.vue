@@ -228,7 +228,7 @@ export default {
 }
 
 .publish-btn {
-	background: #CCFF00;
+	background: var(--brand-color);
 	padding: 6px 16px;
 	border-radius: 99px;
 	transition: opacity 0.3s;

@@ -5,8 +5,8 @@ const dbCmd = db.command
 /**
  * 获取认证用户信息的辅助函数
  */
-function getAuthUser(context) {
-    const auth = authenticate(context)
+async function getAuthUser(context) {
+    const auth = context.auth || await authenticate(context)
     if (!auth) {
         throw new Error('未登录')
     }
@@ -18,7 +18,7 @@ function getAuthUser(context) {
  * 创建BP访问请求
  */
 async function requestBpAccess(context, params) {
-    const { uid } = getAuthUser(context)
+    const { uid } = await getAuthUser(context)
     const { project_id, request_message } = params
 
     if (!project_id) {
@@ -97,7 +97,7 @@ async function requestBpAccess(context, params) {
  * 处理BP访问请求（批准或拒绝）
  */
 async function handleBpRequest(context, params) {
-    const { uid } = getAuthUser(context)
+    const { uid } = await getAuthUser(context)
     const { request_id, action } = params // action: 'approve' or 'reject'
 
     if (!request_id || !action) {
@@ -157,7 +157,7 @@ async function handleBpRequest(context, params) {
  * 获取我发出的BP请求
  */
 async function getMyBpRequests(context) {
-    const { uid } = getAuthUser(context)
+    const { uid } = await getAuthUser(context)
 
     try {
         // 排除已婉拒的请求 (status: 3)，只显示待处理(0)、已批准(1)、已拒绝(2)
@@ -230,7 +230,7 @@ async function getMyBpRequests(context) {
  * 获取待处理的BP请求（我作为所有者）
  */
 async function getPendingBpRequests(context) {
-    const { uid } = getAuthUser(context)
+    const { uid } = await getAuthUser(context)
 
     try {
         // 联表查询，获取申请人信息和项目信息
@@ -298,7 +298,7 @@ async function getPendingBpRequests(context) {
  * 获取BP文件的查看URL
  */
 async function getBpViewUrl(context, params) {
-    const { uid } = getAuthUser(context)
+    const { uid } = await getAuthUser(context)
     const { project_id } = params
 
     if (!project_id) {
@@ -370,7 +370,7 @@ async function getBpViewUrl(context, params) {
  * 检查项目的BP访问状态
  */
 async function checkBpAccessStatus(context, params) {
-    const { uid } = getAuthUser(context)
+    const { uid } = await getAuthUser(context)
     const { project_ids } = params // 可以批量查询多个项目
 
     if (!project_ids || !Array.isArray(project_ids) || project_ids.length === 0) {
@@ -445,7 +445,7 @@ async function checkBpAccessStatus(context, params) {
  * 将已批准的BP请求标记为status 3，这样刷新后就不会再出现
  */
 async function markBpRequestAsDeclined(context, params) {
-    const { uid } = getAuthUser(context)
+    const { uid } = await getAuthUser(context)
     const { request_id } = params
 
     if (!request_id) {

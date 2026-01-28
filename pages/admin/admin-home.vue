@@ -18,7 +18,7 @@
 		<view class="hero-section">
 			<view class="hero-glow"></view>
 			<view class="hero-content">
-				<text class="hero-title">中关村创坛 · 智联未来</text>
+				<text class="hero-title">道衍Web3 · 智联未来</text>
 				<text class="hero-subtitle">连接全球创新资源，共建 AI 产业新生态</text>
 			</view>
 		</view>
@@ -38,7 +38,7 @@
 					<view class="card-tag">换资源</view>
 					<text class="card-title">全产业链资源共享</text>
 				</view>
-				<text class="card-desc">整合中关村核心区的算力、算法、应用场景等资源，打造从实验室到市场的闭环服务。</text>
+				<text class="card-desc">整合道衍核心区的算力、算法、应用场景等资源，打造从实验室到市场的闭环服务。</text>
 			</view>
 
 			<view class="intro-card card-service">
@@ -54,7 +54,7 @@
 		<view class="vision-section">
 			<view class="section-tag">我们的愿景</view>
 			<text class="vision-title">让每一份创新热忱，都转化为改变世界的力量</text>
-			<text class="vision-text">中关村创坛通过数字化的项目管理与专业的投后服务，助力创业者跨越鸿沟，构筑中关村连接世界的创新桥梁。</text>
+			<text class="vision-text">道衍Web3通过数字化的项目管理与专业的投后服务，助力创业者跨越鸿沟，构筑道衍连接世界的创新桥梁。</text>
 		</view>
 
 		<!-- Admin Section -->
@@ -178,7 +178,7 @@ export default {
 	opacity: 0.12;
 }
 
-.bg-orb-1 { background: #CCFF00; top: 5%; right: -300rpx; }
+.bg-orb-1 { background: var(--brand-color); top: 5%; right: -300rpx; }
 .bg-orb-2 { background: #3A41C6; bottom: 15%; left: -350rpx; }
 
 /* Custom Header */
@@ -208,7 +208,7 @@ export default {
 }
 
 .back-icon {
-	color: #CCFF00;
+	color: var(--brand-color);
 	font-size: 36rpx;
 }
 
@@ -252,7 +252,7 @@ export default {
 
 .hero-title {
 	font-size: 56rpx;
-	color: #CCFF00;
+	color: var(--brand-color);
 	font-weight: 900;
 	display: block;
 	margin-bottom: 24rpx;
@@ -303,7 +303,7 @@ export default {
 	padding: 4rpx 16rpx;
 	border-radius: 8rpx;
 	background: rgba(204, 255, 0, 0.15);
-	color: #CCFF00;
+	color: var(--brand-color);
 	border: 1rpx solid rgba(204, 255, 0, 0.2);
 }
 
@@ -328,7 +328,7 @@ export default {
 .section-tag {
 	display: inline-block;
 	background: rgba(204, 255, 0, 0.1);
-	color: #CCFF00;
+	color: var(--brand-color);
 	font-size: 20rpx;
 	font-weight: 700;
 	padding: 8rpx 24rpx;
@@ -403,7 +403,7 @@ export default {
 	align-items: center;
 	justify-content: center;
 	font-size: 22rpx;
-	color: #CCFF00;
+	color: var(--brand-color);
 	font-weight: 700;
 }
 

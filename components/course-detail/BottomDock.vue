@@ -51,7 +51,7 @@ export default {
 }
 
 .srv-tag { font-size: 20rpx; color: rgba(241, 241, 241, 0.5); display: flex; align-items: center; gap: 12rpx; }
-.srv-check { width: 32rpx; height: 32rpx; background: #CCFF00; color: #121212; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 22rpx; font-weight: 900; flex-shrink: 0; }
+.srv-check { width: 32rpx; height: 32rpx; background: #F9C830; color: #121212; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 22rpx; font-weight: 900; flex-shrink: 0; }
 
 .buy-row { 
 	display: flex; 
@@ -85,7 +85,7 @@ export default {
 
 .btn-buy { 
 	flex: 1;
-	background: #CCFF00; 
+	background: #F9C830; 
 	color: #121212; 
 	border: none; 
 	padding: 14rpx 32rpx; 

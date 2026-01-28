@@ -18,7 +18,7 @@ module.exports = {
         // Keeping existing logic but adding the new force method below
         let uid = userId
         if (!uid) {
-            const auth = authenticate(this)
+            const auth = this.auth || await authenticate(this)
             if (auth) {
                 uid = auth.uid
             }
@@ -209,7 +209,7 @@ module.exports = {
      * Get user points logs
      */
     async getLogs({ page = 1, pageSize = 20 }) {
-        const auth = authenticate(this)
+        const auth = this.auth || await authenticate(this)
         if (!auth) {
             return { code: 401, message: '未登录' }
         }
